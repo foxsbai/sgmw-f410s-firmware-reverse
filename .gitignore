@@ -1,5 +1,6 @@
 extracted/
 logs/
+collected/
 *.zip
 *.bin
 *.img

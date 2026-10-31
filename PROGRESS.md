@@ -103,3 +103,27 @@
       是仪表重打包的硬阻塞；车机侧主题换肤无此阻塞。
 状态: done
 
+## [P5] 2026-10-31 20:20  status=done（仅规划，未连接设备）
+产物:
+  docs/ADB-COLLECTION-PLAN.md（A–J 十组只读采集矩阵、连接路径分叉、
+    输出/元信息/只读证明规范、回填矩阵、ADB 边界）
+  scripts/collect_adb.sh（采集骨架：默认 dry-run、--execute 才连设备、
+    所有设备命令经 ~/.codewhale/scripts/car/adb_ro.sh、
+    第二道门 validate_cmd/validate_remote、--self-test）
+  更新: README.md、docs/INDEX.md、.gitignore（collected/ 已有）
+关键结论:
+  1. 5557 只能由 `setprop sys.wifiadb.enable true`（或
+     `persist.sys.debug.wifiadb.enable true`）触发；
+     `settings put` 写 Settings Provider，不会触发 rc。
+     该操作由用户决定/执行，采集方不自行改。
+  2. 包装器缺口：`pull` 不校验源路径；`service call`、`cmd set-*`、
+     `pm clear`、`wm size WxH` 等可通过首词白名单；`screencap` 不在白名单；
+     复合命令不拆分。脚本的第二道门补上了这些拒绝。
+  3. ADB 到不了仪表（AMT630HV100/FreeRTOS）与 MCU 内部；
+     U-16 只能拿到车机侧痕迹，U-18 只能确认当前挂载根是否存在。
+  4. 未连接任何设备；`scripts/collect_adb.sh --self-test` 通过
+     （37 拒绝 + 27 放行），无参数 dry-run 通过。
+下一步: 用户拍板连接路径（USB / Wi-Fi 已开 / 用户授权一次 setprop），
+        然后按 §8 执行采集；采集后再回填 docs 并提交。
+状态: done（规划）
+

@@ -42,8 +42,9 @@ car-reverse/
 │   ├── RESOURCE-*.md    资源清单与三包差异
 │   ├── PARTITIONS.md    payload 13 分区
 │   ├── ANDROID-MANIFEST.md  1095 个 repo project
+│   ├── ADB-COLLECTION-PLAN.md  ADB 只读采集计划（未执行）
 │   └── UNKNOWNS.md      未解问题 U-01…U-18
-├── scripts/             可复现的解析脚本（Python 3）
+├── scripts/             可复现的解析脚本（Python 3）+ ADB 采集骨架
 ├── logs/                命令原始输出（本地，gitignore）
 └── extracted/           解包产物（本地，gitignore，约 16 GB）
 ```

@@ -13,6 +13,7 @@
 | [APPS.md](APPS.md) | 94 个 APK 的包名/版本/体积清单，重点标注 HMI、CarService、SGMWFota、SGMWCarota | 已验证（未解析 `resources.arsc` 应用名） |
 | [SERVICES.md](SERVICES.md) | init 启动链、PATEO/SGMW/AVM/OTA 服务表、属性表、开机阶段与自启 | 已验证（静态定义）；运行期行为未验证 |
 | [UNKNOWNS.md](UNKNOWNS.md) | 全部未解问题（U-01…U-18），含已排除项、影响与验证建议 | — |
+| [ADB-COLLECTION-PLAN.md](ADB-COLLECTION-PLAN.md) | 车机 ADB 只读采集计划：A–J 十组命令、连接前置分叉、输出/元信息/回填规范、ADB 边界 | 规划（未执行）；命令安全规则基于包装器源码 |
 
 ## 仪表（P1）
 
