@@ -1,0 +1,14 @@
+app,apk_day,apk_night,pkg_day,pkg_night,day_size,night_size,same_pkg,same_content_entries,diff_content_entries,day_only_entries,night_only_entries
+SGMWFota,SGMWFota_ThemeDay.apk,SGMWFota_ThemeNight.apk,com.sgmw.lingos.fota.baojun.theme_day,com.sgmw.lingos.fota.baojun.theme_night,9781371,9819384,false,361,394,51,38
+SGMWHvac,SGMWHvac_ThemeDay.apk,SGMWHvac_ThemeNight.apk,com.sgmw.lingos.hvac.baojun_theme_day,com.sgmw.lingos.hvac.baojun_theme_night,13666487,13253425,false,684,184,12,94
+SGMWLauncher,SGMWLauncher_ThemeDay.apk,SGMWLauncher_ThemeNight.apk,com.sgmw.lingos.launcher.day,com.sgmw.lingos.launcher.night,11480538,13405613,false,368,432,51,243
+SGMWMediaMusic,SGMWMediaMusic_ThemeDay.apk,SGMWMediaMusic_ThemeNight.apk,com.sgmw.lingos.music,com.sgmw.lingos.music,10651975,15844327,true,708,259,49,739
+SGMWMediaVideo,SGMWMediaVideo_ThemeDay.apk,SGMWMediaVideo_ThemeNight.apk,com.sgmw.lingos.mediavideo.baojun_theme_day,com.sgmw.lingos.mediavideo.baojun_theme_night,9533388,9962525,false,632,84,5,89
+SGMWMessageBox,SGMWMessageBox_ThemeDay.apk,SGMWMessageBox_ThemeNight.apk,com.sgmw.lingos.messagebox,com.sgmw.lingos.messagebox,9776757,10010390,true,374,383,49,69
+SGMWPersonalizedMap,SGMWPersonalizedMap_ThemeDay.apk,SGMWPersonalizedMap_ThemeNight.apk,com.sgmw.psmap.theme.baojun.day,com.sgmw.psmap.theme.baojun.night,2129519,4430668,false,19,77,49,622
+SGMWSetting,SGMWSetting_ThemeDay.apk,SGMWSetting_ThemeNight.apk,com.sgmw.lingos.setting.baojun.day,com.sgmw.lingos.setting.baojun.night,20382388,41866716,false,397,496,47,338
+SGMWSystemUIPlugin,SGMWSystemUIPlugin_ThemeDay.apk,SGMWSystemUIPlugin_ThemeNight.apk,(sharedUserId android.uid.systemui),(sharedUserId android.uid.systemui),10581884,11567471,unknown,393,504,67,290
+SGMWUserCenter,SGMWUserCenter_ThemeDay.apk,SGMWUserCenter_ThemeNight.apk,com.sgmw.lingos.usercenter,com.sgmw.lingos.usercenter,9646706,9903571,true,667,97,0,24
+SGMWVehicleSettings,SGMWVehicleSettings_ThemeDay.apk,SGMWVehicleSettings_ThemeNight.apk,com.pateo.sgmw.vehiclesetting.baojun_theme_day,com.pateo.sgmw.vehiclesetting.baojun_theme_night,27489787,31190286,false,363,463,174,326
+SGMWWeather,SGMWWeather_ThemeDay.apk,SGMWWeather_ThemeNight.apk,com.sgmw.lingos.weather.baojun_theme_day,com.sgmw.lingos.weather.baojun_theme_night,9999060,11074826,false,696,110,2,142
+SGMW_BTPhone,SGMW_BTPhone_ThemeDay.apk,SGMW_BTPhone_ThemeNight.apk,com.sgmw.lingos.btcall.baojun.theme_day,com.sgmw.lingos.btcall.baojun.theme_night,9814497,10205667,false,369,397,47,103
