@@ -202,7 +202,46 @@ SGMWFota（com.sgmw.lingos.fota）
 车机侧另有一条可观测的仪表通道：VHAL 属性表里有
 `INSTRUMENT_THEME(0x21405139)`、`INSTRUMENT_SCREEN_BACKLIGHT(0x21405035)`、
 `INSTRUMENT_SCREEN_BACKLIGHT_SYNC(0x2140e307)`（`dumpsys car_service`）。
-但这只能证明**主题/背光**走 VHAL，不能证明固件包也走这条通道。
+这只能证明**主题/背光**走 VHAL，不能证明固件包也走这条通道。
+
+### 4.4 仪表主题/背光链路（T1–T3 已完全还原）
+
+三个仪表控制属性都打包进**同一条 CAN 报文 0x53F（10 字节）**：
+
+| 属性 | 位域 | 写入方 |
+|---|---|---|
+| `INSTRUMENT_THEME` | bit 15, 3 bit | PATEO settingservice，ACC 状态/时区变化触发 |
+| `INSTRUMENT_SCREEN_BACKLIGHT` | bit 23, 4 bit | 同上（值 = 亮度档 + 1） |
+| `INSTRUMENT_SCREEN_BACKLIGHT_SYNC` | bit 39, 1 bit | 同上（值 = 原值 − 1） |
+
+完整链路（每一环都有代码证据，详见 `docs/analysis/T1`~`T3`）：
+
+```
+ACC 状态变化 (VHAL 561008706) / 时区变化
+  → DisplayManagerImpl.syncThemeMode()
+  → Settings.Global["SETTINGS_UI_THEME_MODE"] (0自动/1日/2夜)
+  → changeUiMode(isNight)
+  → syncMeterThemeMode(isNight ? 1 : 2)
+  → CarServiceManager.setMeterTheme(i)
+  → CarPropertyCombineManager: 报文 1343(0x53F), CanUtil.setValueFromTail(buf,15,3,v)
+  → VHAL: 读 hal.setroperty.0x53f_buff 拼整帧 → RpcLib_Notify2(ctx, 0xfff, buf, 10, 5000ms)
+  → PATEO RPC → CAN 0x53F → 整车主控 → 仪表
+```
+
+**关键结论**：
+
+1. **只有两个有效值**：`1 = 夜间（暗色）`，`2 = 日间（亮色）`；
+   仪表侧只做 `byte[+0x68] & 0x3f == 1` 一个比较，其余值等价于 2。
+2. **全链路无值域校验**，只有 3 bit 掩码截断（`value & 7`），不会因非法值崩溃。
+3. **不持久化**：VHAL 不保存，Android 侧存 `Settings.Global`；
+   下次 ACC 变化会重新下发 → **改属性可逆，ACC 循环即恢复**。
+4. **不是换肤接口**：ROMA 只有一套 `assets/default/` 与一份 `styles/default.bin`，
+   固件里不存在第二套主题名。日夜切换是**运行时替换图片变体**
+   （`DrivingBg1/2`、`ChargingBg1/2`、`PWR_Bg1/2` 等成对资源），不是加载另一套皮肤。
+
+> **对二次开发的直接影响**：想换整套仪表皮肤，改 VHAL 属性行不通，
+> 仍然必须走 ROMA 重打包 → 受 U-01/U-03 校验算法未解阻塞。
+> 改这个属性只能验证"车机→仪表"这一段通道是否通。
 
 仪表包的具体物理链路仍未直接观测到：APK 里没有任何 `/dev/` 节点字符串，
 也没有直接操作串口/USB 的字符串；`METER_USB` 更可能指离线升级介质。
@@ -264,4 +303,7 @@ bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重
 | SGMWFota 同时管 soc/mcu/display/autoivi/instrument | 已验证 | DEX 类名 `MeterAgent`/`MeterHandler`、`METER_*` 常量 |
 | 仪表主题/背光走 VHAL | 已验证 | `INSTRUMENT_THEME`/`INSTRUMENT_SCREEN_BACKLIGHT*` 属性 |
 | 仪表包如何到达仪表 | 未解 | U-16；有 `MeterAgent` 但无 `/dev` 字符串，物理链路仍未知 `[推测]` |
+| 仪表主题 = CAN 0x53F bit15 3bit，仅日夜二值 | 已验证 | T1 反汇编 + T2 反编译交叉印证 |
+| 仪表主题改属性可逆（不持久化） | 已验证 | T1/T2：状态存 Settings.Global，ACC 变化重下发 |
+| 仪表只有一套 ROMA 皮肤，日夜靠换图片变体 | 已验证 | T3：assets 仅 default/，固件无第二主题名 |
 | UPDF/BANI/ROMA 校验算法 | 未解 | U-01/U-02/U-03，阻塞重打包 |

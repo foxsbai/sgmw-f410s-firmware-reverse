@@ -68,3 +68,15 @@
 2. 仪表方向：`UPDF-FORMAT → AWTK-UI → OTA-FLOW → RESOURCE-INVENTORY → RESOURCE-DIFF`；
 3. 车机方向：`PARTITIONS → ANDROID-MANIFEST → FILESYSTEM → APPS → SERVICES`；
 4. 任何"能不能改/能不能刷"的问题，先查 [UNKNOWNS.md](UNKNOWNS.md) 的 🔴 项。
+
+## 静态分析（P7，INSTRUMENT_THEME 专题）
+
+| 文档 | 一句话摘要 | 可信度 |
+|---|---|---|
+| [analysis/TASKS.md](analysis/TASKS.md) | 六个小任务的任务书与上下文纪律 | — |
+| [analysis/T1-vhal-set-path.md](analysis/T1-vhal-set-path.md) | VHAL 侧：属性分发→报文 0x53F bit15→`RpcLib_Notify2` | 已验证 |
+| [analysis/T2-writers.md](analysis/T2-writers.md) | APK 侧：PATEO settingservice 写入，值 1 夜/2 日，可逆 | 已验证 |
+| [analysis/T3-instrument-side.md](analysis/T3-instrument-side.md) | 仪表侧：只有一套皮肤，日夜换图片变体；0x53F 入口未定位 | 部分（U-19） |
+| [analysis/T4-enum.md](analysis/T4-enum.md) | 值域：仅 1/2 有效，其余等价于 2，≥8 被截断 | 已验证 |
+| [analysis/T5-persistence.md](analysis/T5-persistence.md) | 持久化：不落 MCU，ACC 循环即恢复 | 已验证 |
+| [analysis/T6-conclusion.md](analysis/T6-conclusion.md) | 汇总：风险评级、是否值得实测、路线建议 | — |

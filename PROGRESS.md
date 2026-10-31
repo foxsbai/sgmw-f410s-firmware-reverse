@@ -172,3 +172,19 @@
         需反编译 MeterHandler/MeterOp 或抓一次真实升级的完整 logcat。
 状态: done（采集）
 
+
+## [P7] 2026-10-31 23:45  status=done（T1–T6 静态分析）
+产物: docs/analysis/{TASKS,T1-vhal-set-path,T2-writers,T3-instrument-side,
+      T4-enum,T5-persistence,T6-conclusion}.md + logs/
+分工: T1/T3 由 VS Code 里的 Claude 执行；T2 由 Codewhale 反编译
+      （避免占用 Claude 上下文）；T4/T5/T6 由 Codewhale 汇总。
+核心结论:
+  1. INSTRUMENT_THEME(0x21405139) → CAN 0x53F bit15 3bit，仅 1=夜间/2=日间
+  2. 全链路无值域校验，只有 & 0x7 掩码截断，非法值不崩溃
+  3. 不持久化：状态存 Settings.Global，ACC 变化重下发 → 可逆
+  4. 仪表只有一套 ROMA 皮肤（assets/default/），日夜靠换图片变体
+     → 改属性不能换肤，换肤仍受 U-01/U-03 阻塞
+  5. 新增 U-19（0x53F 仪表侧入口）、U-20（struct+0x68 写入方）
+上下文实测: 窗口约 136K（非 1M），自动压缩点 128–137K，
+      手动 /compact 从 134K 降到 45K，建议 70%(95K) 主动收尾。
+下一步: 解 mcuapp.bin 字符串混淆 / 反编译 MeterHandler 定位仪表包链路。
