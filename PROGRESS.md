@@ -50,3 +50,33 @@
 下一步: P3 对 system/vendor ext4 做只读遍历，产出 ARCHITECTURE/FILESYSTEM/
         APPS/SERVICES 文档（HMI 层必须写明「AWTK C 应用 + ROMA 资源包」，
         并给出二次开发可行性矩阵）。
+
+## [P3] 2026-10-31 18:40  status=done
+产物:
+  scripts/apk_info.py（二进制 AndroidManifest 包名/版本解析）
+  docs/ARCHITECTURE.md, FILESYSTEM.md, APPS.md, SERVICES.md
+  logs/P3-system-list.log, P3-vendor-list.log, P3-fs-summary.log,
+       P3-fs-detail.log, P3-fs-stats.log, P3-services.log, P3-apks.csv,
+       P3-apk-info.log, P3-extract-*.log
+结论:
+  1. 车机 = MT8666P/MT6771 + Android 9（PQ2A.190405.003/36, userdebug）
+     + A/B；整车 MCU 为 S32K 类（fsl_app.s19）；仪表为独立 AMT630HV100
+     + FreeRTOS。两条升级链互不包含。
+  2. HMI 分两个世界：车机 = Android 应用 + /vendor/theme RRO 叠加包；
+     仪表 = AWTK C 应用 + ROMA 资源包。二次开发链路逐环判定：
+     bin2xml 需验证 / PNG 已验证 / xml_to_bin 需验证 / ROMA 重打包不可行
+     （U-03）/ UPDF 重封装不可行（U-01）/ 刷写需验证。
+  3. 文件系统：system.img 5 GiB（3786 文件，4.39 GiB 逻辑量），
+     vendor.img 856 MiB（1553 文件）；94 个 APK（67 系统 + 27 主题），
+     /vendor/theme/{day,night} 各 13 个 RRO 包，3.28 GiB priv-app。
+  4. 服务：init 链 init.rc → init.mt6771.rc；PATEO update_mcu/update_lcd
+     由属性触发；SGMW sv* 日志/监控服务；AVM 由属性触发；
+     `import /FWUpgradeInit.rc` 但两镜像均无该文件（U-18）。
+  5. 升级链补齐：SGMWFota 同时具备 soc/mcu/display/autoivi/instrument
+     分发能力，mcu 经 persist.pateo.mcu_update.path + vendor.update_mcu.start
+     → update_mcu.sh → upgrade_mcu → /dev/ttyS1（U-15 传输层已解，
+     协议未解）；显示经 vendor.update.display → update_lcd.sh。
+     SGMWCarota 为 SOTA，update_engine 执行 A/B payload（U-17）。
+  6. UNKNOWNS 更新：U-15 补充已查明项，新增 U-16（仪表物理链路）、
+     U-17（三套 OTA 边界）、U-18（缺失 rc）。
+下一步: P4 README.md + docs/INDEX.md，最终 commit。

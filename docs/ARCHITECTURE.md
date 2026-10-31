@@ -1,0 +1,255 @@
+# 车机系统架构
+
+> 证据来源：`extracted/tice/images/{system,vendor}.img` 的只读遍历
+> （`logs/P3-system-list.log`、`logs/P3-vendor-list.log`）；`build.prop`；
+> `vendor/etc/init/*.rc`；`vendor/bin/hw/android.hardware.automotive.vehicle@2.0-service`
+> 的字符串；`SGMWFota.apk` / `SGMWCarota.apk` 的 DEX 字符串；
+> 以及 P1 的 `docs/UPDF-FORMAT.md`、`docs/MCU.md`、`docs/AWTK-UI.md`。
+>
+> 标注规则：**已验证** = 有命令输出/文件内容直接支撑；`[推测]` = 有间接证据但未证实。
+> 未解项统一见 `docs/UNKNOWNS.md`。
+
+## 1. 一句话总览
+
+这套车机由**两个相互独立的计算单元**组成：
+
+1. **车机（IVI / 中控）**：MediaTek MT8666P（MT6771 车规衍生）上的 Android 9，
+   A/B 分区，通过一颗 **S32K 类整车 MCU** 接 CAN、管理休眠唤醒与 AP 电源；
+2. **仪表（IC / Cluster）**：AMT630HV100 上的 FreeRTOS，
+   **HMI 是「AWTK C 应用 + ROMA 资源包」**，用独立的 UPDF v3 容器升级。
+
+两条升级链互不包含（详见 `docs/OTA-FLOW.md` §7、`docs/PARTITIONS.md`）。
+
+## 2. 硬件组成
+
+| 部件 | 型号/平台 | 证据 | 可信度 |
+|---|---|---|---|
+| 车机主 SoC | MediaTek **MT8666P**（MT6771 车规衍生，平台代码 `spm8666p1_64`） | `ro.board.platform=mt6771`、`ro.product.board=spm8666p1_64`、`ro.mediatek.platform=MT6771`（`vendor/build.prop`）；manifest 中 `spm8666p1/p2`（`docs/ANDROID-MANIFEST.md`） | 已验证 |
+| 车机 MCU | NXP/Freescale **S32K 类 Cortex-M**，256 KB Flash | `fsl_app.s19` 向量表：SP=`0x20007000`、复位=`0x0003FD4D`、app `0x8000–0x3FFFF`；`docs/PARTITIONS.md` §7 | 已验证 |
+| 仪表主控 | **AMT630HV100**（ARM，FreeRTOS） | `update.bin` 0x40000 块内构建路径 `...BSP_AMT630HV100_emmc_HS...amt630hv100-freertos...`；`docs/UPDF-FORMAT.md` §4 | 已验证 |
+| 仪表显示模组 MCU | Cortex-M 类，F410S / F411S 两变体 | `mcuapp.bin` 明文身份串 `F410S 8.8 INCH EV/PHEV`、`F411S ...`；`docs/MCU.md` §1 | 已验证 |
+| 中控显示屏时序固件 | 独立 `lcd_update.bin` + `upgrade_lcd` | `/vendor/firmware/lcd_update.bin`（172 337 B）、`/system/bin/upgrade_lcd`（608 304 B）、`update_lcd.sh` | 已验证存在；硬件形态 `[推测]` |
+| 仪表屏 | 1280×480 | `home_pages` 尺寸、BANI 头 `0x500`×`0x1E0`；`docs/AWTK-UI.md`、`docs/UPDF-FORMAT.md` §5 | 已验证 |
+
+车机侧基础软件：Android **9**（`PQ2A.190405.003/36`，`userdebug`、`test-keys`），
+`ro.build.ab_update=true`，内核为 `kernel-4.4`（manifest 项目名）。
+
+## 3. 分层
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 车机（MT8666P / Android 9 / A/B）                            │
+│                                                             │
+│  HMI（Android 应用层）                                       │
+│    SGMWLauncher、Setting、Hvac、VehicleSetting、媒体、语音…   │
+│    + /vendor/theme/{day,night} 13+13 个 RRO 主题叠加包        │
+│                         │                                    │
+│  Android Framework       │  CarService（com.android.car）      │
+│                         ▼                                    │
+│  HAL（HIDL）  vehicle@2.0-service（PATEO, SGMW_Vehicle）      │
+│               audiocontrol@1.0 / EVS / boot@1.0 / …          │
+│                         │                                    │
+│  原生服务      update_engine、avm_cp/vcapserver/tsavmserver、  │
+│               gocsdk、blank_screen、display_detect、…         │
+│                         │                                    │
+│  Linux 4.4 内核  /dev/cis_can_mpu、/dev/cis_mcu_mpu、         │
+│                  /dev/ttyS1、/dev/spidev32764.0、sgmw_led     │
+│                         │                                    │
+│  Bootloader   lk（MTK）→ boot.img（kernel + ramdisk）          │
+└─────────────────────────┼───────────────────────────────────┘
+                          │ CAN / UART
+                ┌─────────▼─────────┐
+                │ 整车 MCU（S32K）   │  CAN NM、休眠唤醒、AP 电源、
+                │ fsl_app.s19       │  看门狗复位
+                └─────────┬─────────┘
+                          │ CAN
+                ┌─────────▼─────────────────────────────────┐
+                │ 仪表（AMT630HV100 / FreeRTOS）              │
+                │  HMI = AWTK C 应用 + ROMA 资源包            │
+                │  mcuapp.bin → 显示模组 MCU（GDC/背光）      │
+                │  独立升级：update.bin（UPDF v3）            │
+                └───────────────────────────────────────────┘
+```
+
+### 3.1 车机侧分层证据
+
+| 层 | 内容 | 证据 |
+|---|---|---|
+| Bootloader | MTK `lk` 分区（magic `0x58881688`，名称 `lk`） | `docs/PARTITIONS.md` §4 |
+| Kernel | `boot.img`（`ANDROID!`，header_version=1，kernel 12 036 276 B） | 同上 |
+| Android | `system` / `vendor` ext4；`ro.build.version.release=9` | `system/build.prop` |
+| Framework | `com.android.car`（CarService） | `/system/priv-app/CarService/CarService.apk` |
+| HAL | `vendor.vehicle-hal-2.0`、`audiocontrol`、`EVS` 等 | `/vendor/etc/init/*.rc` |
+| 应用 | 94 个 APK（67 系统应用 + 27 主题叠加包） | `docs/APPS.md` |
+
+## 4. HMI 的两个不同世界（重要）
+
+### 4.1 仪表 HMI = AWTK C 应用 + ROMA 资源包（**必须按此理解**）
+
+- 仪表主程序在 `update.bin` 的 **0x40000 主固件块**里，是**明文 ARM 代码 +
+  FreeRTOS + AWTK**，不是 Android APK，也不在这两个 ext4 镜像里。
+- UI 资源以 **ROMA 容器**（平铺文件系统）存放：UI `.bin`、样式 `.bin`、
+  PNG/WAV/TTF。`home_window.bin` 386 个控件、1280×480；
+  `styles/default.bin` 187 条样式；822 PNG / 16 WAV / 4 TTF（v1_09）。
+- **没有 XML/声明式绑定**：`.bin` 内只有静态属性；车辆信号与控件的对应由
+  C 代码按**控件名**（`*_data` / `*_unit` / `*_text`）完成。
+- 证据：`docs/AWTK-UI.md`、`docs/UPDF-FORMAT.md` §4、`docs/RESOURCE-INVENTORY.md`。
+
+### 4.2 车机 HMI = Android 应用 + 主题叠加包
+
+- 主界面 `com.sgmw.lingos.launcher`（SGMWLauncher，versionName
+  `20251208-1905-9e72530`），配套 Setting/Hvac/VehicleSetting/媒体/语音等
+  十几个 `com.sgmw.lingos.*` 应用。
+- 日/夜间主题是 **RRO 叠加包**，放在 `/vendor/theme/day|night/`，包名带
+  `.baojun.day` / `.baojun.night` 后缀，由 `SGMWThemeStore`/框架叠加。
+- 证据：`docs/APPS.md`、`/vendor/theme` 列表。
+
+> 两者不是同一套 UI 技术栈。改仪表界面不会影响 Android 应用；
+> 改 Android 主题不会影响仪表 AWTK 界面。
+
+## 5. 关键进程与"谁调谁"
+
+### 5.1 车辆信号链（CAN）
+
+```
+CAN 总线
+  ↕
+整车 MCU（S32K，CAN NM / 唤醒 / 电源）
+  ↕  /dev/cis_can_mpu、/dev/cis_mcu_mpu（字符设备）
+内核驱动
+  ↕  libxrpc.so / libRpcData.so / libelectricdiagnostic.so
+android.hardware.automotive.vehicle@2.0-service（PATEO 实现，HIDL）
+  ↕  CarService（com.android.car）
+  ↕
+CarStateService / SGMWHvac / SGMWVehicleSetting / SGMWLauncher / …
+```
+
+证据：
+
+- `init.pateo.rc` 对 `/dev/cis_can_mpu`、`/dev/cis_mcu_mpu`、
+  `/dev/cis_dump_data`、`/dev/cis_factory_mpu`、`/dev/cis_rpc_node`
+  做 `chown system:system` + `chmod 0777`。
+- vehicle HAL 二进制内包含 `SGMWPRmtCanLinkService_*`（E260S_PLUS/E410S/EQ100/
+  F510C/F510S/F710C 多车型）、`MsgDecode from vehicle canid`、
+  `VEHICLE_CAN_DATA_REQUEST`、`CANDIAG`，并链接
+  `libxrpc.so`、`libRpcData.so`、`libelectricdiagnostic.so`。
+- HAL 的 rc：`service vendor.vehicle-hal-2.0 ... class hal user root`。
+
+> 多车型类名说明：这套 Android 软件是**平台化**的，同一镜像可配多个车型；
+> 当前包通过 `ro.vehicle.code=410S0061`、`ro.vendor.jenkins_target_device=F410S`
+> 指到 F410S。
+
+### 5.2 电源 / 开机动画
+
+- `CarStateService`（`com.sgmw.carstate.service`）与 MCU 交互：
+  `sendShutdownToMCU`、`sendPowerStateToMCU`、`replySocPowerModeStatus`、
+  `CAN_SIGNAL_LOST_STATE`、`getBootState/isBootAnimationRunning`，
+  并控制 `sgmw_bootanim` 服务。证据：该 APK 的 DEX 字符串。
+- `bootanim` 服务：`/system/bin/bootanimation`，`class core animation`。
+
+### 5.3 AVM（360 环视）
+
+- `avm_service.rc`：
+  - `vendor.tsh.avm_cp.start=1` → `avm_cp`
+  - `vendor.ts.avmstart=1` → `vcapserver` + `tsavmserver`
+  - `post-fs-data` 创建 `/data/avm`
+- 标定数据：`/system/avm/{0_tianshuang,1_tianshuang,cali_data}`，
+  覆盖 E261S / F410S / F510C / F510S / F710C 多车型。
+- 应用侧：`com.dji.autoivi`（SGMWAuto）。
+
+### 5.4 语音
+
+- `com.aispeech.lyra.daemon`（SGMWLyraDaemon，784 MB，含语音模型）
+  + `com.sgmw.voice_engine`（SGMWLyraView）。
+
+### 5.5 车机侧 MCU / LCD 升级
+
+```
+SGMWFota（com.sgmw.lingos.fota）
+  ├─ MCU：写 persist.pateo.mcu_update.path → 触发 vendor.update_mcu.start=1
+  │        → update_mcu.sh → logwrapper upgrade_mcu -p -a fsl_app.s19
+  │        → /dev/ttyS1（UART）→ MCU bootloader
+  └─ LCD：setprop vendor.update.display 1
+           → update_lcd.sh → /system/bin/upgrade_lcd → lcd_update.bin
+```
+
+证据：
+
+- `update_mcu.sh` 全文（`/system/bin/update_mcu.sh`）与
+  `upgrade_mcu` 二进制字符串（`/dev/ttyS1`、`mcu_upgrade_request/sync/start/finish`、
+  `/cache/recovery/mcu.log`）。
+- `SGMWFota.apk` DEX 字符串：`persist.pateo.mcu_update.path`、
+  `setprop vendor.update.display 1`、`sys.sgmw.update.display.path`、
+  `/display_update.bin`、`/otadata/data_fota/unzip/{soc,mcu,socmcu,autoivi}/`。
+- `update_lcd.sh` 全文；`update_display.rc` 已整段注释，真正生效的是
+  `init.pateo.rc` 的 `on property:vendor.update.display=1 → start update_lcd`。
+
+### 5.6 OTA（两条独立通道）
+
+| 通道 | 对象 | 入口 | 执行者 | 证据 |
+|---|---|---|---|---|
+| 整车 | SoC + 整车 MCU | `TICE_*.zip` 的 `update_config.txt`（`soc`/`mcu`） | `SGMWFota` → `update_engine` / `update_mcu.sh` | `docs/PARTITIONS.md`、`docs/OTA-FLOW.md` §7 |
+| 仪表 | IC（AMT630HV100 + 显示 MCU） | 仪表 `update/` 目录（`ICSystem`） | 仪表侧 OTA（车端代理未确认） | `docs/OTA-FLOW.md` §1–§5 |
+
+补充证据：`SGMWFota.apk` 同时包含 `SocMcuAgent`（soc/mcu）、
+`AutoIviAgent`（`com.dji.autoivi`）、`DisplayAgent`/`DisplayOp`（显示屏）、
+以及 `Instrument screen installation`、`The meter is at the upgrade node`、
+`Waiting Meter getSoftwareVersion` 等字符串。说明**同一个 FOTA 客户端**
+具备"车机 + MCU + 屏 + 仪表"的分发能力；仪表包具体走哪条物理链路
+（CAN / UART / USB）尚无证据 → `docs/UNKNOWNS.md` U-16 `[推测]`。
+
+## 6. 对外接口
+
+| 接口 | 用途 | 证据 | 可信度 |
+|---|---|---|---|
+| CAN（经整车 MCU） | 车辆信号、诊断、电源 | `/dev/cis_can_mpu`；HAL 的 `MsgDecode ... canid`、`CANDIAG` | 已验证 |
+| UART `/dev/ttyS1` | 车机 → 整车 MCU 刷写 | `upgrade_mcu` 字符串 | 已验证 |
+| UART `/dev/ttyC0` | 调制解调器（rild） | `vendor.rild.libargs=-d /dev/ttyC0` | 已验证 |
+| SPI `/dev/spidev32764.0` | MCU/RPC 相关（具体用途未定） | vehicle HAL 字符串 | 存在已验证；用途 `[推测]` |
+| 车灯/背光 sysfs | 背光、按键灯、除霜灯 | `init.pateo.rc` 的 `/sys/class/leds/sgmw_led/*` | 已验证 |
+| OTA-A/B | `payload.bin`（`CrAU` v2，13 分区） | `docs/PARTITIONS.md` | 已验证 |
+| OTA-UPDF | 仪表 `update.bin` | `docs/UPDF-FORMAT.md` | 已验证 |
+| OTA-S19 | 整车 MCU `fsl_app.s19` | `docs/PARTITIONS.md` §7 | 已验证 |
+| OTA-LCD | `lcd_update.bin` + `upgrade_lcd` | 文件与脚本 | 存在已验证；协议未知 |
+| ADB over Wi-Fi | `service.adb.tcp.port 5557` | `init.sgmw.vehicle.svwifiadb.rc` | 已验证 |
+
+## 7. 仪表 HMI 二次开发路径可行性
+
+目标链路：
+
+```
+bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重封装 → 刷写
+```
+
+| # | 环节 | 判定 | 依据 / 阻塞点 |
+|---|---|---|---|
+| 1 | `bin2xml` 反编译 | **需验证** | 我们已用自写脚本（`scripts/awtk_bin2tree.py`）完整解码 UI `.bin`，证明**格式可读**；但 AWTK 精确版本未知（U-05，候选 1.5.x–1.8.x），官方工具链未拿到，且本任务禁止访问 GitHub。用错版本会静默丢属性。 |
+| 2 | 改 XML/PNG | **已验证（PNG）/ 需验证（XML）** | ROMA 内 822 个 PNG 是**标准 PNG**，可直接替换/重绘；XML 只有在前一环成功反编译后才存在，属性覆盖取决于工具版本。 |
+| 3 | `xml_to_bin` | **需验证** | 与第 1 环同一个工具链；需做"原样往返字节一致"测试才能确认。格式本身已知（magic `0x11221212`，递归控件树），必要时可用自写序列化器替代 `[推测可行]`。 |
+| 4 | ROMA 重打包 | **当前不可行** | 容器布局已验证（16 B 头 + 72 B 条目 + 32 B 对齐 + 索引表），`scripts/roma_extract.py` 可完整解包；但头部 +0x0C 的校验算法未解（U-03 🔴），改任何字节都无法保证被接受。 |
+| 5 | UPDF 重封装 | **当前不可行** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；但头 +0x0C 校验未知（U-01 🔴），且主固件块无校验字段。 |
+| 6 | 刷写 | **需验证** | 车端流程已还原（`md5.txt` 覆盖 `instrument.zip`、`targetVersion` 必须大于当前版本、`timeNeeded`、无回滚）。无实车，未做端到端验证；且前两环校验未解，当前无法产出可刷包。 |
+
+**最小可行替代路线**（不依赖官方 AWTK 工具）：
+
+- 只替换 **同尺寸 PNG**（不改 UI 树、不改条目偏移），可绕开 `xml_to_bin`；
+  但仍需重算 ROMA 头校验（U-03）与 UPDF 头校验（U-01），因此**仍被 🔴 阻塞**。
+- 若最终确认车端**不校验**这两处字段（需实车/抓日志验证），则该路线可立即打通；
+  这是当前最值得优先验证的假设。
+
+**车机侧二次开发**（对照）：普通 APK 可替换/重签，但 `system/priv-app`
+应用受系统签名与 `ro.build.tags=test-keys` 约束；主题层可通过
+`/vendor/theme/{day,night}` RRO 叠加包调整，不需要改主 APK。
+
+## 8. 可信度与未解
+
+| 结论 | 可信度 | 备注 |
+|---|---|---|
+| 车机 = MT8666P/MT6771 + Android 9 + A/B | 已验证 | build.prop + manifest |
+| 整车 MCU = S32K 类，负责 CAN NM/电源/唤醒 | 已验证（职责串）/ `[推测]`（型号族） | `docs/PARTITIONS.md` §7 |
+| 仪表 = AMT630HV100 + FreeRTOS + AWTK + ROMA | 已验证 | 构建路径、UI/资源格式 |
+| 仪表 HMI 是「AWTK C 应用 + ROMA 资源包」 | 已验证 | 本节 §4.1 |
+| CAN 链路 = MCU → cis_can_mpu → libxrpc → VHAL → CarService | 已验证（各段）/ `[推测]`（完整串联） | 设备节点、库依赖、HAL 字符串 |
+| SGMWFota 同时管 soc/mcu/display/autoivi | 已验证 | DEX 字符串与类名 |
+| 仪表包如何到达仪表 | 未解 | U-16；只有 `Instrument screen installation` 等间接串 |
+| UPDF/BANI/ROMA 校验算法 | 未解 | U-01/U-02/U-03，阻塞重打包 |

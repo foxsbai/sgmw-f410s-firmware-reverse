@@ -182,3 +182,31 @@ update_config.txt
 本包 `payload.bin` 的 `InstallOperation.Type=8` 实测是 **xz 压缩**，
 而 AOSP 枚举里 8 是 `DISCARD`。按 AOSP 硬解会把所有压缩数据当"丢弃"，
 重建出全零镜像。详见 `docs/PARTITIONS.md` §5。
+
+### 7.3 车上实际执行 OTA 的软件（P3 补充）
+
+镜像内同时存在三套 OTA 相关组件，职责并不完全重叠：
+
+| 组件 | 包名 / 二进制 | 证据 | 职责 |
+|---|---|---|---|
+| `SGMWFota` | `com.sgmw.lingos.fota` | DEX 字符串/类名 `SocMcuAgent`、`McuHandler`、`DisplayAgent`、`DisplayOp`、`AutoIviAgent`、`Instrument screen installation`、`The meter is at the upgrade node`、`Waiting Meter getSoftwareVersion` | 整车包入口：soc / mcu / display / autoivi / **instrument** |
+| `SGMWCarota` | `com.carota.sgmw` | DEX `AgentService`、protobuf 类 | SOTA（应用/软件包） |
+| `update_engine` | `/system/bin/update_engine` | `update_engine.rc`（`late_start`）、`payload.bin` | A/B 分区写入（`soc` 包的最终执行者） |
+
+**与 §7 的衔接（不改动 §3 的版本号记录）**：
+
+- `update_config.txt` 的 `soc` → `soc_vr_update.zip` → `payload.bin`：
+  分发由 `SGMWFota` 的 `SocMcuAgent` 负责，落地由 `update_engine` 完成。
+- `mcu` → `TICEmcu_*.bin`：`McuHandler` 写
+  `persist.pateo.mcu_update.path` 并置 `vendor.update_mcu.start=1`，
+  由 `update_mcu.sh` + `upgrade_mcu` 经 `/dev/ttyS1` 刷写；
+  结果通过 `vendor.update_mcu.completed` 回传。
+- `display`：`DisplayAgent` 置 `vendor.update.display=1`，
+  `update_lcd.sh` 调 `upgrade_lcd`。
+- `instrument`：`SGMWFota` 有对应字符串，但**仪表不在 Android 分区内**，
+  物理链路未确认 → `docs/UNKNOWNS.md` U-16。
+
+> 因此 §7 的"两条独立通道"在**分发层**由同一个 `SGMWFota` 统一入口处理，
+> 在**执行层**仍然是两套完全不同的机制（A/B payload vs. 仪表 UPDF 升级）。
+> 三者如何互相编排、失败如何通知，仍未解 → U-17。
+

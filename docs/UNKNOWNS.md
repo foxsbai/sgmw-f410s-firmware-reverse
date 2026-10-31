@@ -228,12 +228,90 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 
 **现象**：`fsl_app.s19` 是标准 S-record（校验和自校验），但
 `TICEmcu_*.bin` 外层还套了 ZIP + `Manifest_SYS.xml`（版本/平台/isfull）。
-车上如何把这包送到 MCU（UART？CAN？由 soc 侧哪个进程下发？）没有证据。
 
-**影响**：无法自制 MCU 升级包，也无法判断刷写失败时的恢复路径。
+**已查明（P3，传输与编排层）**：
 
-**建议**：在 `system.img`/`vendor.img` 中找 `Manifest_SYS.xml` 的解析者
-（P3 已完成镜像重建，可直接 `grep` 二进制/APK）。
+- 运输通道是 **UART `/dev/ttyS1`**：`/system/bin/upgrade_mcu` 含
+  `/dev/ttyS1`、`mcu_upgrade_request/sync/start/finish`、`/cache/recovery/mcu.log`。
+- 编排脚本 `/system/bin/update_mcu.sh`：
+  `persist.pateo.mcu_update.path` → 解压到 `/otadata` → 读 `sw_version`
+  与 `/sys/class/misc/cis_mcu_mpu/sw_version` 比较 → 校验 md5 →
+  `logwrapper upgrade_mcu -p -a fsl_app.s19` → `setprop vendor.update_mcu.completed 1`
+  → `reboot`。
+- 触发：`/vendor/etc/init/init.pateo.rc` 的
+  `on property:vendor.update_mcu.start=1 → start update_mcu`。
+- 上层：`SGMWFota`（`com.sgmw.lingos.fota`）的 `SocMcuAgent`/`McuHandler`
+  写 `persist.pateo.mcu_update.path` 并置 `vendor.update_mcu.start`，
+  监听 `vendor.update_mcu.completed` 的多种错误码。
+
+**仍未解**：`upgrade_mcu` 与 MCU bootloader 的**帧协议**（握手、分包大小、
+超时、擦除/写入命令、S19 记录如何映射）；`Manifest_SYS.xml` 由谁解析
+（车上证据指向 FOTA 的上层校验，不是 MCU 侧）。
+
+**影响**：能解释现有升级流程，但无法自制 MCU 包/独立刷写工具；
+失败无回滚（只置 `update_fail`）。
+
+**建议**：反汇编 `upgrade_mcu`（明文 ARM/ARM64 二进制），抓 `/dev/ttyS1`
+波形；或找 PATEO 的刷写工具。
+
+---
+
+## U-16 🟡 仪表升级包如何到达仪表
+
+**现象**：`SGMWFota.apk` 内含 `Instrument screen installation`、
+`The meter is at the upgrade node`、`Waiting Meter getSoftwareVersion`
+等字符串，说明该 FOTA 客户端**具备仪表升级能力**。但仪表是独立的
+AMT630HV100 单元，不在 Android 的 A/B 分区里。
+
+**已排除/已确认**：
+
+- 不是 `update_engine`：payload 的 13 个分区里没有仪表分区。
+- 不是 `update_mcu.sh`：它只刷整车 S32K（`fsl_app.s19`），与仪表 mcuapp 不同。
+- 车端只有间接字符串，没有可见的物理链路代码（CAN 诊断？UART？USB？）。
+
+**影响**：可以判定"FOTA 负责分发仪表包"，但无法端到端复现仪表刷写；
+也解释了为什么 P1 的仪表包只能静态分析。
+
+**建议**：反编译 `SGMWFota.apk` 的 `Instrument*` 类，看它调用的是
+vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
+在实车上抓 `logcat -s Fota`。
+
+---
+
+## U-17 🟡 SGMWFota / SGMWCarota / update_engine 的职责边界
+
+**现象**：三个 OTA 相关组件同时存在：
+
+- `SGMWFota`（`com.sgmw.lingos.fota`）：`SocMcuAgent`、`McuHandler`、
+  `DisplayAgent`/`DisplayOp`、`AutoIviAgent`，处理 soc/mcu/display/autoivi/instrument；
+- `SGMWCarota`（`com.carota.sgmw`）：SOTA（软件包/应用），protobuf + `AgentService`；
+- AOSP `update_engine` + `SystemUpdater`：A/B `payload.bin`。
+
+**已确认**：`TICE_*.zip` 的 `update_config.txt` 用 `soc`/`mcu` 键，
+`soc` 对应 `soc_update.zip → payload.bin`，由 `update_engine` 落地；
+`mcu` 对应 `update_mcu.sh`。SOTA 走 Carota。
+
+**仍未解**：三者由谁统一编排（是否有第四个调度器）、失败时如何互相通知、
+`sys.iov.sv.ota.completed` 由谁最终置位。字符串层面看不到明确的主控。
+
+**影响**：不影响静态解析；影响"自制升级包应该喂给哪个入口"的判断。
+
+**建议**：抓 OTA 全流程 logcat（`Fota`/`Carota`/`update_engine`/`SystemUpdater`）。
+
+---
+
+## U-18 🟡 `/FWUpgradeInit.rc` 缺失
+
+**现象**：`/vendor/etc/init/hw/init.mt6771.rc` 第 7 行 `import /FWUpgradeInit.rc`，
+但 `system.img` 与 `vendor.img` 根目录都没有该文件（`grep` 文件列表为空）。
+
+**可能**：由 OTA/工厂工具首次启动生成；在 `boot.img` ramdisk 根；
+或该机型配置残留。本次未遍历 ramdisk，无法排除第二种。
+
+**影响**：若它定义了升级相关服务/触发器，则相关能力在本包中不可见；
+但现有 `update_mcu.sh` / `update_lcd.sh` 链路完整，不阻塞主流程。
+
+**建议**：解包 `boot.img` 的 ramdisk 查根目录；或实车 `ls /`。
 
 ---
 
@@ -255,4 +333,7 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 | U-12 | 版本号矛盾 | 🟢 | 否 |
 | U-13 | BANI 帧用途 | 🟢 | 否 |
 | U-14 | payload 类型枚举 | 🟡 | 是（自制 payload 时） |
-| U-15 | MCU 刷写传输 | 🟡 | 是（自制 MCU 包时） |
+| U-15 | MCU 刷写传输 | 🟡（编排已解，协议未解） | 是（自制 MCU 包时） |
+| U-16 | 仪表包物理链路 | 🟡 | 否（但阻塞自制仪表包端到端验证） |
+| U-17 | FOTA/Carota/update_engine 边界 | 🟡 | 否 |
+| U-18 | `/FWUpgradeInit.rc` 缺失 | 🟡 | 否 |
