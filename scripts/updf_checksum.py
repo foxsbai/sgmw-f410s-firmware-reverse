@@ -8,13 +8,18 @@ updf_checksum.py —— 计算 / 修正仪表盘升级包 update.bin 的 UPDF �
       poly   = 0x04C11DB7    （MSB-first / 非反射，表在固件 0x2023D818）
       init   = 0xFFFFFFFF
       xorout = 0x00000000    （不做最终取反）
-    校验域 = 整个 UPDF 文件 / 整个 ROMA 块，且**校验字段自身 4 字节先置 0**
+    校验域（三者同一算法，只是范围不同）：
+      UPDF 文件: 整个文件          字段 +0x0C
+      BANI 块  : 整个 BANI 块      字段 +0x24
+      ROMA 块  : 整个 ROMA 块      字段 +0x0C
 
 用法:
     python3 scripts/updf_checksum.py <update.bin>            # 显示 UPDF 头校验（含比对）
-    python3 scripts/updf_checksum.py <update.bin> --roma     # 显示 ROMA 头校验（含比对）
-    python3 scripts/updf_checksum.py <update.bin> --all      # 两者都算
+    python3 scripts/updf_checksum.py <update.bin> --bani     # 加算 BANI 校验
+    python3 scripts/updf_checksum.py <update.bin> --roma     # 加算 ROMA 头校验
+    python3 scripts/updf_checksum.py <update.bin> --all      # 三处全算
     python3 scripts/updf_checksum.py <update.bin> --fix      # 全部重算并写 <update>.fixed.bin
+                                                             # 顺序 BANI -> ROMA -> UPDF
 """
 import argparse
 import os
@@ -24,6 +29,7 @@ import zlib
 
 UPDF_MAGIC = b'UPDF'
 ROMA_MAGIC = b'ROMA'
+BANI_MAGIC = b'BANI'
 TERMINATOR = 0xFFFFFFFF
 ENTRY_SIZE = 12
 NAME_LEN = 4
@@ -114,15 +120,52 @@ def calc_roma(data):
     return crc32_mpeg2(chunk), stored, size, off
 
 
+def calc_bani(data):
+    """返回 (计算值, 存储值, 校验长度, bani 偏移)。
+
+    BANI 头：+0x20 = 块大小（与 UPDF 条目 size 一致），+0x24 = CRC。
+    校验域 = 整块 0x00..size，自身 4 字节置零。
+    """
+    bani = find_entry(parse_updf_entries(data), 'BANI')
+    if bani is None:
+        raise SystemExit('未找到 BANI 条目')
+    off, size = bani['offset'], bani['size']
+    if off + size > len(data):
+        raise SystemExit('BANI 条目越界（声称 %d B，文件仅剩 %d B）'
+                         % (size, len(data) - off))
+    chunk = bytearray(data[off:off + size])
+    if chunk[:4] != BANI_MAGIC:
+        raise SystemExit('BANI 魔数不符: %r' % bytes(chunk[:4]))
+    size_field = struct.unpack_from('<I', chunk, 0x20)[0]
+    if size_field != size:
+        raise SystemExit('BANI +0x20=0x%X 与条目 size=0x%X 不一致' % (size_field, size))
+    stored = struct.unpack_from('<I', chunk, 0x24)[0]
+    chunk[0x24:0x28] = b'\x00' * 4
+    return crc32_mpeg2(chunk), stored, size, off
+
+
 def fix_file(path, out_path=None):
     with open(path, 'rb') as f:
         data = bytearray(f.read())
     if data[:4] != UPDF_MAGIC:
         raise SystemExit('不是 UPDF 文件')
 
+    # 修复顺序：由内到外 BANI -> ROMA -> UPDF。
+    # 外层校验覆盖内层内容，内层字段一变，外层必须重算。
+    bani = find_entry(parse_updf_entries(data), 'BANI')
+    if bani:
+        off, size = bani['offset'], bani['size']
+        chunk = bytearray(data[off:off + size])
+        old = struct.unpack_from('<I', chunk, 0x24)[0]
+        chunk[0x24:0x28] = b'\x00' * 4
+        new = crc32_mpeg2(chunk)
+        data[off + 0x24:off + 0x28] = struct.pack('<I', new)
+        print('BANI 0x24: 0x%08X -> 0x%08X (offset 0x%X)' % (old, new, off))
+
     # 顺序很重要：UPDF 头校验覆盖整个文件（含 ROMA 块），
     # 所以必须先修 ROMA 头，再算 UPDF 头，否则 UPDF 会因 ROMA 字段变化而失配。
     roma = find_entry(parse_updf_entries(data), 'ROMA')
+
     if roma:
         off, size = roma['offset'], roma['size']
         chunk = bytearray(data[off:off + size])
@@ -148,13 +191,16 @@ def fix_file(path, out_path=None):
         chk = f.read()
     u, us, _ = calc_updf(chk)
     print('复核 UPDF: 计算 0x%08X 存储 0x%08X  %s' % (u, us, 'OK' if u == us else 'FAIL'))
+    if bani:
+        b, bs, _, _ = calc_bani(chk)
+        print('复核 BANI: 计算 0x%08X 存储 0x%08X  %s' % (b, bs, 'OK' if b == bs else 'FAIL'))
     if roma:
         r, rs, _, _ = calc_roma(chk)
         print('复核 ROMA: 计算 0x%08X 存储 0x%08X  %s' % (r, rs, 'OK' if r == rs else 'FAIL'))
     return out_path
 
 
-def report(path, do_roma=False):
+def report(path, do_roma=False, do_bani=False):
     with open(path, 'rb') as f:
         data = f.read()
     if data[:4] != UPDF_MAGIC:
@@ -169,6 +215,11 @@ def report(path, do_roma=False):
     print('UPDF 头校验 [+0x0C]: 计算 0x%08X  存储 0x%08X  %s（校验域 %d B，字段置零）'
           % (calc, stored, 'OK' if calc == stored else 'MISMATCH', n))
 
+    if do_bani:
+        calc, stored, n, off = calc_bani(data)
+        print('BANI 校验 [+0x24]: 计算 0x%08X  存储 0x%08X  %s（BANI @0x%X，%d B）'
+              % (calc, stored, 'OK' if calc == stored else 'MISMATCH', off, n))
+
     if do_roma:
         calc, stored, n, off = calc_roma(data)
         print('ROMA 头校验 [+0x0C]: 计算 0x%08X  存储 0x%08X  %s（ROMA @0x%X，%d B）'
@@ -176,11 +227,12 @@ def report(path, do_roma=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='UPDF / ROMA 头校验工具')
+    ap = argparse.ArgumentParser(description='UPDF / BANI / ROMA 校验工具')
     ap.add_argument('binfile', nargs='?')
+    ap.add_argument('--bani', action='store_true', help='同时计算 BANI 块校验')
     ap.add_argument('--roma', action='store_true', help='同时计算 ROMA 头校验')
-    ap.add_argument('--all', action='store_true', help='同 --roma')
-    ap.add_argument('--fix', action='store_true', help='重算并写新文件')
+    ap.add_argument('--all', action='store_true', help='三处全算')
+    ap.add_argument('--fix', action='store_true', help='重算并写新文件（顺序 BANI→ROMA→UPDF）')
     ap.add_argument('-o', '--out', default=None, help='--fix 的输出路径')
     ap.add_argument('--selftest', action='store_true', help='跑 CRC 自检')
     a = ap.parse_args()
@@ -195,7 +247,7 @@ def main():
     if a.fix:
         fix_file(a.binfile, a.out)
     else:
-        report(a.binfile, a.roma or a.all)
+        report(a.binfile, do_roma=(a.roma or a.all), do_bani=(a.bani or a.all))
 
 
 if __name__ == '__main__':
