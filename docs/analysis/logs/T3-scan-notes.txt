@@ -1,0 +1,44 @@
+T3 仪表侧搜索记录（命令与命中计数，均由脚本产生）
+对象：extracted/instrument/v1_09/update.bin 主固件块 0x40000..0x2CC2E7（2,671,335 B）
+      extracted/instrument/v1_09/mcuapp.bin（209,792 B）
+镜像基址：0x20000000（由字面量池实测：slot 0x18aa84 存 0x20284dac = 0x20000000 + 0x284dac）
+
+[1] 字符串搜索（主固件块）
+    b'theme'      37 处，全部属于 AWTK 库（assets_manager_build_asset_filename /
+                  theme_set / theme_default_create / widget_get_window_theme /
+                  theme_find_style / theme_set_theme_data / theme_destroy 等）
+    b'0x53f' 0 / b'0x53F' 0 / b'53F' 0 / b'1343' 0 / b'INSTRUMENT' 0
+    b'night' / b'day' / b'dark*' 只命中 CSS 颜色名（darkblue/darkcyan/darkgoldenrod…）
+
+[2] 0x53F 立即数与字节形态（主固件块）
+    halfword 3f 05 : 3 处，0x10bbc0 / 0x110c0b / 0x1cfe13，均为 ARM 指令字节
+     dword 3f 05 00 00 : 0 处
+     MOVW #0x53f : 2 处 0x521dc（传参给 0x5b808）/ 0xccda8（传参给 0xc80f4），
+                   反汇编确认均非 CAN 收帧分发
+     UBFX/SBFX lsb>=15 且 width<=4 : 0 处（全镜像 667,833 条指令）
+
+[3] 整个 update.bin（44,717,504 B）
+    ASCII '53F' 0 处；'53f' 5 处（ROMA/PNG 随机字节）；'1343' 3 处（同上）
+    halfword 3f 05 : 288 处，绝大多数落在 ROMA 图片数据
+
+[4] mcuapp.bin
+    Cortex-M 向量表：SP=0x10010000，Reset=0x0001a5a8（Thumb）
+    Thumb 全量反汇编 100,856 条指令，含 #0x53f 的指令 2 处，
+    均为 blx 目标地址恰好含 0x53f（0x16956 / 0x2e8bc），不是常量
+     → mcuapp 也没有 0x53F 的立即数比较
+
+[5] 猜表扫描
+    在 0x100..0x7FF 范围内找连续 u16 序列（>=8 项）：44 段
+    其中 0x34dc0 起为升序小整数表（0x9a,0xa7,...），0x12eae4 起为错位读到的
+    ARM 指令字节，都不是 CAN ID 表；没有任何一段包含 0x53F
+
+[6] 全局结构 0x2207def8（RAM）
+    字面量槽 11 个：0x6aedc 0x6c368 0x6f7e8 0x8fac0 0x910a0 0x168344
+    0x18aa7c 0x19e514 0x1a2e50 0x1a3a48 0x1a4da4
+    后 5 个位于 UI 刷新函数；前 6 个为初始化/调用点
+    对 [+0x68] 的直接写指令扫描（str/strh/strb，基址寄存器可追溯到该字面量）
+    命中 0 处 → 该字段不是被直接写的，可能经 memcpy 或指针别名
+
+[7] theme_set
+    断言字符串 0x2524fc 唯一字面量槽 0x1668a0，唯一使用者 0x166208，
+    所在函数 0x1660b8（tk 初始化链）→ theme_set 只在启动时以默认主题调用一次
