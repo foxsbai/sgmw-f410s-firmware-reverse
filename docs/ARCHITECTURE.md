@@ -273,12 +273,12 @@ bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重
 
 | # | 环节 | 判定 | 依据 / 阻塞点 |
 |---|---|---|---|
-| 1 | `bin2xml` 反编译 | **格式已确认** | AWTK 版本锁定 **1.7–1.8 区间**（U-05 已解），`widget_desc_t` = 48 字节、读取流程均与上游源码逐字节吻合。上游**没有现成 bin2xml 命令行工具**，能力在库函数 `ui_xml_writer` 里；自写序列化器可行（格式极简）。 |
-| 2 | 改 XML/PNG | **已验证（PNG）/ 需验证（XML）** | ROMA 内 822 个 PNG 是**标准 PNG**，可直接替换/重绘；XML 只有在前一环成功反编译后才存在，属性覆盖取决于工具版本。 |
-| 3 | `xml_to_bin` | **可行（自写）** | 写入格式由 `src/ui_binary_writer.c` 权威给出：magic + 48 字节 desc + 字符串对 + 子控件递归。已无需猜，照源码实现即可；待做"往返字节一致"验证。 |
+| 1 | `bin2xml` 反编译 | **可行（已实测）** | AWTK 版本锁定 **1.7–1.8 区间**（U-05 已解），`widget_desc_t` = 48 字节、读取流程均与上游源码逐字节吻合。上游**没有现成 bin2xml 命令行工具**，能力在库函数 `ui_xml_writer` 里；自写解析器已完成：`scripts/awtk_bin2bin.py`，10/10 个 UI `.bin` 解析消耗恰好等于文件长度（T13）。 |
+| 2 | 改 XML/PNG | **可行（已实测）** | ROMA 内 822 个 PNG 是**标准 PNG**，可直接替换/重绘；XML 由 `awtk_bin2bin.py --to-xml` 导出，且导出→导入→**byte-identical**（T13）。 |
+| 3 | `xml_to_bin` | **可行（已实测）** | 自写序列化器 `scripts/awtk_bin2bin.py`：10/10 UI `.bin` 与 3/3 `styles/default.bin` **原样往返 byte-identical**，编辑后重写可被重新解析（T13）。另有两条易错点：顶层列表**无**结束符；XML 属性值换行须写成 `&#10;`。 |
 | 4 | ROMA 重打包 | **可行（算法已解）** | 容器布局已验证（16 B 头 + 72 B 条目 + 32 B 对齐 + 索引表）；头部 +0x0C 校验 = **CRC-32/MPEG-2**（poly `0x04C11DB7`、init `0xFFFFFFFF`、xorout 0，校验域为整个 ROMA 块、自身 4 字节置零），`scripts/updf_checksum.py --fix` 已实测可重算。改动前需先修 ROMA 头。 |
 | 5 | UPDF 重封装 | **可行（算法已解）** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；头 +0x0C 校验同为 **CRC-32/MPEG-2**，校验域为整文件（含填充/BANI/ROMA）、自身置零。**必须最后修**：先修 ROMA 头再修 UPDF 头，顺序反了必失配。 |
-| 6 | 刷写 | **需验证** | 车端流程已还原（`md5.txt` 覆盖 `instrument.zip`、`targetVersion` 必须大于当前版本、`timeNeeded`、无回滚）。校验阻塞已解除（第 4/5 环），**现在已能产出内部自洽的可刷包**；剩 BANI 校验（U-02）与实车端到端验证。 |
+| 6 | 刷写 | **需验证** | 车端流程已还原（`md5.txt` 覆盖 `instrument.zip`、`targetVersion` 必须大于当前版本、`timeNeeded`、无回滚）。校验阻塞已解除（第 4/5 环），**现在已能产出内部自洽的可刷包**；BANI 校验（U-02）也已解（T12）；UI 布局写回已打通（T13）。只剩实车端到端验证。 |
 
 **最小可行路线（已验证打通）**（不依赖官方 AWTK 工具）：
 
