@@ -25,10 +25,11 @@
   修复顺序 BANI→ROMA→UPDF）。
   所以 **「换 PNG / 换开机动画 → 重打包 → 刷写」在算法层面已完全打通**，
   只剩实车验证。
-- **但换整套皮肤仍不行**：ROMA 里只有 `assets/default/` 一套主题与一份样式表，
-  改 PNG 只能换皮相。换骨架得改 UI `.bin` 控件树——**格式已确认**
-  （AWTK 1.7–1.8，`widget_desc_t` 48 字节，见 `docs/analysis/T11b`），
-  差一个自写的 bin↔XML 往返工具。
+- **仪表 UI 布局也能改**：`scripts/awtk_bin2bin.py` 已实现 bin 读写往返，
+  **10/10 个 UI `.bin` 与 3/3 样式表 byte-identical**，改控件位置/属性后重写可被重新解析。
+  （AWTK 1.7–1.8，`widget_desc_t` 48 字节，见 `docs/analysis/T11b`、`T13`）
+- **换整套皮肤仍限于「一套资源」**：ROMA 里只有 `assets/default/` 一套主题，
+  改 PNG 换的是皮相，改 UI 树换的是骨架，但**不能同时存在两套可切换的皮肤**。
 - **车机侧主题**：`/vendor/theme/{day,night}` 各 **13 个**，
   但**不是 RRO 叠加包**，而是同一应用的日/夜两套完整构建
   （各含 `classes.dex` 与 `resources.arsc`，无 `<overlay>` 元素）。
@@ -41,10 +42,10 @@
 
 | 项 | 状态 |
 |---|---|
-| 阶段 | **P0–P12 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
+| 阶段 | **P0–P13 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
 | 未解问题 | 已解 **U-01 / U-02 / U-03 / U-05**；剩 U-04(部分)、U-15、U-19、U-20 等 |
 | 仪表换图/开场动画 | ✅ 三处校验全通（`--fix --all` 实测往返通过） |
-| 仪表改布局 | ⚠️ 格式已确认，差 bin↔XML 往返工具 |
+| 仪表改布局 | ✅ **往返已通**（10/10 byte-identical，可改控件位置） |
 | 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
 | 实车验证 | ❌ 未做（无设备） |
 

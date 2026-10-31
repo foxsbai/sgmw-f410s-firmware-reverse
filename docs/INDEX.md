@@ -88,3 +88,4 @@
 | [analysis/T11-awtk-version.md](analysis/T11-awtk-version.md) | AWTK 版本本地指纹（2599 断言点 / 118 函数签名） | 指纹就绪 |
 | [analysis/T11b-upstream-verify.md](analysis/T11b-upstream-verify.md) | ★上游比对：**AWTK 1.7–1.8**，`widget_desc_t` 48B 逐字节吻合 | 已验证 |
 | [analysis/T12-bani-checksum.md](analysis/T12-bani-checksum.md) | ★**BANI 校验 = 同一 CRC-32/MPEG-2**，三版本 PASS；BANI 帧结构全部解出 | 已验证 |
+| [analysis/T13-bin-roundtrip.md](analysis/T13-bin-roundtrip.md) | ★**UI bin 往返 10/10 byte-identical**，改布局已通；样式表 3/3 | 已验证 |
