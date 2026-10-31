@@ -193,9 +193,13 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 - **三份包都能正常解析**；"V1.09 因字段名不匹配而失效"的假设被否定。
 - 三份包共同的 `"erorContinue"`（少一个 r）是被静默忽略的历史拼写，值是 false 时无影响。
 
-**新的可疑点（[推测]）**：`仪表盘V1.09` 的 `partNumber` 是 `["","0000"]`，
-另两份是 `["*","0000"]`；`UsbUpdateTips.checkPartNumber()` 只在首项为 `"*"` 时直接放行，
-否则要求 `persist.PartNum` 等于其中一项。需 `adb shell getprop persist.PartNum` 验证。
+**partNumber 结论（T16 补正，已验证检查逻辑）**：`仪表盘V1.09` 的 `partNumber` 是
+`["","0000"]`，另两份是 `["*","0000"]`。`UsbUpdateTips.checkPartNumber()`（`UsbUpdateTips.java:462-490`）
+的放行顺序是：① 有 `display` ECU → 放行；② `partNumber[0] == "*"` → 放行；
+③ 否则 `persist.PartNum` 必须精确命中列表。因此 V1.09 会退化为要求 `persist.PartNum == "0000"`。
+**这比字段名假说更可能是该包现场不生效的真正原因**；剩余不确定项只有一个：
+实车 `persist.PartNum` 是否恰为 `0000`（需 `adb shell getprop persist.PartNum`）。
+`scripts/build_instrument.py --check-config` 已把该情况报为**错误**（T16）。
 
 **详见**：`docs/analysis/T15-update-config.md`
 

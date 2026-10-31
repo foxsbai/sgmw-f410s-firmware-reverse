@@ -140,6 +140,25 @@ def check_config_text(text):
         return False, ['缺少 ecus 数组'], []
     if 'partNumber' not in obj:
         problems.append('缺少 partNumber（车端会判 "manifest partNumber字段缺失"）')
+    else:
+        # UsbUpdateTips.checkPartNumber()：ecus 里有 display 直接放行；
+        # 否则 partNumber[0] == "*" 才无条件放行，再否则要求 persist.PartNum 精确命中某一项。
+        has_display = any((e.get('ecuName') or '').lower() == 'display' for e in ecus)
+        pn = obj.get('partNumber')
+        if not has_display:
+            if not isinstance(pn, list) or not pn:
+                problems.append('partNumber 为空数组：checkPartNumber() 会走到精确比对并失败，'
+                                '建议写 ["*","0000"]')
+            else:
+                first = pn[0]
+                if first is None or first == '':
+                    problems.append(
+                        'partNumber[0] 为空：车端 checkPartNumber() 要求首项为 "*" 才会无条件放行；'
+                        '否则退化为"要求 persist.PartNum 精确等于其中一项"，大概率不匹配。'
+                        '建议写 ["*","0000"]')
+                elif first != '*':
+                    hints.append('partNumber[0]="%s"：不是 "*"，会走精确比对；'
+                                 '确认 persist.PartNum 在列表内' % first)
     for i, e in enumerate(ecus):
         tag = 'ecus[%d]' % i
         name = e.get('ecuName')

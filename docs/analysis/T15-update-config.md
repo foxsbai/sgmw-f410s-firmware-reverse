@@ -269,3 +269,31 @@ ROMA 重组完成: update.bin 44717440 字节
 3. 版本比较规则（`targetVersion` 必须大于当前版本）只在部分页面看到
    `equals` 判同，完整比较逻辑未逐行还原；自制包建议把版本号写成明显更高的值。
 4. 未上车验证。
+
+## 补正（T16）：`--check-config` 漏检了 partNumber
+
+T15 的 `check_config_text()` 只检查 `partNumber` **是否存在**，没有检查首项，
+而这正是三份包之间唯一有功能意义的差异。T16 已补上：
+
+```
+checkPartNumber() 的判定顺序（UsbUpdateTips.java:462-490）
+1. ecus 里任意一项 ecuName == "display"（忽略大小写） → 直接返回 true（partNumber 无关）
+2. partNumber[0] == "*"                              → 返回 true
+3. 否则 persist.PartNum 必须精确等于 partNumber 中某一项 → 否则返回 false
+   false 的后果：弹 "part number does not match"，整包不进入升级流程
+```
+
+三份包实测（`--check-config` 输出）：
+
+| 包 | partNumber | 判定 |
+|---|---|---|
+| `仪表盘/` | `["*","0000"]` | 放行，仅建议项 |
+| `仪表盘3.0.14ota版本/` | `["*","0000"]` | 放行，仅建议项 |
+| `仪表盘V1.09/` | `["","0000"]` | **[错误] partNumber[0] 为空** |
+
+**结论修正**：`仪表盘V1.09` 可能不生效的**真正原因**是 `partNumber` 首项为空，
+而不是字段名大小写（T15 已证明大小写两种写法都能被解析）。该结论的前提仍是
+"实车 `persist.PartNum` 不等于 `0000`"，需 `adb shell getprop persist.PartNum` 最终确认。
+
+同时新增了 `display` 短路：若 `ecus` 里有 `ecus[0].ecuName == "display"`，
+则 partNumber 不参与判定，检查器**不会误报**（已用构造用例验证）。

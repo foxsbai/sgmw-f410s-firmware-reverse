@@ -105,10 +105,12 @@ update.bin    20 MB / 44 MB  UPDF 容器（含主固件 + BANI + ROMA）
 - **`erorContinue`** 确实是拼写错误（应为 `errorContinue`），三份都写错了；
   该键一直被静默忽略，值为 `false` 时与默认值相同，所以从未暴露。
   **自制包应写 `errorContinue`**。
-- **真正可能有问题的是 `["*","0000"]` vs `["","0000"]`**：`UsbUpdateTips.checkPartNumber()`
-  只在首项为 `"*"` 时直接放行；`仪表盘V1.09` 首项为空，会退化成要求
-  `persist.PartNum == "0000"`，大概率不匹配 → 弹"零件号不匹配"、
-  整包不进入升级。`[推测]`，需 `adb shell getprop persist.PartNum` 验证。
+- **`["*","0000"]` vs `["","0000"]` 才是三份包唯一有功能意义的差异（T16 已用检查器验证）**：
+  `UsbUpdateTips.checkPartNumber()` 的放行条件是「有 display ECU」或「首项为 `*`」，
+  否则要求 `persist.PartNum` 精确命中列表。`仪表盘V1.09` 首项为空，
+  会退化成要求 `persist.PartNum == "0000"` → 大概率不匹配 → 弹"零件号不匹配"、
+  整包不进入升级。`scripts/build_instrument.py --check-config` 现已把它报为**错误**。
+  仍待 `adb shell getprop persist.PartNum` 做最终确认（若实车值恰为 `0000` 则不成立）。
 - `timeNeeded` 均为 `"15"`（字符串，数字字段也能接受字符串），且**只用于"预计用时"显示**，
   不是硬超时（`ChooseUpdateWayPage.java:371/379` 只是做累加）。
 - 详见 `docs/analysis/T15-update-config.md`。
