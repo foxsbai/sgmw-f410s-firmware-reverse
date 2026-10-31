@@ -535,6 +535,34 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 **剩余风险**：未上车；不支持 BANI 长度变化（会移动 ROMA 偏移）。
 
 
+---
+
+## U-23 ✅ 已解 —— 日夜主题的切换机制
+
+**现象**：`/vendor/theme/{day,night}` 各 13 个 APK，T10 已证不是 RRO，
+但切换方式未知。
+
+**已解（T21，2026-11-01）**：
+
+- 机制：厂商换肤框架 **`com.qg.skin`**（存在于 Launcher / SystemUIPlugin / Setting 等，
+  各 50+ 处引用）
+- **主题 APK 从不被安装**：`/vendor/theme` 不是 PackageManager 扫描目录；
+  `SkinManager.getSkinResource()` 用 `getPackageArchiveInfo()` 读包名，
+  再反射调用 `AssetManager.addAssetPath(path)` 挂成资源源
+  （`SkinManager.java:212`）
+- 资源查找：`getIdentifier(entryName, type, skinPackageName)`
+  （`SkinManager.java:340/359/377`）——按**条目名+类型+包名**，不看资源 ID
+- 切换触发：`Settings.Global["com_qg_skin_custom_path"]` 指向
+  `/vendor/theme/night` 或 `/vendor/theme/day`，各应用 `SkinManager` 监听后 `load()`
+- 文件名**硬编码**在各应用 `init()`（如 `SGMWLauncher_ThemeDay.apk`），改名会加载失败
+- 三对同名包（Music/MessageBox/UserCenter）不是"卸载重装"，
+  而是同一套源码的两个构建变体，靠两个文件名区分
+
+**对二次开发的意义**：车机侧换肤**不需要平台签名、不需要安装**，
+只需能写 `/vendor/theme/{day,night}/`（root/remount），替换 APK 内的资源即可。
+
+**详见**：`docs/analysis/T21-theme-switch.md`
+
 ## 汇总
 
 | 编号 | 主题 | 状态 | 是否阻塞重打包 |
@@ -560,4 +588,5 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 | U-19 | CAN 0x53F 仪表侧接收入口 | 🟢（日夜二元选择已找到，入口未定位） | 否 |
 | U-20 | 结构 `0x2207def8+0x68` 写入方 | 🟢（可能经 memcpy/别名） | 否 |
 | U-21 | UI `.bin` 写回 | ✅ **往返 byte-identical** | ~~是~~ 已解除 |
+| U-23 | 日夜主题切换机制 | ✅ **com.qg.skin 框架**（addAssetPath，不安装） | 否 |
 | U-22 | ROMA 重打包 | ✅ **重建 byte-identical** | ~~是~~ 已解除 |

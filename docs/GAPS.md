@@ -49,7 +49,7 @@
 
 | # | 缺口 | 后果 | 替代方案 |
 |---|---|---|---|
-| C1 | **平台签名私钥** | 无法替换/新增 `priv-app` 应用（含 `/vendor/theme` 的两套主题应用、`SGMWFota`） | 只做资源层（ROMA/UPDF）改动；或找 `test-keys` 的公开密钥（本机 `ro.build.tags=test-keys`，但私钥仍不在镜像里） |
+| C1 | **平台签名私钥** | 无法替换 `priv-app` 主应用（如 `SGMWFota`） | **部分解除（T21）**：`/vendor/theme/*` 的主题 APK **不需要签名**（只被 addAssetPath 加载，不进 PackageManager），只要写 `/vendor` 分区即可。其余 priv-app 仍需签名 |
 | C2 | **MTK repo remote / 完整 BSP** | 无法重建车机系统镜像 | 只做 APK 层替换 |
 | C3 | **DBC 文件** | CAN 信号语义只能靠反推 | 从 APK/DEX 与已知信号名反推（已做：0x53F/bit15） |
 | C4 | **厂商打包器**（生成 instrument.zip 的工具） | 无法知道出包时的默认参数（压缩方式、对齐、md5 生成顺序） | 自写 `build_instrument.py` 已能产出同构包；车端是否挑剔未验证 |
