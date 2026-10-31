@@ -199,11 +199,12 @@ def cmd_replace(target, with_path, updf_in, out):
     blk = data[off:off + size]
     m = parse_roma(blk)
     newblob = open(with_path, 'rb').read()
-    items, found = [], False
+    items, found, old_len = [], False, 0
     for e in m['entries']:
         if e['name'] == target:
             items.append((e['name'], newblob))
             found = True
+            old_len = e['size']
         else:
             items.append((e['name'], blk[e['offset']:e['offset'] + e['size']]))
     if not found:
@@ -211,7 +212,7 @@ def cmd_replace(target, with_path, updf_in, out):
     new_roma = set_crc(build_roma(items))
     newdata = rewrap_updf(data, new_roma)
     open(out, 'wb').write(newdata)
-    print('替换 %s: %d -> %d 字节' % (target, len(items[0][1]), len(newblob)))
+    print('替换 %s: %d -> %d 字节' % (target, old_len, len(newblob)))
     print('ROMA: 0x%X -> 0x%X  文件: %d -> %d'
           % (size, len(new_roma), len(data), len(newdata)))
     return 0

@@ -45,7 +45,7 @@
 | 项 | 状态 |
 |---|---|
 | 阶段 | **P0–P16 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
-| 未解问题 | 已解 **U-01/02/03/05/09**；剩 U-04(部分)、U-15、U-16、U-19、U-20 等 |
+| 未解问题 | 已解 **U-01/02/03/05/09/21/22**；剩 U-04(部分)、U-15、U-16、U-19、U-20 等 |
 | 仪表换图/开场动画 | ✅ 三处校验全通（`--fix --all` 实测往返通过） |
 | 仪表改布局 | ✅ **往返已通**（10/10 byte-identical，可改控件位置） |
 | 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
@@ -66,6 +66,7 @@ car-reverse/
 ├── PROGRESS.md          阶段进度与结论摘要
 ├── docs/
 │   ├── INDEX.md         文档地图（先看这个）
+│   ├── WORKFLOW.md      ★ 使用者入口：改仪表 UI 的操作手册
 │   ├── ARCHITECTURE.md  系统架构 + 二次开发可行性矩阵
 │   ├── FILESYSTEM.md    system/vendor 文件树
 │   ├── APPS.md          94 个 APK 清单
@@ -79,7 +80,8 @@ car-reverse/
 │   ├── ANDROID-MANIFEST.md  1095 个 repo project
 │   ├── ADB-COLLECTION-PLAN.md  ADB 只读采集计划（P6 已执行）
 │   ├── ADB-QUICKSTART.md       接线后照着敲的速查
-│   └── UNKNOWNS.md      未解问题 U-01…U-18
+│   ├── analysis/        研究记录（T1–T17：怎么解出来的）
+│   └── UNKNOWNS.md      未解问题 U-01…U-22
 ├── scripts/             可复现的解析脚本（Python 3）+ ADB 采集骨架
 ├── logs/                命令原始输出（本地，gitignore）
 └── extracted/           解包产物（本地，gitignore，约 16 GB）
@@ -90,14 +92,41 @@ car-reverse/
 依赖：Python 3.9+、`lz4`、`protobuf`、`7zz`（详见
 [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)）。不需要 sudo、不挂载镜像。
 
+> **要改仪表固件？先看 [docs/WORKFLOW.md](docs/WORKFLOW.md)**（面向使用者的操作手册：
+> 换图标 / 改布局 / 换开机动画 / 完整出包 / 验证清单 / 失败排查）。
+
+只读解析（分析用）：
+
 ```bash
 cd car-reverse
-python3 scripts/parse_updf.py     <update.bin> --json logs/updf.json
-python3 scripts/roma_extract.py   <update.bin> -o extracted/instrument/roma
-python3 scripts/awtk_bin2tree.py  <home_window.bin>
-python3 scripts/parse_payload.py  <payload.bin>
-python3 scripts/extract_payload.py <payload.bin> -o extracted/tice/images
-python3 scripts/apk_info.py       <apk> --csv logs/apks.csv
+python3 scripts/parse_updf.py      <update.bin> --json logs/updf.json
+python3 scripts/roma_extract.py    <update.bin> --list
+python3 scripts/roma_extract.py    <update.bin> --extract extracted/instrument/roma
+python3 scripts/awtk_bin2tree.py   <home_window.bin>
+python3 scripts/parse_payload.py   <payload.bin> --json logs/payload.json
+python3 scripts/extract_payload.py <payload.bin> --outdir extracted/tice/images
+python3 scripts/apk_info.py        <apk> --csv logs/apks.csv
+```
+
+改固件（写入副本，不碰原文件）：
+
+```bash
+# 三处校验（UPDF / BANI / ROMA）计算与修复
+python3 scripts/updf_checksum.py   <update.bin> --all
+
+# 换 ROMA 内的一个文件，并自动重排 offset、同步 UPDF 条目与三处 CRC
+python3 scripts/roma_repack.py --replace <ROMA内路径> --with new.png \
+        --in update.bin --out update_new.bin
+
+# UI 控件树读写 / 改布局 / 改属性（往返 byte-identical 已验证）
+python3 scripts/awtk_bin2bin.py <ui.bin> --check
+python3 scripts/awtk_bin2bin.py <ui.bin> --set-layout '0/0/2' 100,50,300,80 --out ui_new.bin
+python3 scripts/awtk_bin2bin.py <ui.bin> --set '0/0/2.name=NewName' --out ui_new.bin
+
+# 一条命令出完整包（产出 out/update/ 下的 4 个文件）
+python3 scripts/build_instrument.py --base update.bin --mcuapp mcuapp.bin \
+        --replace assets/.../ADAS_ACCSetB.png=my_icon.png \
+        --target-version V3.0.15 --out-dir ./out
 ```
 
 `extracted/` 与 `logs/` 不入库；原始固件包始终**只读**，未做任何修改。
