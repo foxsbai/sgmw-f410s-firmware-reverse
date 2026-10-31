@@ -5,11 +5,14 @@
 #   sync_and_check.sh "commit message"        # 检查 + 提交 + 推送
 #   sync_and_check.sh --check-only            # 只检查不提交
 #
-# 检查项（任一不通过就报警，不阻止提交，由人判断）：
-#   1. PROGRESS.md 是否有未 push 的 phase
-#   2. README.md 「当前进度」表格里的 commit 数是否与实际一致
-#   3. README.md 里的 U-xx 是否都还存在于 UNKNOWNS（防悬空引用）
-#   4. docs/INDEX.md 是否漏了 analysis/ 下的新文档
+# 检查项（1–6 不通过计为失败，7 只提醒；都由人判断）：
+#   1. git 状态 / 未推送 commit
+#   2. PROGRESS.md 最后阶段
+#   3. README.md 里的 commit 数是否与实际一致
+#   4. README.md 里的 U-xx 是否都还存在于 UNKNOWNS（防悬空引用）
+#   5. docs/INDEX.md 是否覆盖 analysis/ 下全部文档
+#   6. UNKNOWNS 汇总表是否覆盖全部章节
+#   7. GAPS.md / SYSTEM-DATAFLOW.md 引用的 U-xx 是否已解但仍被当作待办（跨文档同步）
 
 set -uo pipefail
 REPO=${REPO:-$HOME/个人文件/车机项目/car-reverse}
@@ -67,6 +70,56 @@ for u in $(grep -o '^## U-[0-9][0-9]' docs/UNKNOWNS.md | awk '{print $2}' | sort
   grep -q "^| $u " docs/UNKNOWNS.md || bad "汇总表缺 $u"
 done
 ok "汇总表检查完毕"
+
+echo "=== 7. 跨文档状态同步（GAPS / SYSTEM-DATAFLOW 引用的 U-xx）==="
+SYNC_OUT=$(python3 - <<'PY'
+import re, sys
+
+def solved_set(path):
+    out = set()
+    cur = None
+    for ln in open(path, encoding='utf-8'):
+        m = re.match(r'## (U-\d+)', ln)
+        if m:
+            cur = m.group(1)
+            if '✅' in ln:
+                out.add(cur)
+        elif cur and re.match(r'## ', ln):
+            cur = None
+    return out
+
+solved = solved_set('docs/UNKNOWNS.md')
+warn = 0
+for path in ('docs/GAPS.md', 'docs/SYSTEM-DATAFLOW.md'):
+    section = ''
+    for i, ln in enumerate(open(path, encoding='utf-8'), 1):
+        if ln.startswith('#'):
+            section = ln
+        for u in set(re.findall(r'\bU-\d+\b', ln)):
+            if u not in solved:
+                continue
+            if '~~' in ln or '✅' in ln or '已解' in ln or '已完成' in ln:
+                continue
+            if '已完成' in section or '已解' in section:
+                continue
+            # 只把「确实当作待办」的行算进来：
+            #   GAPS 的 A/B/C 待做表格行；SYSTEM-DATAFLOW 里明确写「未解 U-xx」的行
+            is_pending_row = bool(re.match(r'\|\s*[ABC]\d', ln))
+            claims_unsolved = ('未解' in ln)
+            if not (is_pending_row or claims_unsolved):
+                continue
+            # 已知残留（如 U-09 下仍有 partNumber 待验证）会在行内写明，视为可接受
+            if '待定' in ln or '另需' in ln:
+                continue
+            print(f'  ⚠ {path}:{i} 引用 {u}，但 UNKNOWNS 中 {u} 已标 ✅ —— 确认是否该移出待办')
+            warn += 1
+print(f'U-xx 状态同步提醒: {warn} 条')
+sys.exit(0)
+PY
+)
+echo "$SYNC_OUT"
+SYNC_WARN=$(echo "$SYNC_OUT" | grep -c '⚠ ' || true)
+[ "$SYNC_WARN" -gt 0 ] && note "第 7 项为提醒（不计入失败），请人工确认后修正"
 
 echo
 if [ "$fail" -gt 0 ]; then
