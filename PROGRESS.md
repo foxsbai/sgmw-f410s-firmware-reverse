@@ -355,3 +355,37 @@ Codewhale 独立端到端复核:
 2. AWTK 官方 XML 语法对齐（可选，当前 XML 是自建格式）
 3. U-09 update_config 字段名（车端只认 `ICsystem`/`timeNeeded`，影响自制包被接受）
 4. U-15 MCU 刷写协议、U-16 仪表包物理链路（独立课题）
+
+
+## [P15] 2026-11-01 02:45  status=done ★U-09 定论（推翻原假设）
+产物: docs/analysis/T15-update-config.md、scripts/build_instrument.py（新增 --check-config）
+结论: **字段名大小写都能工作，原假设不成立**
+  - `ecuName`：车端用 `equalsIgnoreCase("ICsystem")`（InstallChain.java:50）
+    → `ICSystem` 也能工作
+  - 超时键：解析器是 **fastjson 1.2.61**（不是 Gson），字段匹配走小写哈希
+    → `TimeNeeded` 也能工作
+  - 写错字段名：**静默忽略**（IgnoreNotMatch 默认开），不报错不拒绝
+  - 三份包在 JSON 解析层面**都能正常工作**
+  - 三份都有历史拼写错误 `erorContinue`（应为 `errorContinue`）；
+    因值同为 false，暂无影响，但将来想改 true 会静默失效
+新发现: `仪表盘V1.09` 的 `partNumber` 是 `["","0000"]`，另两份是 `["*","0000"]`
+  → 见 P16
+
+
+## [P16] 2026-11-01 02:52  status=done ★V1.09 不生效的真因找到
+产物: scripts/build_instrument.py（补 partNumber 校验）、docs/OTA-FLOW.md、UNKNOWNS
+结论: **真正的差异在 partNumber，不是字段名大小写**
+  - 车端 `UsbUpdateTips.checkPartNumber()`（Codewhale 独立反编译验证）：
+    1. 任一 ecu 名为 "display" → 直接放行
+    2. `partNumber[0] == "*"` → 放行
+    3. 否则要求 `persist.PartNum` 精确等于列表某一项
+  - `仪表盘/` 与 `3.0.14`：`["*","0000"]` → 首项 `*` → **放行**
+  - `仪表盘V1.09/`：`["","0000"]` → 首项空 → 退化为要求 PartNum=="0000" → **大概率不匹配**
+  - `--check-config` 已能检出该问题（实测三份包：V1.09 报 `[错误]`，另两份仅建议）
+意义: 如果 V1.09 在现场不生效，最可能是零件号校验没过，而非 JSON 字段问题。
+
+## 待办（剩余）
+1. **实车刷写验证**（唯一剩余，需设备）
+2. AWTK 官方 XML 语法对齐（可选）
+3. U-15 MCU 刷写协议、U-16 仪表包物理链路（独立课题）
+4. U-04 的 +0x18 语义（低价值）

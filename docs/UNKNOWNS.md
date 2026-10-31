@@ -528,7 +528,7 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 | U-06 | mcuapp 编码 | 🟡 | 否（HMI 不受影响） |
 | U-07 | v1_06 复位入口 | 🟡 | 否 |
 | U-08 | 样式表 window 槽 | 🟡 | 否 |
-| U-09 | update_config 大小写 | ✅ **大小写均可用**（fastjson 智能匹配 + equalsIgnoreCase） | ~~是~~ 已解除；partNumber 另需验证 |
+| U-09 | update_config 字段 | ✅ **大小写均可用**；真问题在 partNumber | ~~是~~ 已解除 |
 | U-10 | 主固件加载地址 | 🟡 | 否 |
 | U-11 | `.inc` 注册文件 | 🟢 | 否 |
 | U-12 | 版本号矛盾 | 🟢 | 否 |

@@ -90,3 +90,4 @@
 | [analysis/T12-bani-checksum.md](analysis/T12-bani-checksum.md) | ★**BANI 校验 = 同一 CRC-32/MPEG-2**，三版本 PASS；BANI 帧结构全部解出 | 已验证 |
 | [analysis/T13-bin-roundtrip.md](analysis/T13-bin-roundtrip.md) | ★**UI bin 往返 10/10 byte-identical**，改布局已通；样式表 3/3 | 已验证 |
 | [analysis/T14-repack.md](analysis/T14-repack.md) | ★**ROMA repack 3/3 byte-identical**（64B 对齐）；端到端流水线 + 场景 A/B/C | 已验证 |
+| [analysis/T15-update-config.md](analysis/T15-update-config.md) | ★update_config 字段名**大小写均可**（fastjson+equalsIgnoreCase）；真问题在 partNumber | 已验证 |
