@@ -28,3 +28,25 @@
   5. UPDF/BANI/ROMA 三处校验算法未解，已排除 crc32/adler32/各类和与异或。
 下一步: P2 整车包（TICE_*.zip → soc_vr_update.zip、V4.03.05.xml manifest、
         TICEmcu_*.bin），按 docs/FINDINGS-manifest.md 推进。
+
+## [P2] 2026-10-31 17:59  status=done
+产物:
+  scripts/parse_manifest.py, parse_payload.py, extract_payload.py, parse_s19.py
+  docs/ANDROID-MANIFEST.md, docs/PARTITIONS.md, docs/manifest-projects.csv
+  extracted/tice/{update,socvr,payload,images,mcu}/
+结论:
+  1. 包链 4 层：TICE zip → soc_vr_update.zip → soc_update.zip → payload.bin(CrAU v2)。
+     soc_vr_update.md5、fsl_app.md5 实测一致。
+  2. payload 为 full OTA，13 分区、3013 个操作；全部 13 个镜像重建后
+     SHA-256 与 manifest 100% 吻合（system 5GiB、vendor 856MB 等）。
+  3. 实测操作类型与 AOSP 不同：type=8 是 xz（AOSP 为 DISCARD），已记录。
+  4. manifest：1095 个 project 全 SHA 锁定；平台 spm8666p1/p2（MT8666P），
+     SGMW 12 项 + PATEO 1 项 + Xauto 1 项 + 车机适配层 1 项；
+     copyfile 7 条、remove-project 0 条。
+  5. TICEmcu_*.bin 实为 ZIP，内含 fsl_app.s19（S32K 类 Cortex-M，
+     app 0x8000–0x3FFFF，SP=0x20007000，entry=0x3FF2D），职责为 CAN NM/
+     休眠唤醒/AP 电源，与仪表 mcuapp 是两个 MCU。
+  6. 设备指纹：alps/full_spm8666p2_64_mce/...:9/PQ2A.190405.003/36:userdebug/test-keys。
+下一步: P3 对 system/vendor ext4 做只读遍历，产出 ARCHITECTURE/FILESYSTEM/
+        APPS/SERVICES 文档（HMI 层必须写明「AWTK C 应用 + ROMA 资源包」，
+        并给出二次开发可行性矩阵）。

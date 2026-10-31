@@ -208,6 +208,35 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 
 ---
 
+## U-14 🟡 payload.bin 操作类型枚举与 AOSP 不一致
+
+**现象**：本包 `InstallOperation.Type=8` 的块首字节是 `FD 37 7A 58 5A`（xz），
+而 AOSP `update_metadata.proto` 定义 `REPLACE_XZ=6`、`DISCARD=8`。
+`REPLACE(0)`/`REPLACE_BZ(1)` 与 AOSP 一致。
+
+**影响**：按 AOSP 枚举解析会丢失全部压缩数据；已按实测语义处理，
+13 个分区 SHA-256 全部重建成功（见 `docs/PARTITIONS.md` §4–§5）。
+
+**未解**：为什么是 8？是 MTK/PATEO 私有 proto 版本，还是打包器 bug？
+不影响解包，但**自制 payload 时必须按同一枚举生成**。
+
+**建议**：找 MTK 的 `update_engine` 源码或 `payload_generator` 版本。
+
+---
+
+## U-15 🟡 TICE MCU 的刷写传输与校验
+
+**现象**：`fsl_app.s19` 是标准 S-record（校验和自校验），但
+`TICEmcu_*.bin` 外层还套了 ZIP + `Manifest_SYS.xml`（版本/平台/isfull）。
+车上如何把这包送到 MCU（UART？CAN？由 soc 侧哪个进程下发？）没有证据。
+
+**影响**：无法自制 MCU 升级包，也无法判断刷写失败时的恢复路径。
+
+**建议**：在 `system.img`/`vendor.img` 中找 `Manifest_SYS.xml` 的解析者
+（P3 已完成镜像重建，可直接 `grep` 二进制/APK）。
+
+---
+
 ## 汇总
 
 | 编号 | 主题 | 状态 | 是否阻塞重打包 |
@@ -225,3 +254,5 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 | U-11 | `.inc` 注册文件 | 🟢 | 否 |
 | U-12 | 版本号矛盾 | 🟢 | 否 |
 | U-13 | BANI 帧用途 | 🟢 | 否 |
+| U-14 | payload 类型枚举 | 🟡 | 是（自制 payload 时） |
+| U-15 | MCU 刷写传输 | 🟡 | 是（自制 MCU 包时） |

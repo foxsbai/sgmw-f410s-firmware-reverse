@@ -135,3 +135,50 @@ instrument.zip
 - `TimeNeeded` 大小写问题意味着：自制包应写成车端实际解析的键名。
   当前证据只能确认三份包写法不一致，**车端认哪一个尚未验证** → UNKNOWNS。
 - `rollbackFile` 为空，说明这套 OTA **没有回滚镜像**；刷坏只能重刷。
+
+## 7. 整车包（TICE）OTA：另一条独立通道
+
+> 来源：`/Users/sakura/个人文件/车机项目/TICE_F410S_LV1灵眸智驾(选装)_410S00610BC0140305_26155655-26190884_博泰.zip`
+> 详细结构见 `docs/PARTITIONS.md`，manifest 见 `docs/ANDROID-MANIFEST.md`。
+
+```
+update_config.txt
+  ├─ ecuName "soc"  targetVersion "410S00610BC0140305"
+  │    upgradeFile soc_vr_update.zip   timeNeeded 15
+  │    └─ soc_update.zip → payload.bin（CrAU v2，full，13 分区）
+  │         update_engine 按 extents 写入 lk/boot/dtbo/…/vendor/system
+  └─ ecuName "mcu"  targetVersion "410S00610BA0140031"
+       upgradeFile TICEmcu_F410S_202508061-20250806.bin（实为 ZIP）
+       └─ fsl_app.s19（Motorola S-record，S32K 类 Cortex-M）
+            UART/CAN 引导下载，地址 0x8000–0x3FFFF
+```
+
+与仪表包对比：
+
+| 项 | 整车包 | 仪表包 |
+|---|---|---|
+| 升级对象 | 主 SoC（MT8666P / Android 9）+ 整车 MCU（CAN/NM/电源） | 仪表 IC（AMT630HV100 + 显示模组 MCU） |
+| ECU 名 | `soc` / `mcu` | `ICSystem`（另一份写成 `ICsystem`） |
+| 版本标识 | **零件号**（`410S0…`） | `V1.0x` / `V3.0.14` 文本 |
+| 负载格式 | A/B payload（`CrAU`）+ S19 | UPDF v3 容器 |
+| 校验 | `soc_vr_update.md5`、`fsl_app.md5`（**均实测一致**） | `md5.txt`（3.0.14 那份**不一致**） |
+| 回滚 | `rollbackFile` 空 | `rollbackFile` 空 |
+
+**两条通道互不包含**：整车包不含仪表固件；仪表包也不含 `soc`/`mcu`。
+车上要同时升级两者，必须分别推送两个 `update/` 目录。
+
+### 7.1 版本标识方式不同导致的核对困难
+
+- 整车包用**零件号**做 `targetVersion`，与 manifest 文件名 `V4.03.05.xml` 无关联，
+  也与 `instrument_versions.txt` 的 `SW:V1.09` 无关联。
+- 仪表包用**软件版本文本**，且三份包互相矛盾（§3）。
+- 因此"当前车上是什么版本"必须分别从 `soc`（Android 构建号/
+  `410S00610BC0140305`）与仪表（`instrument_versions.txt` 的 `SW:`）读取，
+  不存在统一的版本号。`[推测]` 这是两套供应商体系（PATEO 整车 / 仪表厂）
+  各自出包、各自编号造成的。
+
+### 7.2 payload 的枚举差异
+
+本包 `payload.bin` 的 `InstallOperation.Type=8` 实测是 **xz 压缩**，
+而 AOSP 枚举里 8 是 `DISCARD`。按 AOSP 硬解会把所有压缩数据当"丢弃"，
+重建出全零镜像。详见 `docs/PARTITIONS.md` §5。
