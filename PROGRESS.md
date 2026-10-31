@@ -410,7 +410,25 @@ Codewhale 独立验收（完整出包全流程）:
     partNumber=["*","0000"]（避免 V1.09 的零件号陷阱）
 意义: **从"能解析"到"能产出可发包"完整闭环，且有使用文档。**
 
+## [P18] 2026-11-01  status=done
+任务: T18 全局一致性审计 + 知识串联 + 缺口分析
+产物:
+  docs/AUDIT.md           23 条关键事实台账 + 16 处修正清单 + 编号一致性
+  docs/SYSTEM-DATAFLOW.md 三条因果链 + 系统全景图 + T/P 对应表
+  docs/GAPS.md            A/B/C 三类缺口 + Top 5 优先级
+  scripts/t18_audit.py    机械审计脚本（grep 全库）
+修正的过时表述（均已保留更正说明）:
+  - 主题包"RRO"表述 9 处（FILESYSTEM/APPS/ARCHITECTURE/T6）
+  - ROMA 对齐 32→64（UPDF-FORMAT）
+  - 三处校验"未解"→已解（UPDF-FORMAT/ARCHITECTURE/INDEX）
+  - AWTK 1.5.x 候选标为作废（AWTK-UI/UNKNOWNS U-05）
+  - mcuapp "编码或加密"→T8 判定既非压缩也非加密（MCU.md）
+审计结果: U-xx 无悬空引用；汇总表状态与章节标题 0 冲突；1 处待裁决
+  （仪表盘V1.09 是否被 partNumber 拦下，需实车 getprop）。
+意义: **文档从"按任务堆叠"变为"可按系统阅读"，且旧结论不再误导。**
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P17
-已解未解: U-01/02/03/05/09 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
+已完成: P0–P18
+已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
+下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）

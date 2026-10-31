@@ -16,15 +16,17 @@
 | `/system/app` | 20 | 264,928,846 B | 是（普通系统应用） |
 | `/system/priv-app` | 47 | 2,470,697,890 B | 是（特权系统应用） |
 | `/vendor/overlay` | 1 | 16,818 B | 否（RRO 叠加包） |
-| `/vendor/theme/day` | 13 | 154,934,357 B | 否（日间 RRO 主题） |
-| `/vendor/theme/night` | 13 | 192,534,869 B | 否（夜间 RRO 主题） |
+| `/vendor/theme/day` | 13 | 154,934,357 B | 否（日间主题应用，非 RRO） |
+| `/vendor/theme/night` | 13 | 192,534,869 B | 否（夜间主题应用，非 RRO） |
 | **合计** | **94** | **3,083,112,780 B（约 2.87 GiB）** | |
 
 - 94 个 APK 全部解析成功（0 个错误）。
 - `/system/priv-app` 占 APK 总体积的 **80%**（2.30 GiB），大头是语音、
   车辆设置、AVM、媒体应用。
-- `/vendor/theme` 的 26 个包是**资源叠加包（RRO）**，不是独立启动的应用；
-  它们的包名带 `.day` / `.night` / `.baojun_theme_*` 后缀。
+- `/vendor/theme` 的 26 个包**不是 RRO 叠加包**（T10 更正）。它们是日夜两套
+  完整应用：各含 `classes.dex`（7.9–8.1 MB）与完整 `resources.arsc`，
+  `AndroidManifest.xml` 里没有 `<overlay>`/`targetPackage`。包名带
+  `.day` / `.night` / `.baojun_theme_*` 后缀。
 - 所有系统 APK 都带预编译产物（`oat/arm64/*.odex|*.vdex`），
   所以目录体积大于 APK 本身。
 
@@ -47,7 +49,7 @@
 | SGMWSmartReminder | `com.sgmw.lingos.smartreminder` | `20251208-1912-7a4bf11` | 智能提醒 | 包名 |
 | SGMWPersonalizedMap | `com.sgmw.psmap` | `V1.0.0 Release.202512051015` | 个性化地图/桌面卡片 | 包名 |
 | SGMWSystemUIPlugin | `com.android.systemui.plugin` | `20251208-1903-612c5fb` | SystemUI 插件 | 包名 |
-| SGMWThemeStore | `com.sgmw.themestore` | `0.1.0.251103_hprod` | 主题商店/主题下发 | 包名；`/vendor/theme` 的 RRO 由它管理 `[推测]` |
+| SGMWThemeStore | `com.sgmw.themestore` | `0.1.0.251103_hprod` | 主题商店/主题下发 | 包名；`/vendor/theme` 下主题应用的启停可能由它管理 `[推测]` |
 | SGMWEngMode | `com.sgmw.lingos.engmode` | `20251208-1912-3cacd3d` | 工程模式 | 包名 |
 | FactoryTest | `com.sgmw.lingos.factorytest` | `20251208-1913` | 工厂测试 | 包名 |
 | SGMWAuto | `com.dji.autoivi` | `F410S0autoivi10332` | AVM/行车影像（大疆） | 包名；FOTA 中 `AutoIviAgent`、`/otadata/data_fota/unzip/autoivi/`、`AutoIvi.apk` |
@@ -222,15 +224,16 @@
 
 - 3 对包名完全相同（Music / MessageBox / UserCenter），
   可能是同一 APK 内的日/夜资源由运行期切换，也可能只是出包时没改名 `[推测]`。
-- 其余 10 对是独立 RRO 包，可分别启用/禁用。
+- 其余 10 对是包名各异的完整应用，可并存、分别启用/禁用（**不是 RRO**，T10）。
 
 ## 9. 说明与限制
 
 - versionName 直接来自二进制 manifest；个别为空（`SGMWPersonalizedMap_ThemeDay`）
   是 APK 本身没写，不是解析失败。
 - "是否系统应用"按所在分区判定：`/system/app`、`/system/priv-app` 为系统应用；
-  `/vendor/theme`、`/vendor/overlay` 为 RRO 叠加包。没有逐一检查
-  `AndroidManifest.xml` 的 `android:sharedUserId` / 签名。
+  `/vendor/overlay` 才是 RRO 叠加包；`/vendor/theme` 是**完整应用**（T10 已核对清单）。
+  `/vendor/theme` 的签名与 `sharedUserId` 未逐一检查（已知 SystemUIPlugin 声明
+  `android.uid.systemui`，因此需平台签名）。
 - 未解析 APK 的 `resources.arsc`，因此没有应用中文名；上表的"作用"来自
   包名、目录名与 DEX 字符串，凡无直接字符串支撑的均已在正文标 `[推测]`。
 - 94 个 APK 中未发现 `com.android.vending`（Google Play）、`com.google.*`

@@ -113,7 +113,7 @@ APK 清单见 `docs/APPS.md`。这里只列结构与体积：
 
 | 目录/文件 | 文件数 | 逻辑大小 | 说明 |
 |---|---:|---:|---|
-| `theme/` | 26 | 347 469 226 B | 日/夜主题 RRO 叠加包，各 13 个 APK（§4.5） |
+| `theme/` | 26 | 347 469 226 B | 日/夜主题应用，各 13 个 APK；**不是 RRO**（T10 更正，§4.5） |
 | `lib64/` | 519 | 249 335 293 B | 64 位厂商库（含 `libGLES_mali.so` 44 MB） |
 | `lib/` | 380 | 144 542 231 B | 32 位厂商库（含 `libopencv_world.so` 14 MB） |
 | `res/` | 8 | 36 034 003 B | `instantcam/table.bin` 24.9 MB、开机 logo RGB、LCD 测试图 |
@@ -135,7 +135,10 @@ APK 清单见 `docs/APPS.md`。这里只列结构与体积：
 
 ### 4.5 `/vendor/theme/{day,night}`
 
-13 对 RRO 主题叠加包，包名对应主应用：
+> **T10 更正**：早期写作"13 对 RRO 主题叠加包"是错的。实测每个 APK 都带
+> `classes.dex` 与完整 `resources.arsc`、清单里没有 `<overlay>`，是**日夜两套完整应用**。
+
+13 对日/夜主题应用，包名对应主应用：
 
 | 主应用 | day 包名 | night 包名 |
 |---|---|---|
@@ -191,7 +194,7 @@ APK 清单见 `docs/APPS.md`。这里只列结构与体积：
 | system/vendor 镜像完整 | 重建后 SHA-256 与 payload manifest 13/13 一致（`docs/PARTITIONS.md` §4） |
 | 文件树可信 | `7zz l` 对 ext4 只读解析，未挂载；同一镜像可重复列出 |
 | 车型平台化 | AVM 目录 + vehicle HAL 类名 + `/vendor/odm/etc/vintf` 多配置 |
-| 主题是 RRO | `/vendor/theme` 26 个独立 package APK，包名带 `.day/.night` |
+| 主题**不是** RRO（T10） | `/vendor/theme` 26 个独立 package APK，各含 dex/arsc，无 `<overlay>` |
 | MCU 基线旧于 OTA | `firmware/fsl_app.s19` 511 786 B vs 包内 654 914 B |
 
 ## 6. 未解 / 注意

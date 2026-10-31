@@ -98,10 +98,13 @@ crc32（多种起始偏移、校验域置零/不置零、全文件/仅负载）�
 **现象**：主固件（0x40000 块）里**没有任何 AWTK 版本字符串**；
 `1.2.8` / `1.6.37` 分别是 zlib 与 libpng 的版本，与 AWTK 无关。
 
-**现有证据**：源码路径含 `awtk/src/ui_loader/ui_loader_xml.c`、
+**当时的推理（已作废，保留以示过程）**：源码路径含 `awtk/src/ui_loader/ui_loader_xml.c`、
 `assets_manager_preload`、`ASSET_TYPE_STYLE`、`self_layouter_menu.c`、
 `canvas_offline.inc`、`mem_pool.h`，且带 `WITH_VGCANVAS`/Nanovg 迹象
-→ 1.5 之后的分支 `[推测]`，候选 1.5.x–1.8.x。
+→ 曾推断"1.5 之后的分支"，候选 1.5.x–1.8.x。
+> **T11 更正**：这条 1.5.x 候选已被推翻。用 45 条源码路径 + 2,599 个
+> `函数@行号` 断言点定论为 **1.7–1.8 区间**（主推 1.8.x）。
+> 见 `docs/analysis/T11-awtk-version.md`。
 
 **影响**：直接决定能否复用官方 `bin2xml` / `xml_to_bin`。
 属性覆盖率随版本变化，版本错配会**静默丢属性**。

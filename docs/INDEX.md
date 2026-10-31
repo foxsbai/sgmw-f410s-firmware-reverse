@@ -10,6 +10,14 @@
 |---|---|---|
 | [WORKFLOW.md](WORKFLOW.md) | **操作手册**：换仪表图标 / 改 UI 布局 / 换开机动画 / 完整出包 / 验证清单 / 失败排查。所有命令均已实测 | 命令已验证（2026-11-01） |
 
+## 审计、串联与缺口（P18）
+
+| 文档 | 一句话摘要 | 可信度 |
+|---|---|---|
+| [AUDIT.md](AUDIT.md) | 全局一致性审计：23 条关键事实台账、16 处过时表述的修正清单、编号/状态一致性检查、1 处待裁决 | 机械核对（`scripts/t18_audit.py`） |
+| [SYSTEM-DATAFLOW.md](SYSTEM-DATAFLOW.md) | 按系统结构串联：升级包生命周期 / 日夜切换 / 二次开发生效 三条链 + 系统全景图 | 每环标注 已验证/推测/未解 |
+| [GAPS.md](GAPS.md) | 剩余缺口 A（本地可补）/ B（必须实车）/ C（拿不到）与 Top 5 优先级 | — |
+
 ## 总览类
 
 | 文档 | 一句话摘要 | 可信度 |
@@ -26,10 +34,10 @@
 
 | 文档 | 一句话摘要 | 可信度 |
 |---|---|---|
-| [UPDF-FORMAT.md](UPDF-FORMAT.md) | UPDF v3 容器布局：头 0x24、主固件块 @0x40000、BANI @0x3C0000、ROMA @0x4C0000 | 布局已验证；头校验未解（U-01） |
+| [UPDF-FORMAT.md](UPDF-FORMAT.md) | UPDF v3 容器布局：头 0x24、主固件块 @0x40000、BANI @0x3C0000、ROMA @0x4C0000 | 布局已验证；三处校验已解（T9/T12） |
 | [MCU.md](MCU.md) | 仪表显示模组 MCU（`mcuapp.bin`，F410S/F411S）身份、向量表与代码区 | 头部/字符串已验证；代码编码未解（U-06） |
-| [AWTK-UI.md](AWTK-UI.md) | 三个 UI `.bin` 的控件树、尺寸/坐标/属性、样式表、按控件名绑定的数据字段 | 格式已验证；AWTK 版本未定（U-05） |
-| [OTA-FLOW.md](OTA-FLOW.md) | 仪表 `update/` 包结构、`update_config.txt`/`md5.txt`/`instrument_versions.txt`、三包版本号矛盾（原样记录）、整车 OTA 对照 | 包结构已验证；车端解析细节为推测（U-09） |
+| [AWTK-UI.md](AWTK-UI.md) | 三个 UI `.bin` 的控件树、尺寸/坐标/属性、样式表、按控件名绑定的数据字段 | 格式已验证；AWTK 版本 1.7–1.8（U-05 已解） |
+| [OTA-FLOW.md](OTA-FLOW.md) | 仪表 `update/` 包结构、`update_config.txt`/`md5.txt`/`instrument_versions.txt`、三包版本号矛盾（原样记录）、整车 OTA 对照 | 包结构已验证；车端解析已定论（U-09 已解） |
 | [RESOURCE-DIFF.md](RESOURCE-DIFF.md) | v1_06 / v1_09 / v3_0_14 三包 ROMA 文件级差异 | 已验证 |
 | [RESOURCE-INVENTORY.md](RESOURCE-INVENTORY.md) | v1_09 的 846 个资源按类型/前缀/用途分类 | 已验证 |
 | [FINDINGS-roma.md](FINDINGS-roma.md) | 监督者提供的 ROMA/UPDF 现场侦察记录 | 外部输入；P1 已用自写脚本独立复核 |

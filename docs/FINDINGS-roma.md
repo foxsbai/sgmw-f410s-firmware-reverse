@@ -2,6 +2,10 @@
 
 > 来源：Codewhale 在 Claude 执行 P0 期间独立解析得出，数字已交叉验证。
 > 你可以直接采信，但请用自己的脚本复核一遍，并把复核结果写进 `docs/UPDF-FORMAT.md`。
+>
+> **⚠️ 外部输入快照**：文中「checksum 算法未验证 / CRC32 待验证」是 P0 时点的状态。
+> 三处校验已于 **T9/T12** 解出（CRC-32/MPEG-2），见 `docs/analysis/T9-checksum.md`
+> 与 `T12-bani-checksum.md`；本文保留原貌不作改写。
 
 样本：`仪表盘V1.09/update/instrument.zip` → `update.bin`（44,717,504 字节 = 0x02AA55C0）
 

@@ -42,7 +42,7 @@
 │                                                             │
 │  HMI（Android 应用层）                                       │
 │    SGMWLauncher、Setting、Hvac、VehicleSetting、媒体、语音…   │
-│    + /vendor/theme/{day,night} 13+13 个 RRO 主题叠加包        │
+│    + /vendor/theme/{day,night} 13+13 个日/夜主题应用(非 RRO)  │
 │                         │                                    │
 │  Android Framework       │  CarService（com.android.car）      │
 │                         ▼                                    │
@@ -100,9 +100,13 @@
 - 主界面 `com.sgmw.lingos.launcher`（SGMWLauncher，versionName
   `20251208-1905-9e72530`），配套 Setting/Hvac/VehicleSetting/媒体/语音等
   十几个 `com.sgmw.lingos.*` 应用。
-- 日/夜间主题是 **RRO 叠加包**，放在 `/vendor/theme/day|night/`，包名带
-  `.baojun.day` / `.baojun.night` 后缀，由 `SGMWThemeStore`/框架叠加。
-- 证据：`docs/APPS.md`、`/vendor/theme` 列表。
+- 日/夜间主题是**日夜两套完整的应用构建**，放在 `/vendor/theme/day|night/`。
+  > **T10 更正**：早期记为"RRO 叠加包"是错误的。实测每个 APK 的清单里**没有
+  > `<overlay>`/`targetPackage`**，且各含 `classes.dex`（7.9–8.1 MB）与完整
+  > `resources.arsc`（RRO 按定义无代码）。详见 `docs/analysis/T10-rro-theme.md`。
+- 10 对包名不同（可并存、靠启停切换），3 对包名相同（Music/MessageBox/UserCenter，只能换装）。
+- 镜像里唯一的真 RRO 是 `/vendor/overlay/SysuiDarkTheme/`（只管 systemui 深色）。
+- 证据：`docs/APPS.md`、`docs/analysis/T10-rro-theme.md`、`/vendor/theme` 列表。
 
 > 两者不是同一套 UI 技术栈。改仪表界面不会影响 Android 应用；
 > 改 Android 主题不会影响仪表 AWTK 界面。
@@ -240,7 +244,8 @@ ACC 状态变化 (VHAL 561008706) / 时区变化
    （`DrivingBg1/2`、`ChargingBg1/2`、`PWR_Bg1/2` 等成对资源），不是加载另一套皮肤。
 
 > **对二次开发的直接影响**：想换整套仪表皮肤，改 VHAL 属性行不通，
-> 仍然必须走 ROMA 重打包 → 受 U-01/U-03 校验算法未解阻塞。
+> 仍然必须走 ROMA 重打包。校验算法（U-01/U-03）已在 T9 解出、
+> 重打包工具在 T14 打通，**该阻塞已解除**；剩下的是实车验证。
 > 改这个属性只能验证"车机→仪表"这一段通道是否通。
 
 仪表包的具体物理链路仍未直接观测到：APK 里没有任何 `/dev/` 节点字符串，
@@ -297,8 +302,9 @@ T9 已实测：改 ROMA 内一字节 → 两个头部 MISMATCH → `--fix` 按�
 UI `.bin` 树（第 1–3 环，AWTK 版本仍是变量 U-05）。
 
 **车机侧二次开发**（对照）：普通 APK 可替换/重签，但 `system/priv-app`
-应用受系统签名与 `ro.build.tags=test-keys` 约束；主题层可通过
-`/vendor/theme/{day,night}` RRO 叠加包调整，不需要改主 APK。
+应用受系统签名与 `ro.build.tags=test-keys` 约束；主题层是 `/vendor/theme/{day,night}`
+下的**完整应用**（T10 更正：不是 RRO），要自制同样需要平台签名并写入系统分区，
+并不比改主 APK 更轻。
 
 ## 8. 可信度与未解
 
@@ -316,4 +322,4 @@ UI `.bin` 树（第 1–3 环，AWTK 版本仍是变量 U-05）。
 | 仪表主题改属性可逆（不持久化） | 已验证 | T1/T2：状态存 Settings.Global，ACC 变化重下发 |
 | 仪表只有一套 ROMA 皮肤，日夜靠换图片变体 | 已验证 | T3：assets 仅 default/，固件无第二主题名 |
 | UPDF + ROMA 头校验 = CRC-32/MPEG-2 | **已验证** | T9：4/4 实测值 PASS，`--fix` 往返实测通过 |
-| BANI 块 +0x24 校验 | 未解 | U-02，只在改开机/升级图时需要 |
+| BANI 块 +0x24 校验 | **已验证** | T12：同 CRC-32/MPEG-2，3/3 PASS（U-02 已解） |

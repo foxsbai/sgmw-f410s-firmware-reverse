@@ -1,0 +1,774 @@
+T18 审计原始数据：关键事实出现位置
+
+## UPDF 魔数/版本  (169 处)
+  docs/ADB-COLLECTION-PLAN.md:811: | U-01 | UPDF 头校验 | 不能；最多从升级日志看校验失败码 | 仍 🔴 |
+  docs/ADB-COLLECTION-PLAN.md:934: 4. **拿不到 UPDF/BANI/ROMA 校验算法**：这些在固件/打包器里，
+  docs/ANDROID-MANIFEST.md:138: | 负载 | `soc_vr_update.zip`（A/B payload）+ `TICEmcu_*.bin`（S19） | `instrument.zip`（UPDF） |
+  docs/ARCHITECTURE.md:7: > 以及 P1 的 `docs/UPDF-FORMAT.md`、`docs/MCU.md`、`docs/AWTK-UI.md`。
+  docs/ARCHITECTURE.md:19: **HMI 是「AWTK C 应用 + ROMA 资源包」**，用独立的 UPDF v3 容器升级。
+  docs/ARCHITECTURE.md:29: | 仪表主控 | **AMT630HV100**（ARM，FreeRTOS） | `update.bin` 0x40000 块内构建路径 `...BSP_AMT630HV100_emmc_HS...amt630hv100-freertos...`；`docs/UPDF-FORMAT.md` §4 | 已验证 |
+  docs/ARCHITECTURE.md:32: | 仪表屏 | 1280×480 | `home_pages` 尺寸、BANI 头 `0x500`×`0x1E0`；`docs/AWTK-UI.md`、`docs/UPDF-FORMAT.md` §5 | 已验证 |
+  docs/ARCHITECTURE.md:70: │  独立升级：update.bin（UPDF v3）            │
+  docs/ARCHITECTURE.md:96: - 证据：`docs/AWTK-UI.md`、`docs/UPDF-FORMAT.md` §4、`docs/RESOURCE-INVENTORY.md`。
+  docs/ARCHITECTURE.md:266: | OTA-UPDF | 仪表 `update.bin` | `docs/UPDF-FORMAT.md` | 已验证 |
+  docs/ARCHITECTURE.md:276: bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重封装 → 刷写
+  docs/ARCHITECTURE.md:284: | 4 | ROMA 重打包 | **可行（已实测）** | `scripts/roma_repack.py` 原样重建 **3/3 byte-identical**（845/845 条吻合）；**对齐是 64 B 不是 32 B**（用 32 会在约一半条目上偏 32 字节）；端到端流水线 `build_instru
+  docs/ARCHITECTURE.md:285: | 5 | UPDF 重封装 | **可行（算法已解）** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；头 +0x0C 校验同为 **CRC-32/MPEG-2**，校验域为整文件（含填充/BANI/ROMA）、自身置零。**必须最后修**：
+  docs/ARCHITECTURE.md:293: 替换 PNG → 重算 ROMA 头校验 → 重算 UPDF 头校验 → 重打 instrument.zip → 生成 md5.txt
+  docs/ARCHITECTURE.md:324: | UPDF + ROMA 头校验 = CRC-32/MPEG-2 | **已验证** | T9：4/4 实测值 PASS，`--fix` 往返实测通过 |
+  docs/AUDIT.md:22: | 1 | UPDF 容器 | magic `"UPDF"`、version 3、总长在 `+0x08` | UPDF-FORMAT.md、T9、T14、README | ✅ | — |
+  docs/AUDIT.md:23: | 2 | BANI 偏移 / 大小字段 | `0x3C0000`；大小取 `+0x20` | UPDF-FORMAT.md、T12、ARCHITECTURE.md | ✅ | — |
+  docs/AUDIT.md:25: | 4 | **ROMA 对齐粒度** | **64 字节**（`prev + align64(size)`） | UPDF-FORMAT.md:155、T14、UNKNOWNS | ❌ 原写 32 | **已改**（保留更正说明） |
+  docs/AUDIT.md:26: | 5 | 三处校验算法 | CRC-32/MPEG-2，poly `0x04C11DB7`、init `0xFFFFFFFF`、xorout 0 | UPDF-FORMAT.md §7、T9、T12、ARCHITECTURE.md | ❌ 多处仍写"未解" | **已改** |
+  docs/AUDIT.md:27: | 6 | 修复顺序 | BANI → ROMA → UPDF | T14、WORKFLOW、updf_checksum docstring | ✅ | — |
+  docs/AUDIT.md:29: | 8 | UI 魔数 | `0x11221212` | T13、AWTK-UI.md、UPDF-FORMAT.md | ✅ | — |
+  docs/AUDIT.md:43: | 22 | BANI 帧数 | v1_09 90 / v1_06 81，等于 JPEG SOI 数 | T12、UPDF-FORMAT.md | ✅ | — |
+  docs/AUDIT.md:62: | 11 | `docs/UPDF-FORMAT.md:155` | "每个文件 32 字节对齐" | 改为 64，并加 T14 更正与命中率证据 |
+  docs/AUDIT.md:63: | 12 | `docs/UPDF-FORMAT.md:45 / §7 / 表格 +0x18/+0x24/+0x30` | "算法未解""未知" | 改为已解，并保留"历史记录"说明为什么 T1 没试出来 |
+  docs/AUDIT.md:76: | UPDF-FORMAT.md §7「算法未知」 | 未解 | T9/T12 已解 | 已改 + 历史说明 |
+  docs/AUDIT.md:77: | UPDF-FORMAT.md:45「0x0C 未解」 | 未解 | 同上 | 已改 |
+  docs/AUDIT.md:100: - "ROM A/UPDF/BANI" 校验统称"三处校验"。
+  docs/AWTK-UI.md:195: - 主固件（UPDF 内 0x40000 块）含 AWTK 源码路径
+  docs/FINDINGS-awtk.md:59: 只替换界面布局与资源。前提是解决 ROMA 重打包 + UPDF 校验（见第 5 节待办）。
+  docs/FINDINGS-awtk.md:108: `bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重封装 → 刷写`
+  docs/FINDINGS-roma.md:1: # UPDF / ROMA 格式逆向（监督者独立验证）
+  docs/FINDINGS-roma.md:4: > 你可以直接采信，但请用自己的脚本复核一遍，并把复核结果写进 `docs/UPDF-FORMAT.md`。
+  docs/FINDINGS-roma.md:12: ## 1. UPDF 外层
+  docs/FINDINGS-roma.md:16: 0x00   4     magic "UPDF"
+  docs/GAPS.md:47: | C1 | **平台签名私钥** | 无法替换/新增 `priv-app` 应用（含 `/vendor/theme` 的两套主题应用、`SGMWFota`） | 只做资源层（ROMA/UPDF）改动；或找 `test-keys` 的公开密钥（本机 `ro.build.tags=test-keys`，但私钥仍不在镜像里
+  docs/INDEX.md:37: | [UPDF-FORMAT.md](UPDF-FORMAT.md) | UPDF v3 容器布局：头 0x24、主固件块 @0x40000、BANI @0x3C0000、ROMA @0x4C0000 | 布局已验证；三处校验已解（T9/T12） |
+  docs/INDEX.md:43: | [FINDINGS-roma.md](FINDINGS-roma.md) | 监督者提供的 ROMA/UPDF 现场侦察记录 | 外部输入；P1 已用自写脚本独立复核 |
+  docs/INDEX.md:65: | `scripts/parse_updf.py` | 解析 UPDF 头/条目表 |
+  docs/INDEX.md:82: 2. 仪表方向：`UPDF-FORMAT → AWTK-UI → OTA-FLOW → RESOURCE-INVENTORY → RESOURCE-DIFF`；
+  docs/INDEX.md:100: | [analysis/T9-checksum.md](analysis/T9-checksum.md) | ★**UPDF/ROMA 校验 = CRC-32/MPEG-2**，4/4 值 PASS，`--fix` 往返通过 | 已验证 |
+  docs/MCU.md:16: 这与 UPDF 头里的 `hw_string` 完全对应：
+  docs/MCU.md:18: | 版本 | UPDF `hw_string` | 机型 |
+  docs/MCU.md:116: | `update.bin` | 主 SoC（AMT630HV100，ARM） | FreeRTOS + AWTK HMI + ROMA 资源 | UPDF 内 0x40000 块的 AWTK/FreeRTOS 源码路径与 `AWTK Simulator` 串 |
+  docs/OTA-FLOW.md:22: update.bin    20 MB / 44 MB  UPDF 容器（含主固件 + BANI + ROMA）
+  docs/OTA-FLOW.md:65: 负载侧的硬证据（`docs/MCU.md` §1、`docs/UPDF-FORMAT.md` §2）：
+  docs/OTA-FLOW.md:67: | 目录 | UPDF `hw_string` | mcuapp 机型串 | 对应硬件 |
+  docs/OTA-FLOW.md:130: ├─ update.bin  ── UPDF v3 容器（主 MCU 固件 + BANI + ROMA 仪表资源）
+  docs/OTA-FLOW.md:172: | 负载格式 | A/B payload（`CrAU`）+ S19 | UPDF v3 容器 |
+  docs/OTA-FLOW.md:219: > 在**执行层**仍然是两套完全不同的机制（A/B payload vs. 仪表 UPDF 升级）。
+  docs/RESOURCE-DIFF.md:12: P1 后续从 `mcuapp.bin` 与 UPDF 头拿到了决定性证据（见 `docs/MCU.md` §1）：
+  docs/RESOURCE-DIFF.md:16: | UPDF 头 0x10 | `HV10410S` | `HV10411S` |
+  docs/SYSTEM-DATAFLOW.md:37: └─ [已验证 T9/T12] UPDF +0x0C / BANI +0x24 / ROMA +0x0C = CRC-32/MPEG-2
+  docs/SYSTEM-DATAFLOW.md:38: 修复顺序 BANI → ROMA → UPDF
+  docs/SYSTEM-DATAFLOW.md:96: ├─ 更新 UPDF 条目表里 ROMA 的 size
+  docs/SYSTEM-DATAFLOW.md:97: ├─ 更新 UPDF 头 +0x08 total_size
+  docs/SYSTEM-DATAFLOW.md:100: ④ 修三处 CRC（BANI → ROMA → UPDF）
+  docs/SYSTEM-DATAFLOW.md:101: └─ [已验证 T9/T12] scripts/updf_checksum.py --fix --all
+  docs/SYSTEM-DATAFLOW.md:146: │   update.bin（UPDF v3）                                                               │
+  docs/SYSTEM-DATAFLOW.md:147: │     ├─ 0x00000  UPDF 头（+0x0C CRC）                                                   │
+  docs/SYSTEM-DATAFLOW.md:175: | P1 | T1 | UPDF/ROMA 格式、VHAL 主题 set 路径 |
+  docs/UNKNOWNS.md:11: ## U-01 ✅ 已解 —— UPDF 头部 0x0C 校验算法 = CRC-32/MPEG-2
+  docs/UNKNOWNS.md:16: **已排除**（`logs/P1-updf-checksum2.log`、`P1-updf-checksum-bani.log`）：
+  docs/UNKNOWNS.md:20: **影响**：**这是自制 UPDF 包能否被车机接受的第一道门。** 若车端校验该字段，
+  docs/UNKNOWNS.md:30: - 工具：`scripts/updf_checksum.py --fix`，实测往返通过
+  docs/UNKNOWNS.md:45: - 与 UPDF/ROMA **完全相同的参数**（poly `0x04C11DB7` 非反射、init `0xFFFFFFFF`、xorout 0）
+  docs/UNKNOWNS.md:46: - 校验域：**整个 BANI 块**（`0x3C0000` 起，长度取 BANI 头 `+0x20`，与 UPDF 条目 size 相同），
+  docs/UNKNOWNS.md:49: - **嵌套关系**：BANI 与 ROMA 是兄弟块（互不包含）。改 BANI 只会让 BANI 与 UPDF 失配，
+  docs/UNKNOWNS.md:50: ROMA 不受影响；修复顺序统一为 **BANI → ROMA → UPDF**，由内到外。
+  docs/UNKNOWNS.md:51: - 工具：`scripts/updf_checksum.py --bani / --all / --fix --all`，端到端实测通过
+  docs/UNKNOWNS.md:69: - **嵌套关系**：改 ROMA 内任何字节必须「先修 ROMA 头 → 再修 UPDF 头」，
+  docs/UNKNOWNS.md:70: 顺序反了 UPDF 必失配。`--fix` 已按此实现。
+  docs/UNKNOWNS.md:217: **推测**：块在 Flash 中的运行地址可能为 0x0（即 UPDF 头被当作 ROM 起点），
+  docs/UNKNOWNS.md:247: **已查明**：矛盾的根因是**两个硬件变体**（F410S / F411S，UPDF 头
+  docs/UNKNOWNS.md:515: - `scripts/build_instrument.py` 端到端出包（改资源→重打 ROMA→重组 UPDF→修三处 CRC→zip→md5.txt）
+  docs/UNKNOWNS.md:516: - 场景 A（同大小替换）/ B（变大小，UPDF size 与 total 同步更新）/ C（改 UI 布局）全部 PASS
+  docs/UNKNOWNS.md:526: | U-01 | UPDF 头校验 | ✅ **CRC-32/MPEG-2** | ~~是~~ 已解除 |
+  docs/UPDF-FORMAT.md:1: # UPDF 容器格式与 ROMA 资源文件系统
+  docs/UPDF-FORMAT.md:4: > 工具：`scripts/parse_updf.py`、`scripts/roma_extract.py`
+  docs/UPDF-FORMAT.md:5: > 原始输出：`logs/P1-parse_updf.log`、`logs/updf-*.json`、`logs/roma-*.json`
+  docs/UPDF-FORMAT.md:9: `update.bin` 是 UPDF v3 容器，固定布局：
+  docs/UPDF-FORMAT.md:13: │ UPDF 头 (0x24 字节)           │
+  docs/UPDF-FORMAT.md:31: | 0x00 | 4 | char[4] | 魔数 `"UPDF"` | `55 50 44 46` | 同 |
+  docs/UPDF-FORMAT.md:132: +0x08 u32  total_size      // == UPDF 条目里的 size
+  docs/UPDF-FORMAT.md:167: | UPDF 头 0x0C | `0x4B987670` / `0x09D1B4BD` | ✅ **CRC-32/MPEG-2**，整文件、字段置零 |
+  docs/UPDF-FORMAT.md:172: 修复顺序 **BANI → ROMA → UPDF**（由内到外）。工具：`scripts/updf_checksum.py --fix --all`。
+  docs/UPDF-FORMAT.md:183: python3 scripts/parse_updf.py extracted/instrument/v1_09/update.bin \
+  docs/UPDF-FORMAT.md:184: --json logs/updf-v1_09.json
+  docs/WORKFLOW.md:20: | 算/修三处校验 | `scripts/updf_checksum.py [--all] [--fix]` |
+  docs/WORKFLOW.md:37: # 2) 替换并重建（自动重排 offset、更新 UPDF 条目与总长、修 BANI/ROMA/UPDF 三处 CRC）
+  docs/WORKFLOW.md:44: python3 scripts/updf_checksum.py update_new.bin --all
+  docs/WORKFLOW.md:52: UPDF 头校验 [+0x0C]: ... OK
+  docs/WORKFLOW.md:89: python3 scripts/updf_checksum.py update_new.bin --all
+  docs/WORKFLOW.md:117: from updf_checksum import parse_updf_entries, find_entry
+  docs/WORKFLOW.md:118: d=open('update.bin','rb').read(); e=find_entry(parse_updf_entries(d),'BANI')
+  docs/WORKFLOW.md:135: from updf_checksum import parse_updf_entries, find_entry
+  docs/WORKFLOW.md:137: e=find_entry(parse_updf_entries(d),'BANI'); off,sz=e['offset'],e['size']
+  docs/WORKFLOW.md:153: python3 scripts/updf_checksum.py update_bani.bin --fix --all -o update_bani_fixed.bin
+  docs/WORKFLOW.md:158: - 改 BANI 只会让 **BANI 与 UPDF** 两处失配，ROMA 不受影响（它是兄弟块）——
+  docs/WORKFLOW.md:161: 需要同时重写 UPDF 条目表里的 BANI/ROMA 偏移与大小。`roma_repack.py`
+  docs/WORKFLOW.md:203: 自检 UPDF/BANI/ROMA  OK
+  docs/WORKFLOW.md:218: python3 scripts/updf_checksum.py /tmp/pkg/update.bin --all
+  docs/WORKFLOW.md:243: | `不是 UPDF 文件（魔数 …）` | 把 mcuapp.bin 或别的文件当 update.bin 传了 | 检查输入文件 |
+  docs/WORKFLOW.md:246: | `校验 MISMATCH` | 改了内容但没修 CRC | `python3 scripts/updf_checksum.py x.bin --fix --all -o y.bin` |
+  docs/WORKFLOW.md:264: | 改 BANI 帧数/尺寸 | ❌ 需要重排 UPDF 条目，工具未实现 |
+  docs/analysis/T10-rro-theme.md:122: | 改动成本 | 平台签名 + 系统分区 | 重打包 ROMA（已解 UPDF/ROMA 校验，见 T9） |
+  docs/analysis/T11-awtk-version.md:539: | 版本确认后能否直接改包 | 未定 | 取决于 D6 是否“字节一致”；若只是“属性无损”，仍需评估 ROMA/UPDF 重封装 |
+  docs/analysis/T12-bani-checksum.md:1: # T12: BANI 块 +0x24 校验 —— 与 UPDF/ROMA 同算法
+  docs/analysis/T12-bani-checksum.md:4: > 工具：`scripts/t12_verify.py`（独立实现）、`scripts/updf_checksum.py`（新增 `--bani`）
+  docs/analysis/T12-bani-checksum.md:10: **BANI 块 `+0x24` 与 UPDF `+0x0C`、ROMA `+0x0C` 是同一个 CRC：CRC-32/MPEG-2**
+  docs/analysis/T12-bani-checksum.md:15: | UPDF 文件 | `+0x0C` | 整个 update.bin | 文件长度（= 头 `+0x08`） |
+  docs/analysis/T12-bani-checksum.md:16: | BANI 块 | `+0x24` | 整个 BANI 块 | BANI 头 `+0x20`（= UPDF 条目 size） |
+  docs/analysis/T12-bani-checksum.md:17: | ROMA 块 | `+0x0C` | 整个 ROMA 块 | ROMA 头 `+0x08`（= UPDF 条目 size） |
+  docs/analysis/T12-bani-checksum.md:21: ## 1. 独立复核（不引用 `updf_checksum.py`）
+  docs/analysis/T12-bani-checksum.md:34: 脚本同时断言了 `BANI +0x20 == UPDF 条目 size`（两版均成立），
+  docs/analysis/T12-bani-checksum.md:35: 说明块长度以两处任一为准都可，但代码里应以 UPDF 条目表为准更稳。
+  docs/analysis/T12-bani-checksum.md:51: | +0x20 | 块大小 | 与 UPDF 条目 size 一致 | 实测 |
+  docs/analysis/T12-bani-checksum.md:83: 0x00000  UPDF 头     +0x0C = CRC(整个文件)
+  docs/analysis/T12-bani-checksum.md:89: 修复顺序（由内到外）：**BANI → ROMA → UPDF**。
+  docs/analysis/T12-bani-checksum.md:93: 失配的只有 **BANI 与 UPDF 两处**，ROMA 仍 OK。原因：UPDF 覆盖整个文件（含 BANI），
+  docs/analysis/T12-bani-checksum.md:96: `updf_checksum.py --fix` 仍按 BANI→ROMA→UPDF 的统一顺序执行：
+  docs/analysis/T12-bani-checksum.md:97: 即使 ROMA 未变，重算一遍也不会改变其值（幂等），但顺序反了 UPDF 必失配。
+  docs/analysis/T12-bani-checksum.md:104: | 步骤 | UPDF [+0x0C] | BANI [+0x24] | ROMA [+0x0C] |
+  docs/analysis/T12-bani-checksum.md:111: - 修复前后整文件差异 **8 字节**：`0x0C–0x0F`(UPDF) + `0x3C0024–0x3C0027`(BANI)，
+  docs/analysis/T12-bani-checksum.md:118: python3 scripts/updf_checksum.py <update.bin> --bani        # 只算 BANI（+ UPDF 基础行）
+  docs/analysis/T12-bani-checksum.md:119: python3 scripts/updf_checksum.py <update.bin> --all         # 三处全算
+  docs/analysis/T12-bani-checksum.md:120: python3 scripts/updf_checksum.py <update.bin> --fix --all   # 三处全修，写 <name>.fixed.bin
+  docs/analysis/T12-bani-checksum.md:124: `--fix` 会做入口校验：BANI 魔数必须是 `"BANI"`，且 `+0x20` 必须等于 UPDF 条目 size；
+  docs/analysis/T13-bin-roundtrip.md:15: - 由此，**「改控件位置/属性 → 写回 .bin → 重打包 ROMA → 修 BANI/ROMA/UPDF 校验」
+  docs/analysis/T13-bin-roundtrip.md:141: | ROMA/UPDF 校验 | ✅ T9 已解 |
+  docs/analysis/T13-bin-roundtrip.md:151: # 3) 修 ROMA -> 修 UPDF（如需改 BANI 则 BANI 最先）
+  docs/analysis/T13-bin-roundtrip.md:152: python3 scripts/updf_checksum.py /tmp/update.bin --fix --all
+  docs/analysis/T14-repack.md:20: ROMA 块（在 update.bin 内的偏移由 UPDF 条目表给出，v1_09 = 0x4C0000）
+  docs/analysis/T14-repack.md:85: - 更新 UPDF 条目表里 ROMA 的 size
+  docs/analysis/T14-repack.md:86: - 更新 UPDF 头 +0x08 total_size
+  docs/analysis/T14-repack.md:88: 5. 修 CRC：BANI → ROMA → UPDF（由内到外）
+  docs/analysis/T14-repack.md:110: | 三处 CRC | UPDF ✅ BANI ✅ ROMA ✅ |
+  docs/analysis/T14-repack.md:122: | UPDF 条目 ROMA size | 0x25E5580 = 实际 ✅ |
+  docs/analysis/T14-repack.md:123: | UPDF total_size | 0x2AA5580 = 文件实际长度 44,717,440 ✅ |
+  docs/analysis/T14-repack.md:155: # 单文件替换（自动重排 offset、更新 UPDF、修 CRC）
+  docs/analysis/T14-repack.md:179: 3. **不支持的改动**：BANI 块变大/变小（会移动 ROMA 偏移）。当前 `rewrap_updf`
+  docs/analysis/T15-update-config.md:246: 自检 UPDF/BANI/ROMA   全部 OK
+  docs/analysis/T15-update-config.md:256: | zip 内 update.bin 三处 CRC | UPDF ✅ BANI ✅ ROMA ✅ |
+  docs/analysis/T6-conclusion.md:36: UPDF/BANI/ROMA 重打包                           │
+  docs/analysis/T6-conclusion.md:79: | **6** | 仪表固件级修改 | 需 UPDF 重封装 + 完整 MCU 编码理解 | **U-01 + U-06** |
+  docs/analysis/T9-checksum.md:1: # T9: UPDF / ROMA 头校验算法 —— 已解出
+  docs/analysis/T9-checksum.md:4: > 工具：`scripts/updf_checksum.py`、`scripts/t9_map.py`、`scripts/t9_xref.py`、`scripts/t9_dis.py`
+  docs/analysis/T9-checksum.md:11: **UPDF 头 +0x0C 与 ROMA 头 +0x0C 是同一个算法：CRC-32/MPEG-2。**
+  docs/analysis/T9-checksum.md:23: | UPDF `+0x0C` | **整个 update.bin 文件**（从 0x00 到文件末尾，含 0xFF 填充、BANI、ROMA） | 先把自己 4 字节 `+0x0C..+0x0F` 置 0 |
+  docs/analysis/T9-checksum.md:27: 「先修 ROMA 头 → 再修 UPDF 头」，顺序反了 UPDF 必失配。`--fix` 已按此顺序实现。
+  docs/analysis/T9-checksum.md:33: v1_06     UPDF      4b987670    4b987670  PASS
+  docs/analysis/T9-checksum.md:35: v1_09     UPDF       9d1b4bd     9d1b4bd  PASS
+  docs/analysis/T9-checksum.md:42: → UPDF `0x4B987670`、ROMA `0xE240ABFD`，同样 PASS。
+  docs/analysis/T9-checksum.md:47: python3 scripts/updf_checksum.py extracted/instrument/v1_06/update.bin --all
+  docs/analysis/T9-checksum.md:48: python3 scripts/updf_checksum.py extracted/instrument/v1_09/update.bin --all
+  docs/analysis/T9-checksum.md:49: python3 scripts/updf_checksum.py --selftest      # CRC-32/MPEG-2 标准自检向量
+  docs/analysis/T9-checksum.md:60: 主固件块（文件 `0x40000` 起，大小取 UPDF 头 `+0x20`）是明文 ARM（A32）代码。
+  docs/analysis/T9-checksum.md:151: ## 4. 工具 `scripts/updf_checksum.py`
+  docs/analysis/T9-checksum.md:154: python3 scripts/updf_checksum.py <update.bin>            # UPDF 头校验（含 OK/MISMATCH）
+  docs/analysis/T9-checksum.md:155: python3 scripts/updf_checksum.py <update.bin> --roma     # 加算 ROMA 头校验
+  docs/analysis/T9-checksum.md:156: python3 scripts/updf_checksum.py <update.bin> --fix      # 全部重算，写 <name>.fixed.bin
+  docs/analysis/T9-checksum.md:157: python3 scripts/updf_checksum.py <update.bin> --fix -o out.bin
+  docs/analysis/T9-checksum.md:158: python3 scripts/updf_checksum.py --selftest              # CRC 自检向量
+  docs/analysis/T9-checksum.md:166: - `--fix` 顺序：**先 ROMA、后 UPDF**（UPDF 覆盖 ROMA，顺序反了会失配）。
+  docs/analysis/T9-checksum.md:172: UPDF 0x0C: 0x4B987670 -> 0xFCBD08A4
+  docs/analysis/T9-checksum.md:174: 复核 UPDF: OK    复核 ROMA: OK
+  docs/analysis/T9-checksum.md:175: 与原始文件不同字节数: 9   （1 个改动字节 + 4 个 ROMA 字段 + 4 个 UPDF 字段）
+  docs/analysis/T9-checksum.md:181: 头部校验自洽。`scripts/updf_checksum.py --fix` 已可直接用于产出新包。
+  docs/analysis/T9-checksum.md:187: - `docs/UPDF-FORMAT.md` 与 `docs/UNKNOWNS.md` 里 U-01/U-03 仍写着"未解"，
+  docs/analysis/T9-checksum.md:194: | `scripts/updf_checksum.py` | 校验计算 / 修正（交付工具） |
+
+## BANI 偏移  (18 处)
+  docs/ARCHITECTURE.md:285: | 5 | UPDF 重封装 | **可行（算法已解）** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；头 +0x0C 校验同为 **CRC-32/MPEG-2**，校验域为整文件（含填充/BANI/ROMA）、自身置零。**必须最后修**：
+  docs/AUDIT.md:23: | 2 | BANI 偏移 / 大小字段 | `0x3C0000`；大小取 `+0x20` | UPDF-FORMAT.md、T12、ARCHITECTURE.md | ✅ | — |
+  docs/FINDINGS-roma.md:37: - BANI: `0x3C0000 + 0x9D068 = 0x45D068`，到 ROMA 起点 `0x4C0000` 之间有 `0x62F98` 字节间隙（待查：可能是对齐/padding/未登记块）
+  docs/INDEX.md:37: | [UPDF-FORMAT.md](UPDF-FORMAT.md) | UPDF v3 容器布局：头 0x24、主固件块 @0x40000、BANI @0x3C0000、ROMA @0x4C0000 | 布局已验证；三处校验已解（T9/T12） |
+  docs/SYSTEM-DATAFLOW.md:149: │     ├─ 0x3C0000 BANI（90 帧 JPEG，+0x24 CRC）                                          │
+  docs/UNKNOWNS.md:46: - 校验域：**整个 BANI 块**（`0x3C0000` 起，长度取 BANI 头 `+0x20`，与 UPDF 条目 size 相同），
+  docs/UPDF-FORMAT.md:18: 0x3C0000 │ BANI 块（图标/JPEG 位图）      │
+  docs/UPDF-FORMAT.md:23: > 之前被误认为"间隙"的 0x3C–0x3C0000 区域，实际由两段组成：
+  docs/UPDF-FORMAT.md:63: | BANI offset / size | `0x3C0000` / `0xB5C90` (744 592) | `0x3C0000` / `0x9D068` (643 176) |
+  docs/UPDF-FORMAT.md:97: 长度由头部 0x20 给出，不是填充。** 块尾到 0x3C0000 之间才是 0xFF 填充
+  docs/UPDF-FORMAT.md:102: 偏移 `0x3C0000`，头部 0x38 字节后紧跟 JPEG 流：
+  docs/WORKFLOW.md:102: BANI 块在 update.bin 的 `0x3C0000`，结构：
+  docs/analysis/T12-bani-checksum.md:3: > 对象：`extracted/instrument/{v1_06,v1_09,v3_0_14}/update.bin` 的 BANI 块（@0x3C0000）
+  docs/analysis/T12-bani-checksum.md:30: | v1_06 | 0x3C0000 | 0xB5C90 (744,592) | `0x3D7726A0` | `0x3D7726A0` | **PASS** |
+  docs/analysis/T12-bani-checksum.md:31: | v1_09 | 0x3C0000 | 0x9D068 (643,176) | `0x84DC4C69` | `0x84DC4C69` | **PASS** |
+  docs/analysis/T12-bani-checksum.md:32: | v3_0_14 | 0x3C0000 | 0xB5C90 | `0x3D7726A0` | `0x3D7726A0` | **PASS**（与 v1_06 同镜像） |
+  docs/analysis/T12-bani-checksum.md:85: 0x3C0000 BANI 块     +0x24 = CRC(本块)
+  docs/analysis/T12-bani-checksum.md:101: 在 v1_09 的临时副本上，改 `0x3C0000+0x38+0x100`（第 1 帧 JPEG 内）一个字节：
+
+## ROMA 偏移  (14 处)
+  docs/ARCHITECTURE.md:285: | 5 | UPDF 重封装 | **可行（算法已解）** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；头 +0x0C 校验同为 **CRC-32/MPEG-2**，校验域为整文件（含填充/BANI/ROMA）、自身置零。**必须最后修**：
+  docs/AUDIT.md:24: | 3 | ROMA 偏移 | `0x4C0000` | 同上 | ✅ | — |
+  docs/FINDINGS-roma.md:36: - ROMA: `0x4C0000 + 0x25E55C0 = 0x2AA55C0` = 文件总长，**精确收尾**
+  docs/FINDINGS-roma.md:37: - BANI: `0x3C0000 + 0x9D068 = 0x45D068`，到 ROMA 起点 `0x4C0000` 之间有 `0x62F98` 字节间隙（待查：可能是对齐/padding/未登记块）
+  docs/INDEX.md:37: | [UPDF-FORMAT.md](UPDF-FORMAT.md) | UPDF v3 容器布局：头 0x24、主固件块 @0x40000、BANI @0x3C0000、ROMA @0x4C0000 | 布局已验证；三处校验已解（T9/T12） |
+  docs/SYSTEM-DATAFLOW.md:150: │     └─ 0x4C0000 ROMA（846 个资源，+0x0C CRC，64 字节对齐）                                │
+  docs/UPDF-FORMAT.md:19: 0x4C0000 │ ROMA 块（AWTK 资源文件系统）    │
+  docs/UPDF-FORMAT.md:64: | ROMA offset / size | `0x4C0000` / `0xE8A7C0` (15 247 296) | `0x4C0000` / `0x25E55C0` (39 736 768) |
+  docs/UPDF-FORMAT.md:68: - ROMA 的 `offset + size` **恰好等于文件尾**（v1_06 `0x4C0000+0xE8A7C0=0x134A7C0`，
+  docs/UPDF-FORMAT.md:69: v1_09 `0x4C0000+0x25E55C0=0x2AA55C0`），说明 ROMA 是最后一块。
+  docs/UPDF-FORMAT.md:127: 偏移 `0x4C0000`：
+  docs/analysis/T12-bani-checksum.md:86: 0x4C0000 ROMA 块     +0x0C = CRC(本块)
+  docs/analysis/T14-repack.md:20: ROMA 块（在 update.bin 内的偏移由 UPDF 条目表给出，v1_09 = 0x4C0000）
+  docs/analysis/T9-checksum.md:173: ROMA 0x0C: 0xE240ABFD -> 0x0A55217D (offset 0x4C0000)
+
+## ROMA 对齐  (22 处)
+  docs/ARCHITECTURE.md:284: | 4 | ROMA 重打包 | **可行（已实测）** | `scripts/roma_repack.py` 原样重建 **3/3 byte-identical**（845/845 条吻合）；**对齐是 64 B 不是 32 B**（用 32 会在约一半条目上偏 32 字节）；端到端流水线 `build_instru
+  docs/AUDIT.md:25: | 4 | **ROMA 对齐粒度** | **64 字节**（`prev + align64(size)`） | UPDF-FORMAT.md:155、T14、UNKNOWNS | ❌ 原写 32 | **已改**（保留更正说明） |
+  docs/AUDIT.md:62: | 11 | `docs/UPDF-FORMAT.md:155` | "每个文件 32 字节对齐" | 改为 64，并加 T14 更正与命中率证据 |
+  docs/SYSTEM-DATAFLOW.md:91: ├─ 每个文件起点 = prev + align64(size)      ← 64，不是 32（T14 更正）
+  docs/SYSTEM-DATAFLOW.md:150: │     └─ 0x4C0000 ROMA（846 个资源，+0x0C CRC，64 字节对齐）                                │
+  docs/UNKNOWNS.md:513: - **对齐粒度是 64 字节，不是之前记录的 32 字节**：`next = prev + align64(size)`，
+  docs/UPDF-FORMAT.md:155: **结论：ROMA 是无压缩、无索引区冗余的平铺文件系统；每个文件 **64 字节对齐**，
+  docs/UPDF-FORMAT.md:157: > **T14 更正**：早期写的"32 字节对齐"不准确。按 `next = prev + align32(size)`
+  docs/WORKFLOW.md:57: 文件变小时 ROMA 与整个 update.bin 都会变短，这是正常的（64 字节对齐取整）。
+  docs/analysis/T14-repack.md:27: +0x40  u32  offset      相对 ROMA 起点，**64 字节对齐**
+  docs/analysis/T14-repack.md:29: 数据区起点 = align64(0x10 + 72n)
+  docs/analysis/T14-repack.md:30: 每个文件的起点 = 前一个起点 + align64(size)
+  docs/analysis/T14-repack.md:32: 块大小 = 最后一个文件的起点 + align64(size)
+  docs/analysis/T14-repack.md:37: 任务描述里给的是「32 字节对齐」。按 32 重算会在约一半条目上偏 32 字节：
+  docs/analysis/T14-repack.md:39: | 版本 | 条目数 | `next = prev + align64(size)` | `next = prev + align32(size)` |
+  docs/analysis/T14-repack.md:45: 原因：32 对齐只保证起点是 32 的倍数，而真实排布是 64；当 `size % 64` 落在 32–63 时，
+  docs/analysis/T14-repack.md:46: 两者结果不同。块尾同理：`size == align64(末文件 end)`，v1_09 恰好差 32 字节
+  docs/analysis/T14-repack.md:47: （末文件 end 已 64 对齐，而 0x…5A0 也是 32 对齐，所以看起来像"补 32"）。
+  docs/analysis/T14-repack.md:52: - `data_start` 恰好等于 `0x10 + 72n`（两版本都 64 对齐）；若某版本 n 使其不对齐，
+  docs/analysis/T14-repack.md:83: 3. 重打 ROMA：保持原条目顺序与新内容，按 64 对齐重算所有 offset 与块大小
+  docs/analysis/T14-repack.md:121: | ROMA 大小 | 0x25E55C0 → 0x25E5580（**-64**，因 64 对齐取整） |
+  docs/analysis/T14-repack.md:129: > 注意：替换后 ROMA 只缩小了 64 字节而不是 98 字节，因为按 64 对齐取整。
+
+## CRC 算法  (32 处)
+  docs/ARCHITECTURE.md:284: | 4 | ROMA 重打包 | **可行（已实测）** | `scripts/roma_repack.py` 原样重建 **3/3 byte-identical**（845/845 条吻合）；**对齐是 64 B 不是 32 B**（用 32 会在约一半条目上偏 32 字节）；端到端流水线 `build_instru
+  docs/ARCHITECTURE.md:285: | 5 | UPDF 重封装 | **可行（算法已解）** | 布局已验证（头 0x24、条目表、主固件块@0x40000、BANI@0x3C0000、ROMA@0x4C0000）；头 +0x0C 校验同为 **CRC-32/MPEG-2**，校验域为整文件（含填充/BANI/ROMA）、自身置零。**必须最后修**：
+  docs/ARCHITECTURE.md:324: | UPDF + ROMA 头校验 = CRC-32/MPEG-2 | **已验证** | T9：4/4 实测值 PASS，`--fix` 往返实测通过 |
+  docs/ARCHITECTURE.md:325: | BANI 块 +0x24 校验 | **已验证** | T12：同 CRC-32/MPEG-2，3/3 PASS（U-02 已解） |
+  docs/AUDIT.md:26: | 5 | 三处校验算法 | CRC-32/MPEG-2，poly `0x04C11DB7`、init `0xFFFFFFFF`、xorout 0 | UPDF-FORMAT.md §7、T9、T12、ARCHITECTURE.md | ❌ 多处仍写"未解" | **已改** |
+  docs/FINDINGS-roma.md:7: > 三处校验已于 **T9/T12** 解出（CRC-32/MPEG-2），见 `docs/analysis/T9-checksum.md`
+  docs/INDEX.md:100: | [analysis/T9-checksum.md](analysis/T9-checksum.md) | ★**UPDF/ROMA 校验 = CRC-32/MPEG-2**，4/4 值 PASS，`--fix` 往返通过 | 已验证 |
+  docs/INDEX.md:104: | [analysis/T12-bani-checksum.md](analysis/T12-bani-checksum.md) | ★**BANI 校验 = 同一 CRC-32/MPEG-2**，三版本 PASS；BANI 帧结构全部解出 | 已验证 |
+  docs/SYSTEM-DATAFLOW.md:37: └─ [已验证 T9/T12] UPDF +0x0C / BANI +0x24 / ROMA +0x0C = CRC-32/MPEG-2
+  docs/UNKNOWNS.md:11: ## U-01 ✅ 已解 —— UPDF 头部 0x0C 校验算法 = CRC-32/MPEG-2
+  docs/UNKNOWNS.md:25: - 算法：**CRC-32/MPEG-2**，poly `0x04C11DB7`（非反射 / MSB-first），
+  docs/UNKNOWNS.md:35: ## U-02 ✅ 已解 —— BANI 块 +0x24 校验 = CRC-32/MPEG-2（与 U-01/U-03 同算法）
+  docs/UNKNOWNS.md:45: - 与 UPDF/ROMA **完全相同的参数**（poly `0x04C11DB7` 非反射、init `0xFFFFFFFF`、xorout 0）
+  docs/UNKNOWNS.md:56: ## U-03 ✅ 已解 —— ROMA 头 +0x0C 校验算法 = CRC-32/MPEG-2（与 U-01 同算法）
+  docs/UNKNOWNS.md:66: - 与 U-01 **完全相同的算法与参数**（CRC-32/MPEG-2）
+  docs/UNKNOWNS.md:526: | U-01 | UPDF 头校验 | ✅ **CRC-32/MPEG-2** | ~~是~~ 已解除 |
+  docs/UNKNOWNS.md:528: | U-03 | ROMA 头校验 | ✅ **CRC-32/MPEG-2** | ~~是~~ 已解除 |
+  docs/UPDF-FORMAT.md:45: - `0x0C` 的算法**已解（T9）**：CRC-32/MPEG-2，校验域=整个文件、字段置零。
+  docs/UPDF-FORMAT.md:115: | +0x24 | `0x3D7726A0` | `0x84DC4C69` | **CRC-32/MPEG-2**（T12 已解；早期“算法未知”） |
+  docs/UPDF-FORMAT.md:167: | UPDF 头 0x0C | `0x4B987670` / `0x09D1B4BD` | ✅ **CRC-32/MPEG-2**，整文件、字段置零 |
+  docs/UPDF-FORMAT.md:168: | BANI +0x24 | `0x3D7726A0` / `0x84DC4C69` | ✅ **CRC-32/MPEG-2**，整个 BANI 块、字段置零 |
+  docs/UPDF-FORMAT.md:169: | ROMA +0x0C | `0xE240ABFD` / `0x9E722851` | ✅ **CRC-32/MPEG-2**，整个 ROMA 块、字段置零 |
+  docs/UPDF-FORMAT.md:171: 算法参数：poly `0x04C11DB7`（非反射/MSB-first）、init `0xFFFFFFFF`、xorout `0`。
+  docs/WORKFLOW.md:106: +0x18 帧率(30，推测)            +0x20 块大小    +0x24 CRC-32/MPEG-2
+  docs/analysis/T12-bani-checksum.md:10: **BANI 块 `+0x24` 与 UPDF `+0x0C`、ROMA `+0x0C` 是同一个 CRC：CRC-32/MPEG-2**
+  docs/analysis/T12-bani-checksum.md:11: （poly `0x04C11DB7` 非反射、init `0xFFFFFFFF`、xorout `0`），只是校验域不同：
+  docs/analysis/T14-repack.md:24: 0x0C  u32   CRC-32/MPEG-2（校验域=整块，自身置零）
+  docs/analysis/T9-checksum.md:11: **UPDF 头 +0x0C 与 ROMA 头 +0x0C 是同一个算法：CRC-32/MPEG-2。**
+  docs/analysis/T9-checksum.md:15: | 多项式 poly | `0x04C11DB7`（**非反射 / MSB-first**，即 CRC-32/MPEG-2 的 poly） |
+  docs/analysis/T9-checksum.md:49: python3 scripts/updf_checksum.py --selftest      # CRC-32/MPEG-2 标准自检向量
+  docs/analysis/T9-checksum.md:52: 自检向量：`CRC-32/MPEG-2("123456789") = 0x0376E6E7`，快慢两种实现一致。
+  docs/analysis/T9-checksum.md:95: 2. 表首项实测：`table[0]=0x00000000, table[1]=0x04C11DB7` → 与 poly 0x04C11DB7 的
+
+## 修复顺序  (8 处)
+  docs/AUDIT.md:27: | 6 | 修复顺序 | BANI → ROMA → UPDF | T14、WORKFLOW、updf_checksum docstring | ✅ | — |
+  docs/SYSTEM-DATAFLOW.md:38: 修复顺序 BANI → ROMA → UPDF
+  docs/SYSTEM-DATAFLOW.md:100: ④ 修三处 CRC（BANI → ROMA → UPDF）
+  docs/UNKNOWNS.md:50: ROMA 不受影响；修复顺序统一为 **BANI → ROMA → UPDF**，由内到外。
+  docs/UPDF-FORMAT.md:172: 修复顺序 **BANI → ROMA → UPDF**（由内到外）。工具：`scripts/updf_checksum.py --fix --all`。
+  docs/analysis/T12-bani-checksum.md:89: 修复顺序（由内到外）：**BANI → ROMA → UPDF**。
+  docs/analysis/T12-bani-checksum.md:96: `updf_checksum.py --fix` 仍按 BANI→ROMA→UPDF 的统一顺序执行：
+  docs/analysis/T14-repack.md:88: 5. 修 CRC：BANI → ROMA → UPDF（由内到外）
+
+## AWTK 版本  (37 处)
+  docs/ADB-COLLECTION-PLAN.md:815: | U-05 | AWTK 版本 | 不能直接；H17 只能看设备上有没有 `bin2xml`/AWTK 工具 | 大概率仍 🟡 |
+  docs/ARCHITECTURE.md:281: | 1 | `bin2xml` 反编译 | **可行（已实测）** | AWTK 版本锁定 **1.7–1.8 区间**（U-05 已解），`widget_desc_t` = 48 字节、读取流程均与上游源码逐字节吻合。上游**没有现成 bin2xml 命令行工具**，能力在库函数 `ui_xml_writer` 里；
+  docs/ARCHITECTURE.md:302: UI `.bin` 树（第 1–3 环，AWTK 版本仍是变量 U-05）。
+  docs/AUDIT.md:12: | 关键事实 | 23 条台账，其中 **6 条**在旧文档里写错（主题包性质/数量、ROMA 对齐、校验状态、AWTK 版本、mcuapp 编码） |
+  docs/AUDIT.md:28: | 7 | **AWTK 版本** | **1.7–1.8 区间**（主推 1.8.x） | UNKNOWNS U-05、AWTK-UI.md:202、T11 | ❌ 旧文仍写"候选 1.5.x–1.8.x" | **已改**（标为作废的历史推理） |
+  docs/AUDIT.md:65: | 14 | `docs/AWTK-UI.md:202` / `UNKNOWNS.md:104` | "候选 1.5.x–1.8.x" | 标为已作废的旧推理，指向 T11 |
+  docs/AUDIT.md:82: | AWTK-UI.md / UNKNOWNS U-05「1.5.x 候选」 | 推测 | T11 定论 | 已标作废 |
+  docs/AWTK-UI.md:187: ## 6. AWTK 版本判定（任务 B）
+  docs/AWTK-UI.md:189: **结论：固件中没有任何 AWTK 版本字符串，无法确定精确版本号；只能给出候选区间。**
+  docs/AWTK-UI.md:202: 候选区间 1.5.x–1.8.x `[推测]`。
+  docs/AWTK-UI.md:203: > **T11 更正**：后续用断言签名与源码文件集合定论为 **1.7–1.8 区间**，
+  docs/AWTK-UI.md:204: > 旧的 1.5.x 候选已作废。见 `docs/analysis/T11-awtk-version.md` 与 U-05。
+  docs/FINDINGS-awtk.md:105: - 若能确认 AWTK 版本（`assets` 里可能有 `awtk_version` 之类，或在 ROMA 之外的可执行文件里），
+  docs/INDEX.md:39: | [AWTK-UI.md](AWTK-UI.md) | 三个 UI `.bin` 的控件树、尺寸/坐标/属性、样式表、按控件名绑定的数据字段 | 格式已验证；AWTK 版本 1.7–1.8（U-05 已解） |
+  docs/INDEX.md:102: | [analysis/T11-awtk-version.md](analysis/T11-awtk-version.md) | AWTK 版本本地指纹（2599 断言点 / 118 函数签名） | 指纹就绪 |
+  docs/INDEX.md:103: | [analysis/T11b-upstream-verify.md](analysis/T11b-upstream-verify.md) | ★上游比对：**AWTK 1.7–1.8**，`widget_desc_t` 48B 逐字节吻合 | 已验证 |
+  docs/SYSTEM-DATAFLOW.md:145: │ 仪表 SoC：AMT630HV100 + FreeRTOS + AWTK 1.7–1.8 [已验证 T3/T11]                         │
+  docs/SYSTEM-DATAFLOW.md:181: | P13–P15 | T11–T13 | AWTK 版本、CI 脚手架、bin 往返 |
+  docs/UNKNOWNS.md:96: ## U-05 ✅ 已解 —— AWTK 版本 = 1.7–1.8 区间（格式已由上游源码确认）
+  docs/UNKNOWNS.md:98: **现象**：主固件（0x40000 块）里**没有任何 AWTK 版本字符串**；
+  docs/UNKNOWNS.md:104: → 曾推断"1.5 之后的分支"，候选 1.5.x–1.8.x。
+  docs/UNKNOWNS.md:105: > **T11 更正**：这条 1.5.x 候选已被推翻。用 45 条源码路径 + 2,599 个
+  docs/UNKNOWNS.md:106: > `函数@行号` 断言点定论为 **1.7–1.8 区间**（主推 1.8.x）。
+  docs/UNKNOWNS.md:125: - **结论：1.7–1.8 区间，格式层面无差异，精确 patch 号无需确定**
+  docs/UNKNOWNS.md:530: | U-05 | AWTK 版本 | ✅ **1.7–1.8 区间** | 否（格式已确认） |
+  docs/analysis/T11-awtk-version.md:1: # T11: AWTK 版本确认（U-05）
+  docs/analysis/T11-awtk-version.md:24: - [实测] 固件内**没有任何 AWTK 版本串/版本宏**：`TK_VERSION`、`AWTK_VERSION`、
+  docs/analysis/T11-awtk-version.md:66: | **C2** | 编译戳 `Aug  1 2025` / `09:08:09`（块 0x284c8c/0x284c98） | [实测] + 反汇编 | 应用 2025-08-01 重建；**不能**说明 AWTK 版本 |
+  docs/analysis/T11-awtk-version.md:67: | **C3** | libpng 1.6.37 / zlib 1.2.8 / FreeRTOS 10.4.3 / nanovg 血统 | [实测] | 纯背景，与 AWTK 版本无关 |
+  docs/analysis/T11-awtk-version.md:312: - 块内无任何 `NVG_VERSION` / `FONS_VERSION` / `STBTT_VERSION` / AWTK 版本串。
+  docs/analysis/T11-awtk-version.md:315: 但与 AWTK 版本无因果关系（AWTK 各版本打包的 stb 版本可能不同）。
+  docs/analysis/T11-awtk-version.md:536: | stb_truetype 精确 tag | 未定 | 独立比对项；与 AWTK 版本无因果关系 |
+  docs/analysis/T11b-upstream-verify.md:3: > T11 的本地分析结论是「主推 1.8.x，区间 1.7–1.8，待 tag 比对」。
+  docs/analysis/T11b-upstream-verify.md:26: - **可交付结论：AWTK 1.7–1.8 区间，格式层面无差异。** 具体 patch 号无法也无需确定——
+  docs/analysis/T11b-upstream-verify.md:113: 但固件既然匹配 1.7–1.8 特征，用这个区间的规范是安全的。
+  docs/analysis/T11b-upstream-verify.md:135: **U-05 可关闭**：AWTK 版本为 1.7–1.8 区间，UI bin 格式已由上游源码权威确认，
+  docs/analysis/T6-conclusion.md:77: | **4** | 仪表 UI 布局改动 | 需 AWTK 版本 + `bin2xml` 往返验证 | U-05 |
+
+## UI magic  (13 处)
+  docs/AUDIT.md:29: | 8 | UI 魔数 | `0x11221212` | T13、AWTK-UI.md、UPDF-FORMAT.md | ✅ | — |
+  docs/AWTK-UI.md:22: u32  magic = 0x11221212
+  docs/AWTK-UI.md:208: - `.bin` 格式魔数 `0x11221212` 与 AWTK `ui_loader_bin` 一致，且两个固件版本格式相同，
+  docs/AWTK-UI.md:431: magic    : 0x11221212 (OK)
+  docs/FINDINGS-awtk.md:37: `home_window.bin` 头 4 字节 `12 12 22 11` = 0x11221212，AWTK 的 bin 魔数。
+  docs/RESOURCE-DIFF.md:116: 两版 `.bin` 的二进制格式相同（magic `0x11221212`，解析器均能精确吃满）。
+  docs/UNKNOWNS.md:120: - 三个分支在关键点完全一致：`UI_DATA_MAGIC = 0x11221212`、
+  docs/WORKFLOW.md:73: #    大小: 61106   magic: 0x11221212 (OK)   消耗字节: 61106 / 61106 (完整)
+  docs/analysis/T11-awtk-version.md:248: - 样本：10/10（v1_09 2 个 + v1_06/v3_0_14 各 4 个）magic = `0x11221212`。
+  docs/analysis/T11b-upstream-verify.md:17: | `UI_DATA_MAGIC` | `0x11221212` | `0x11221212` | `0x11221212` | **`0x11221212`** ✅ |
+  docs/analysis/T11b-upstream-verify.md:60: read_uint32(&magic);                        // 0x11221212
+  docs/analysis/T11b-upstream-verify.md:80: u32 magic = 0x11221212
+  docs/analysis/T13-bin-roundtrip.md:21: 文件 := u32 magic(0x11221212) + widget_list
+
+## widget_desc 48B  (14 处)
+  docs/ARCHITECTURE.md:281: | 1 | `bin2xml` 反编译 | **可行（已实测）** | AWTK 版本锁定 **1.7–1.8 区间**（U-05 已解），`widget_desc_t` = 48 字节、读取流程均与上游源码逐字节吻合。上游**没有现成 bin2xml 命令行工具**，能力在库函数 `ui_xml_writer` 里；
+  docs/AUDIT.md:30: | 9 | widget_desc | 48 B = `type[32] + 4×int32` | T13、T11、ARCHITECTURE.md | ✅ | — |
+  docs/AWTK-UI.md:24: char type[32]            控件类型，NUL 补齐
+  docs/AWTK-UI.md:167: char widget_type[32]
+  docs/UNKNOWNS.md:122: - **决定性验证**：上游 `widget_desc_t` = `char type[32] + rect_t(4×int32) = 48 字节`，
+  docs/analysis/T11-awtk-version.md:250: `type[32]` + 4×s32 几何 + 属性 key/value（NUL 结尾）+ 单字节 `0x00` 子表终止，
+  docs/analysis/T11-awtk-version.md:265: 0x50 起每条 100B（`type[32] + u32 off + state[32] + style[32]`），187 条至 0x495C；
+  docs/analysis/T11b-upstream-verify.md:37: } widget_desc_t;                // 合计 48 字节
+  docs/analysis/T11b-upstream-verify.md:49: char type[32]      控件类型，NUL 补齐
+  docs/analysis/T11b-upstream-verify.md:53: **32 + 16 = 48 字节，逐字节吻合。**
+  docs/analysis/T11b-upstream-verify.md:62: read_binary(&desc, sizeof(desc));       // 48 字节 widget_desc_t
+  docs/analysis/T11b-upstream-verify.md:81: (48 字节 desc)
+  docs/analysis/T11b-upstream-verify.md:97: 2. **写自己的序列化器是可行的**：格式只有「magic + 48 字节 desc + 字符串对 + 子控件递归」，
+  docs/analysis/T13-bin-roundtrip.md:24: char type[32]         // NUL 补齐；为空表示列表结束（**只在子列表里出现**）
+
+## 仪表 SoC  (19 处)
+  docs/ADB-COLLECTION-PLAN.md:24: 同时必须诚实：ADB **到不了仪表（AMT630HV100 / FreeRTOS），也到不了整车 MCU
+  docs/ADB-COLLECTION-PLAN.md:924: 1. **到不了仪表**：AMT630HV100 / FreeRTOS 是独立单元，ADB 只到 Android。
+  docs/ADB-QUICKSTART.md:78: - 只能到 Android 侧，**到不了仪表（AMT630HV100/FreeRTOS），也到不了整车 MCU（S32K）**
+  docs/ANDROID-MANIFEST.md:139: | 平台 | MT8666P + Android 9 | AMT630HV100 + FreeRTOS/AWTK |
+  docs/ARCHITECTURE.md:18: 2. **仪表（IC / Cluster）**：AMT630HV100 上的 FreeRTOS，
+  docs/ARCHITECTURE.md:29: | 仪表主控 | **AMT630HV100**（ARM，FreeRTOS） | `update.bin` 0x40000 块内构建路径 `...BSP_AMT630HV100_emmc_HS...amt630hv100-freertos...`；`docs/UPDF-FORMAT.md` §4 | 已验证 |
+  docs/ARCHITECTURE.md:67: │ 仪表（AMT630HV100 / FreeRTOS）              │
+  docs/ARCHITECTURE.md:196: | 仪表 | IC（AMT630HV100 + 显示 MCU） | 仪表 `update/` 目录（`ICSystem`） | `SGMWFota` 的 `MeterAgent`/`MeterHandler`（物理链路未确认） | `docs/OTA-FLOW.md` §1–§5；adb 采集 F13/F14 |
+  docs/ARCHITECTURE.md:315: | 仪表 = AMT630HV100 + FreeRTOS + AWTK + ROMA | 已验证 | 构建路径、UI/资源格式 |
+  docs/AUDIT.md:31: | 10 | 仪表 SoC | AMT630HV100 + FreeRTOS | ARCHITECTURE.md、MCU.md、T3 | ✅ | — |
+  docs/INDEX.md:25: | [ARCHITECTURE.md](ARCHITECTURE.md) | 车机（MT8666P + Android 9 + S32K MCU）与仪表（AMT630HV100 + FreeRTOS）双单元架构、进程链、对外接口、仪表 HMI 二次开发六环可行性矩阵 | 架构已验证；CAN 完整串联与仪表物理链路为推测
+  docs/MCU.md:116: | `update.bin` | 主 SoC（AMT630HV100，ARM） | FreeRTOS + AWTK HMI + ROMA 资源 | UPDF 内 0x40000 块的 AWTK/FreeRTOS 源码路径与 `AWTK Simulator` 串 |
+  docs/OTA-FLOW.md:169: | 升级对象 | 主 SoC（MT8666P / Android 9）+ 整车 MCU（CAN/NM/电源） | 仪表 IC（AMT630HV100 + 显示模组 MCU） |
+  docs/SYSTEM-DATAFLOW.md:145: │ 仪表 SoC：AMT630HV100 + FreeRTOS + AWTK 1.7–1.8 [已验证 T3/T11]                         │
+  docs/UNKNOWNS.md:324: AMT630HV100 单元，不在 Android 的 A/B 分区里。
+  docs/UPDF-FORMAT.md:88: F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\
+  docs/UPDF-FORMAT.md:96: **结论：这是 HMI 主程序（AMT630HV100 上的 FreeRTOS + AWTK 应用），
+  docs/analysis/T11-awtk-version.md:41: （BSP 快照名 `20221102_BSP_AMT630HV100_emmc_HS`）。这条假设可由用户侧一条
+  docs/analysis/T3-instrument-side.md:4: > AMT630HV100 + FreeRTOS + AWTK）与 `mcuapp.bin`（209,792 B，Cortex-M Thumb）。
+
+## 车机 SoC  (13 处)
+  docs/ADB-COLLECTION-PLAN.md:4: > 适用对象：SGMW F410S 车机（MT8666P / Android 9，userdebug）。
+  docs/ANDROID-MANIFEST.md:12: - 平台代号 **spm8666p1 / spm8666p2**，即 **MediaTek MT8666P** 车规平台。
+  docs/ANDROID-MANIFEST.md:74: > **不代表本机有高通/Intel/NXP i.MX 硬件**。真正的平台是 MT8666P。
+  docs/ANDROID-MANIFEST.md:139: | 平台 | MT8666P + Android 9 | AMT630HV100 + FreeRTOS/AWTK |
+  docs/ARCHITECTURE.md:16: 1. **车机（IVI / 中控）**：MediaTek MT8666P（MT6771 车规衍生）上的 Android 9，
+  docs/ARCHITECTURE.md:27: | 车机主 SoC | MediaTek **MT8666P**（MT6771 车规衍生，平台代码 `spm8666p1_64`） | `ro.board.platform=mt6771`、`ro.product.board=spm8666p1_64`、`ro.mediatek.platform=MT6771`（`ve
+  docs/ARCHITECTURE.md:41: │ 车机（MT8666P / Android 9 / A/B）                            │
+  docs/ARCHITECTURE.md:313: | 车机 = MT8666P/MT6771 + Android 9 + A/B | 已验证 | build.prop + manifest |
+  docs/AUDIT.md:32: | 11 | 车机 SoC | MT8666P（MT6771）+ Android 9 + A/B | ARCHITECTURE.md、PARTITIONS.md | ✅ | — |
+  docs/FINDINGS-manifest.md:14: - 平台代码名 **spm8666p1**，对应 **MediaTek MT8666P**（MT6771 的车规衍生型号）。
+  docs/INDEX.md:25: | [ARCHITECTURE.md](ARCHITECTURE.md) | 车机（MT8666P + Android 9 + S32K MCU）与仪表（AMT630HV100 + FreeRTOS）双单元架构、进程链、对外接口、仪表 HMI 二次开发六环可行性矩阵 | 架构已验证；CAN 完整串联与仪表物理链路为推测
+  docs/OTA-FLOW.md:169: | 升级对象 | 主 SoC（MT8666P / Android 9）+ 整车 MCU（CAN/NM/电源） | 仪表 IC（AMT630HV100 + 显示模组 MCU） |
+  docs/SYSTEM-DATAFLOW.md:133: │ 车机 SoC：MT8666P（MT6771）+ Android 9 + A/B                                          │
+
+## 主题包性质  (111 处)
+  docs/ADB-COLLECTION-PLAN.md:713: `skipped: <原因>`、`devices-error`、`-`（正常）。跳过项也写 `rc=0`，
+  docs/APPS.md:18: | `/vendor/overlay` | 1 | 16,818 B | 否（RRO 叠加包） |
+  docs/APPS.md:19: | `/vendor/theme/day` | 13 | 154,934,357 B | 否（日间主题应用，非 RRO） |
+  docs/APPS.md:20: | `/vendor/theme/night` | 13 | 192,534,869 B | 否（夜间主题应用，非 RRO） |
+  docs/APPS.md:26: - `/vendor/theme` 的 26 个包**不是 RRO 叠加包**（T10 更正）。它们是日夜两套
+  docs/APPS.md:227: - 其余 10 对是包名各异的完整应用，可并存、分别启用/禁用（**不是 RRO**，T10）。
+  docs/APPS.md:234: `/vendor/overlay` 才是 RRO 叠加包；`/vendor/theme` 是**完整应用**（T10 已核对清单）。
+  docs/ARCHITECTURE.md:45: │    + /vendor/theme/{day,night} 13+13 个日/夜主题应用(非 RRO)  │
+  docs/ARCHITECTURE.md:104: > **T10 更正**：早期记为"RRO 叠加包"是错误的。实测每个 APK 的清单里**没有
+  docs/ARCHITECTURE.md:106: > `resources.arsc`（RRO 按定义无代码）。详见 `docs/analysis/T10-rro-theme.md`。
+  docs/ARCHITECTURE.md:108: - 镜像里唯一的真 RRO 是 `/vendor/overlay/SysuiDarkTheme/`（只管 systemui 深色）。
+  docs/ARCHITECTURE.md:109: - 证据：`docs/APPS.md`、`docs/analysis/T10-rro-theme.md`、`/vendor/theme` 列表。
+  docs/ARCHITECTURE.md:306: 下的**完整应用**（T10 更正：不是 RRO），要自制同样需要平台签名并写入系统分区，
+  docs/AUDIT.md:33: | 12 | **主题包性质** | **日夜两套完整应用，不是 RRO** | FILESYSTEM.md:116/138/194、APPS.md:19/20/26/50/225/232、ARCHITECTURE.md:45/103/301、T6:68 | ❌ 9 处仍写 RRO | **已改 9 处** |
+  docs/AUDIT.md:35: | 14 | 真 RRO | 仅 `vendor/overlay/SysuiDarkTheme` → `com.android.systemui` | T10、APPS.md | ✅ | — |
+  docs/AUDIT.md:52: | 1 | `docs/ARCHITECTURE.md:45` | 架构图 "13+13 个 RRO 主题叠加包" | 改为"日/夜主题应用(非 RRO)" |
+  docs/AUDIT.md:53: | 2 | `docs/ARCHITECTURE.md:103` | "日/夜间主题是 **RRO 叠加包**…由框架叠加" | 改为完整应用，并加 T10 更正说明与真 RRO 位置 |
+  docs/AUDIT.md:54: | 3 | `docs/ARCHITECTURE.md:301` | "主题层可通过 RRO 叠加包调整，不需要改主 APK" | 改为"完整应用，同样需要平台签名" |
+  docs/AUDIT.md:55: | 4 | `docs/FILESYSTEM.md:116` | "日/夜主题 RRO 叠加包" | 改为"日/夜主题应用…不是 RRO（T10）" |
+  docs/AUDIT.md:56: | 5 | `docs/FILESYSTEM.md:138` | "13 对 RRO 主题叠加包" | 前加 T10 更正块，改为"13 对日/夜主题应用" |
+  docs/AUDIT.md:57: | 6 | `docs/FILESYSTEM.md:194` | 可信度表 "主题是 RRO" | 改为"主题**不是** RRO（T10）" |
+  docs/AUDIT.md:58: | 7 | `docs/APPS.md:19/20` | "日间/夜间 RRO 主题" | 改为"主题应用，非 RRO" |
+  docs/AUDIT.md:59: | 8 | `docs/APPS.md:26` | "26 个包是资源叠加包（RRO）" | 改为完整应用（含 dex/arsc、无 `<overlay>`） |
+  docs/AUDIT.md:60: | 9 | `docs/APPS.md:50/225/232` | "RRO 由它管理"、"独立 RRO 包"、"/vendor/theme 为 RRO" | 逐条改为主题应用；`/vendor/overlay` 才是 RRO |
+  docs/AUDIT.md:61: | 10 | `docs/analysis/T6-conclusion.md` | 整篇把 RRO/校验未解当作结论 | 顶部加"T6 快照，多条已被推翻"横幅，原文保留 |
+  docs/AUDIT.md:98: - "主题包" = `/vendor/theme/{day,night}` 下的完整应用（**不是** RRO）；
+  docs/AUDIT.md:99: - "RRO" 只用于 `/vendor/overlay/SysuiDarkTheme`；
+  docs/AWTK-UI.md:233: | 5 | button | normal | combobox_down | 0x4b16 | `bg_color` = #F2F2F2<br>`border_color` = #FFFFFF<br>`icon` = 'arrow_down_n' |
+  docs/AWTK-UI.md:234: | 6 | button | disable | combobox_down | 0x4b56 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_down_d' |
+  docs/AWTK-UI.md:235: | 7 | button | over | combobox_down | 0x4b96 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_down_o' |
+  docs/AWTK-UI.md:236: | 8 | button | pressed | combobox_down | 0x4bd6 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_down_p' |
+  docs/AWTK-UI.md:237: | 9 | button | normal | scroll_down | 0x4c16 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_down_n' |
+  docs/AWTK-UI.md:238: | 10 | button | disable | scroll_down | 0x4c41 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_down_d' |
+  docs/AWTK-UI.md:239: | 11 | button | over | scroll_down | 0x4c81 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_down_o' |
+  docs/AWTK-UI.md:240: | 12 | button | pressed | scroll_down | 0x4cac | `bg_color` = #F2F2F2<br>`icon` = 'arrow_down_p' |
+  docs/AWTK-UI.md:241: | 13 | button | normal | scroll_left | 0x4cd7 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_left_n' |
+  docs/AWTK-UI.md:242: | 14 | button | disable | scroll_left | 0x4d02 | `bg_color` = #F2F2F266<br>`icon` = 'arrow_left_d' |
+  docs/AWTK-UI.md:243: | 15 | button | over | scroll_left | 0x4d2d | `bg_color` = #F2F2F2<br>`icon` = 'arrow_left_o' |
+  docs/AWTK-UI.md:244: | 16 | button | pressed | scroll_left | 0x4d58 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_left_p' |
+  docs/AWTK-UI.md:245: | 17 | button | normal | scroll_right | 0x4d83 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_right_n' |
+  docs/AWTK-UI.md:246: | 18 | button | disable | scroll_right | 0x4daf | `bg_color` = #F2F2F266<br>`icon` = 'arrow_right_d' |
+  docs/AWTK-UI.md:247: | 19 | button | over | scroll_right | 0x4ddb | `bg_color` = #F2F2F2<br>`icon` = 'arrow_right_o' |
+  docs/AWTK-UI.md:248: | 20 | button | pressed | scroll_right | 0x4e07 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_right_p' |
+  docs/AWTK-UI.md:249: | 21 | button | normal | scroll_up | 0x4e33 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_up_n' |
+  docs/AWTK-UI.md:250: | 22 | button | disable | scroll_up | 0x4e5c | `bg_color` = #F2F2F266<br>`icon` = 'arrow_up_d' |
+  docs/AWTK-UI.md:251: | 23 | button | over | scroll_up | 0x4e85 | `bg_color` = #F2F2F2<br>`icon` = 'arrow_up_o' |
+  docs/AWTK-UI.md:252: | 24 | button | pressed | scroll_up | 0x4eae | `bg_color` = #F2F2F2<br>`icon` = 'arrow_up_p' |
+  docs/AWTK-UI.md:253: | 25 | button | normal | spinbox_down | 0x4ed7 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_down_n' |
+  docs/AWTK-UI.md:254: | 26 | button | disable | spinbox_down | 0x4f17 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_down_d' |
+  docs/AWTK-UI.md:255: | 27 | button | over | spinbox_down | 0x4f57 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_down_o' |
+  docs/AWTK-UI.md:256: | 28 | button | pressed | spinbox_down | 0x4f97 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_down_p' |
+  docs/AWTK-UI.md:257: | 29 | button | normal | spinbox_left | 0x4fd7 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_left_n' |
+  docs/AWTK-UI.md:258: | 30 | button | disable | spinbox_left | 0x5017 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_left_d' |
+  docs/AWTK-UI.md:259: | 31 | button | over | spinbox_left | 0x5057 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_left_o' |
+  docs/AWTK-UI.md:260: | 32 | button | pressed | spinbox_left | 0x5097 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_left_p' |
+  docs/AWTK-UI.md:261: | 33 | button | normal | spinbox_right | 0x50d7 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_right_n' |
+  docs/AWTK-UI.md:262: | 34 | button | disable | spinbox_right | 0x5118 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_right_d' |
+  docs/AWTK-UI.md:263: | 35 | button | over | spinbox_right | 0x5159 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_right_o' |
+  docs/AWTK-UI.md:264: | 36 | button | pressed | spinbox_right | 0x519a | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_right_p' |
+  docs/AWTK-UI.md:265: | 37 | button | normal | spinbox_up | 0x51db | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_up_n' |
+  docs/AWTK-UI.md:266: | 38 | button | disable | spinbox_up | 0x5219 | `bg_color` = #F2F2F266<br>`border_color` = #C2C2C266<br>`icon` = 'arrow_up_d' |
+  docs/AWTK-UI.md:267: | 39 | button | over | spinbox_up | 0x5257 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_up_o' |
+  docs/AWTK-UI.md:268: | 40 | button | pressed | spinbox_up | 0x5295 | `bg_color` = #F2F2F2<br>`border_color` = #C2C2C2<br>`icon` = 'arrow_up_p' |
+  docs/AWTK-UI.md:291: | 63 | combo_box | error | default | 0x5927 | `text_align_h` = 2 (0x00000002)<br>`bg_color` = #F7F7F7<br>`border_color` = #FF0000<br>`margin_left` = 4 (0x000000
+  docs/AWTK-UI.md:298: | 70 | combo_box_ex | error | default | 0x5d6b | `text_align_h` = 2 (0x00000002)<br>`bg_color` = #F7F7F7<br>`border_color` = #FF0000<br>`margin_left` = 4 (0x000
+  docs/AWTK-UI.md:324: | 96 | edit | error | default | 0x64b3 | `text_align_h` = 2 (0x00000002)<br>`bg_color` = #F7F7F7<br>`border_color` = #FF0000<br>`margin_left` = 4 (0x00000004)<b
+  docs/AWTK-UI.md:394: | 166 | spin_box | error | default | 0x7784 | `text_align_h` = 2 (0x00000002)<br>`bg_color` = #F7F7F7<br>`border_color` = #FF0000<br>`margin_left` = 4 (0x000000
+  docs/FILESYSTEM.md:116: | `theme/` | 26 | 347 469 226 B | 日/夜主题应用，各 13 个 APK；**不是 RRO**（T10 更正，§4.5） |
+  docs/FILESYSTEM.md:138: > **T10 更正**：早期写作"13 对 RRO 主题叠加包"是错的。实测每个 APK 都带
+  docs/FILESYSTEM.md:197: | 主题**不是** RRO（T10） | `/vendor/theme` 26 个独立 package APK，各含 dex/arsc，无 `<overlay>` |
+  docs/GAPS.md:78: | 主题切换 | `analysis/T10-rro-theme.md` §3、§6 |
+  docs/INDEX.md:101: | [analysis/T10-rro-theme.md](analysis/T10-rro-theme.md) | 车机主题 13 对**不是 RRO**，是日夜两套完整应用 | 已验证 |
+  docs/MCU.md:61: `GDC Startup Error~~!`。
+  docs/MCU.md:106: | `GDC Startup Error~~!` | — | GDC 启动失败 |
+  docs/OTA-FLOW.md:105: - **`erorContinue`** 确实是拼写错误（应为 `errorContinue`），三份都写错了；
+  docs/OTA-FLOW.md:107: **自制包应写 `errorContinue`**。
+  docs/OTA-FLOW.md:127: └─ 失败继续: errorContinue=false（原包误写成 erorContinue，被静默忽略）
+  docs/RESOURCE-INVENTORY.md:715: | 653 | images/Other | PNG | 43x41 | 2250 | `assets/default/raw/images/xx/LightNotOffCarDoor_RRO.png` |
+  docs/SERVICES.md:141: | `vendor.update_mcu.completed` | `update_mcu.sh` | FOTA（`McuHandler` 监听） | `prop_null` / `prop_invalid` / `pkg_null` / `app_null` / `md5_null` / `md5_error` / 
+  docs/SYSTEM-DATAFLOW.md:62: │   [已验证：不是 RRO，T10]      │   [已验证 T1/T2]                    │
+  docs/SYSTEM-DATAFLOW.md:77: 这是 T10 留下的唯一悬空点，`docs/analysis/T10-rro-theme.md` §6。
+  docs/SYSTEM-DATAFLOW.md:107: └─ update_config.txt（ecuName=ICsystem, timeNeeded, errorContinue,
+  docs/SYSTEM-DATAFLOW.md:136: │      ↕  /vendor/theme/{day,night}：13+13 个**完整应用**，非 RRO（T10）                  │
+  docs/WORKFLOW.md:252: | 配置 `[建议] … erroContinue` | 原包的历史拼写，会被静默忽略 | 用 `errorContinue` |
+  docs/analysis/T1-vhal-set-path.md:88: 6da00: b.ne 0x6df50              ; → log "prop size is error and retrun."，返回 0
+  docs/analysis/T10-rro-theme.md:1: # T10: 车机「主题包」分析 —— 不是 RRO，是整套日/夜应用
+  docs/analysis/T10-rro-theme.md:10: 1. **这批包不是 RRO 叠加包。** 每个 APK 的 `AndroidManifest.xml` 里**没有 `<overlay>` 元素**，
+  docs/analysis/T10-rro-theme.md:13: RRO 包按定义无代码、只有一个空的 overlay 清单。
+  docs/analysis/T10-rro-theme.md:17: 3. 镜像里**唯一真正的 RRO** 是 `vendor/overlay/SysuiDarkTheme/SysuiDarkThemeOverlay.apk`，
+  docs/analysis/T10-rro-theme.md:22: 5. **自制新主题不能走 RRO 路径**（原假设不成立）；要么改这两套包本身（需要平台签名），
+  docs/analysis/T10-rro-theme.md:77: | RRO 机制 | 本批包**不用**。真正的 RRO 只有 `vendor/overlay/SysuiDarkTheme/`（→ `com.android.systemui`），那是系统自带深色模式，与 SGMW 主题无关 |
+  docs/analysis/T10-rro-theme.md:95: **先说结论：这不是「做一个 RRO 包」的问题，原计划的技术路径不成立。**
+  docs/analysis/T10-rro-theme.md:99: | overlay 需要什么签名？ | 不适用——本批不是 RRO。它们作为 priv-app 安装，`SystemUIPlugin` 还声明了 `sharedUserId="android.uid.systemui"`，**必须平台签名**才能装进 priv-app 并拿到 systemui uid。 |
+  docs/analysis/T10-rro-theme.md:108: | 只改**真正的 RRO** `SysuiDarkThemeOverlay.apk`（控制 systemui 深色） | 低（RRO 可随时 enable/disable） | 高，但只能改 systemui 的深色配色，管不到 SGMW 应用 |
+  docs/analysis/T10-rro-theme.md:109: | 新建自己的 RRO 去覆盖 SGMW 应用资源 | 低 | **不可行**：RRO 只能覆盖**已存在**的资源；而这些应用资源名已混淆，且 RRO 需要同签名才能覆盖 `signature` 级资源。`[推测]` |
+  docs/analysis/T10-rro-theme.md:120: | 机制 | 两套完整应用 / 一个真 RRO（systemui） | 单一 ROMA 资源包 + 运行时切图片后缀 |
+  docs/analysis/T10-rro-theme.md:134: 5. RRO `SysuiDarkTheme` 的实际启用状态（`cmd overlay list`）需实机确认。
+  docs/analysis/T15-update-config.md:18: `"errorContinue": false`（注意**不是**原包里的 `erorContinue`）。
+  docs/analysis/T15-update-config.md:83: - 但 `erorContinue`（少一个 r）→ `erorcontinue` ≠ `errorcontinue` → **不匹配**。
+  docs/analysis/T15-update-config.md:216: 唯一有意的差异是把 `erorContinue` 改成了 `errorContinue`：
+  docs/analysis/T15-update-config.md:220: 生成:  <TAB><TAB><TAB>"errorContinue": false,
+  docs/analysis/T15-update-config.md:258: | 配置字段 | `ecuName=ICsystem, timeNeeded="15", errorContinue=false, partNumber=["*","0000"]` |
+  docs/analysis/T3-instrument-side.md:141: `GDC Startup Error~~!`、`IO IS LOCK !!!` 都能直接读；`strings` 抓到的
+  docs/analysis/T6-conclusion.md:8: > - "车机 RRO 主题换肤"→ **T10 证明不是 RRO**，是两套完整应用，需平台签名；
+  docs/analysis/T6-conclusion.md:10: > 当前结论请看 [T9](T9-checksum.md)、[T10](T10-rro-theme.md)、
+  docs/analysis/T6-conclusion.md:75: | **2** | 车机主题换肤 | 已有 `/vendor/theme/{day,night}` 13+13 个包；**T10 更正：不是 RRO，是完整应用，需平台签名** | 签名 |
+  docs/analysis/T6-conclusion.md:125: `GDC Startup Error~~!`、`IO IS LOCK !!!`）。`strings` 抓到的 `-]%]^E` 一类只是
+  docs/analysis/T7-mcuapp-decrypt.md:20: 启动日志串、`IO IS LOCK !!!`、`GDC Startup Error~~!` 全部是明文；
+  docs/analysis/T9-checksum.md:120: `This mcuapp.bin checksum error` = `0x26AFB0`；`Bad CRC` = `0x285484`；
+  docs/analysis/T9-checksum.md:121: `CRC Error %x!=%x` = `0x26E2B0`。
+  docs/analysis/T9-checksum.md:202: | `docs/analysis/logs/T9-dis-crcerr.txt` | "CRC Error %x!=%x" 相关函数 |
+
+## 主题包数量  (11 处)
+  docs/ARCHITECTURE.md:45: │    + /vendor/theme/{day,night} 13+13 个日/夜主题应用(非 RRO)  │
+  docs/AUDIT.md:34: | 13 | 主题包数量 | **13 对**（不是 15） | T10、APPS.md、FILESYSTEM.md | ✅（仅 T10 标题保留"更正 15 个"） | — |
+  docs/AUDIT.md:52: | 1 | `docs/ARCHITECTURE.md:45` | 架构图 "13+13 个 RRO 主题叠加包" | 改为"日/夜主题应用(非 RRO)" |
+  docs/AUDIT.md:56: | 5 | `docs/FILESYSTEM.md:138` | "13 对 RRO 主题叠加包" | 前加 T10 更正块，改为"13 对日/夜主题应用" |
+  docs/AUDIT.md:84: | T10 文档「15 个」 | 计数错 | T10 自身已更正 | 保留（是更正记录本身） |
+  docs/FILESYSTEM.md:138: > **T10 更正**：早期写作"13 对 RRO 主题叠加包"是错的。实测每个 APK 都带
+  docs/FILESYSTEM.md:141: 13 对日/夜主题应用，包名对应主应用：
+  docs/INDEX.md:101: | [analysis/T10-rro-theme.md](analysis/T10-rro-theme.md) | 车机主题 13 对**不是 RRO**，是日夜两套完整应用 | 已验证 |
+  docs/SYSTEM-DATAFLOW.md:136: │      ↕  /vendor/theme/{day,night}：13+13 个**完整应用**，非 RRO（T10）                  │
+  docs/analysis/T10-rro-theme.md:25: ## 1. 清点：13 对（更正「15 个」）
+  docs/analysis/T6-conclusion.md:75: | **2** | 车机主题换肤 | 已有 `/vendor/theme/{day,night}` 13+13 个包；**T10 更正：不是 RRO，是完整应用，需平台签名** | 签名 |
+
+## INSTRUMENT_THEME  (47 处)
+  docs/ARCHITECTURE.md:207: `INSTRUMENT_THEME(0x21405139)`、`INSTRUMENT_SCREEN_BACKLIGHT(0x21405035)`、
+  docs/ARCHITECTURE.md:217: | `INSTRUMENT_THEME` | bit 15, 3 bit | PATEO settingservice，ACC 状态/时区变化触发 |
+  docs/ARCHITECTURE.md:319: | 仪表主题/背光走 VHAL | 已验证 | `INSTRUMENT_THEME`/`INSTRUMENT_SCREEN_BACKLIGHT*` 属性 |
+  docs/AUDIT.md:36: | 15 | INSTRUMENT_THEME | `0x21405139`；`1=夜间 / 2=日间`，其余值等价 2 | ARCHITECTURE.md:207/321、T1、T6 | ✅ | — |
+  docs/INDEX.md:86: ## 静态分析（P7，INSTRUMENT_THEME 专题）
+  docs/SYSTEM-DATAFLOW.md:60: │ /vendor/theme/{day,night}     │ VHAL INSTRUMENT_THEME(0x21405139)   │
+  docs/UNKNOWNS.md:347: `INSTRUMENT_THEME(0x21405139)`、`INSTRUMENT_SCREEN_BACKLIGHT(0x21405035)`、
+  docs/UNKNOWNS.md:439: **现象**：车机侧确认 `INSTRUMENT_THEME` → CAN 报文 0x53F（bit 15, 3 bit），
+  docs/analysis/T1-vhal-set-path.md:1: # T1: VHAL 中 INSTRUMENT_THEME 的 set 路径
+  docs/analysis/T1-vhal-set-path.md:9: 2. `INSTRUMENT_THEME = 0x21405139` 的分支在 `0x6d9fc`：要求 `int32Values.size()==1`，
+  docs/analysis/T1-vhal-set-path.md:38: - `come in prop is INSTRUMENT_THEME.value is %d`：file offset **0x106706**，
+  docs/analysis/T1-vhal-set-path.md:60: - `INSTRUMENT_THEME` 的立即数比较**全二进制仅一处**：`0x6cc1c`（`mov w9,#0x5139` +
+  docs/analysis/T1-vhal-set-path.md:80: 6cc20: movk w9, #0x2140, lsl #16 ; INSTRUMENT_THEME
+  docs/analysis/T1-vhal-set-path.md:86: ; INSTRUMENT_THEME 分支
+  docs/analysis/T1-vhal-set-path.md:137: 但“这是 INSTRUMENT_THEME 的 set 路径”这一点由 `0x21405139` 的唯一立即数比较坐实。
+  docs/analysis/T1-vhal-set-path.md:139: ### 2. `INSTRUMENT_THEME` 分支做了什么？直接调 RPC？存成员变量？转 CAN？
+  docs/analysis/T1-vhal-set-path.md:203: 它们可能是其它属性族/其它调用场景的重复实现。由于 `0x21405139` 的立即数比较全二进制
+  docs/analysis/T1-vhal-set-path.md:206: 0x1120e0` 六处出现 `(0x21405139, 0x537)` 成对数据，形态像属性配置表（可能对应
+  docs/analysis/T2-writers.md:1: # T2: INSTRUMENT_THEME 的写入方与合法值域
+  docs/analysis/T2-writers.md:41: = sendCarPropertyMessage(VehiclePropertyIds.INSTRUMENT_THEME, i)
+  docs/analysis/T2-writers.md:44: INSTRUMENT_THEME → 报文 1343 (0x53F)
+  docs/analysis/T2-writers.md:76: **推论**：直接改 VHAL `INSTRUMENT_THEME` 只是临时凑效——
+  docs/analysis/T2-writers.md:87: | `setMeterTheme(i)` → `sendCarPropertyMessage(INSTRUMENT_THEME, i)` | `SGMWSetting/sources/com/pateo/sgmw/settingservice/impl/CarServiceManager.java:712` |
+  docs/analysis/T3-instrument-side.md:1: # T3: 仪表侧 INSTRUMENT_THEME 处理
+  docs/analysis/T3-instrument-side.md:28: > **改 `INSTRUMENT_THEME` 只能切日夜配色（换一套图片/颜色），不能切换整套 ROMA 皮肤。**
+  docs/analysis/T4-enum.md:1: # T4: INSTRUMENT_THEME 的合法值域
+  docs/analysis/T4-enum.md:44: | 仪表主题（VHAL） | `INSTRUMENT_THEME` | `1=夜间, 2=日间` |
+  docs/analysis/T4-enum.md:51: 因为只有两个有效状态且互为补集，`INSTRUMENT_THEME` **不是一个可扩展的主题选择接口**，
+  docs/analysis/T5-persistence.md:1: # T5: INSTRUMENT_THEME 的持久化与可逆性
+  docs/analysis/T5-persistence.md:27: VHAL 收到 `set(INSTRUMENT_THEME)` 时**不保存任何东西**（T1 反汇编确认：分支内不写 `this`
+  docs/analysis/T5-persistence.md:44: **因此：直接改 VHAL `INSTRUMENT_THEME` 的值只是临时覆盖。**
+  docs/analysis/T5-persistence.md:65: | `INSTRUMENT_THEME` | **否**（ACC 循环恢复） | 低 |
+  docs/analysis/T6-conclusion.md:15: > **改 `INSTRUMENT_THEME` 只能切换日夜配色，不能切换整套 ROMA 皮肤。**
+  docs/analysis/T6-conclusion.md:32: INSTRUMENT_THEME        │
+  docs/analysis/T6-conclusion.md:63: 2. 在白天/夜间状态下分别注入相反值：`inject-vhal-event INSTRUMENT_THEME 1`（或 2）
+  docs/analysis/T6-conclusion.md:167: - 「改 `INSTRUMENT_THEME` 只能切日夜配色」由 PATEO settingservice 代码证明，不依赖 mcuapp
+  docs/analysis/TASKS.md:1: # 静态分析任务序列：INSTRUMENT_THEME 语义
+  docs/analysis/TASKS.md:3: > 目标：在不碰车的前提下，判断 `INSTRUMENT_THEME`（VHAL `0x21405139`）
+  docs/analysis/TASKS.md:15: Property:0x21405139, name:INSTRUMENT_THEME, access:0x3, changeMode:0x1
+  docs/analysis/TASKS.md:29: come in prop is INSTRUMENT_THEME.value is %d      ← CarService/HAL 下发方向
+  docs/analysis/TASKS.md:30: INSTRUMENT_THEME recv value is %d                  ← 从 MCU 回传方向
+  docs/analysis/TASKS.md:37: 已确认：`SGMWVehicleSetting.apk` 里 `INSTRUMENT_THEME` 只是 CarService SDK
+  docs/analysis/TASKS.md:62: ### T1 — VHAL 二进制：定位 INSTRUMENT_THEME 的 set 路径
+  docs/analysis/TASKS.md:67: 2. 定位字符串 `come in prop is INSTRUMENT_THEME.value is %d` 的文件偏移
+  docs/analysis/TASKS.md:73: - `INSTRUMENT_THEME` 分支里做了什么：直接转 CAN？存变量？调别的函数？
+  docs/analysis/TASKS.md:88: `INSTRUMENT_THEME` 与 `setProperty`/`CarPropertyManager`
+  docs/analysis/TASKS.md:102: 1. 在块内搜 `INSTRUMENT_THEME`、`THEME`、`theme` 相关字符串
+
+## CAN 0x53F  (70 处)
+  docs/ARCHITECTURE.md:213: 三个仪表控制属性都打包进**同一条 CAN 报文 0x53F（10 字节）**：
+  docs/ARCHITECTURE.md:230: → CarPropertyCombineManager: 报文 1343(0x53F), CanUtil.setValueFromTail(buf,15,3,v)
+  docs/ARCHITECTURE.md:231: → VHAL: 读 hal.setroperty.0x53f_buff 拼整帧 → RpcLib_Notify2(ctx, 0xfff, buf, 10, 5000ms)
+  docs/ARCHITECTURE.md:232: → PATEO RPC → CAN 0x53F → 整车主控 → 仪表
+  docs/ARCHITECTURE.md:321: | 仪表主题 = CAN 0x53F bit15 3bit，仅日夜二值 | 已验证 | T1 反汇编 + T2 反编译交叉印证 |
+  docs/AUDIT.md:37: | 16 | CAN 0x53F | bit15 起 3 bit；与 UI 模式**交叉映射**（UI 1=日/2=夜） | T1/T2/T6、ARCHITECTURE.md | ✅ | — |
+  docs/AWTK-UI.md:274: | 46 | check_button | focused | default | 0x53f9 | `icon_at` = 1 (0x00000001)<br>`text_color` = #444444<br>`icon` = 'check_f' |
+  docs/GAPS.md:17: | A5 | **U-20** `struct+0x68` 的写入方 | 搜 `memcpy`/别名写入；或在初始化函数里找 `strb #?, [rX,#0x68]` 且 rX 来自该字面量 | 4 小时 | 低：只影响"0x53F→字段"的静态闭环 |
+  docs/GAPS.md:34: | B4 | **U-19 CAN 0x53F 的仪表侧入口** | 仪表 MCU 可调试，或总线抓包 | 发 0x53F 并同时观察仪表行为；由于 mcuapp 代码区不可执行（U-06），静态定位很难 | 打通链 2 的"CAN → 字段" | 中 |
+  docs/GAPS.md:49: | C3 | **DBC 文件** | CAN 信号语义只能靠反推 | 从 APK/DEX 与已知信号名反推（已做：0x53F/bit15） |
+  docs/INDEX.md:91: | [analysis/T1-vhal-set-path.md](analysis/T1-vhal-set-path.md) | VHAL 侧：属性分发→报文 0x53F bit15→`RpcLib_Notify2` | 已验证 |
+  docs/INDEX.md:93: | [analysis/T3-instrument-side.md](analysis/T3-instrument-side.md) | 仪表侧：只有一套皮肤，日夜换图片变体；0x53F 入口未定位 | 部分（U-19） |
+  docs/SYSTEM-DATAFLOW.md:61: │   两套完整应用                 │   ← CAN 0x53F, bit15 起 3 bit       │
+  docs/SYSTEM-DATAFLOW.md:123: │  (0x53F 主题/灯光等整车信号；DBC 未获得)                    │
+  docs/UNKNOWNS.md:437: ## U-19 🟢 CAN 0x53F 在仪表侧的接收入口未定位
+  docs/UNKNOWNS.md:439: **现象**：车机侧确认 `INSTRUMENT_THEME` → CAN 报文 0x53F（bit 15, 3 bit），
+  docs/UNKNOWNS.md:440: 但仪表固件里找不到 0x53F 的接收处理。
+  docs/UNKNOWNS.md:443: - 主固件块与 `mcuapp.bin` 里没有 `0x53f` / `0x53F` / `1343` 常量
+  docs/UNKNOWNS.md:445: - MOVW #0x53f 仅 2 处（`0x521dc`、`0xccda8`），反汇编确认均非 CAN 收帧分发
+  docs/UNKNOWNS.md:446: - 猜表扫描 44 段连续 u16 序列，无一段含 0x53f
+  docs/UNKNOWNS.md:468: 2. 实车在切换日夜瞬间抓 CAN 总线，确认 0x53F 的实际字节布局（最直接）
+  docs/UNKNOWNS.md:482: **影响**：不影响结论，只影响能否静态确认"0x53F bit15 → 该字段"的映射。
+  docs/UNKNOWNS.md:544: | U-19 | CAN 0x53F 仪表侧接收入口 | 🟢（日夜二元选择已找到，入口未定位） | 否 |
+  docs/analysis/T1-vhal-set-path.md:10: 把 `int32Values[0]` 打包成 **消息 0x53f、10 字节报文** 中的 **3 bit 字段（bit offset 15）**，
+  docs/analysis/T1-vhal-set-path.md:14: 4. 报文不是从零构造：发送前先从 Android 属性 `hal.setroperty.0x53f_buff` 读出 8 字节缓存
+  docs/analysis/T1-vhal-set-path.md:18: （`0x2140e307`）**走同一族处理**：同一函数、同一消息 0x53f、同一发送尾部，
+  docs/analysis/T1-vhal-set-path.md:97: 6da78: mov  w0, #0x53f           ; 报文 ID
+  docs/analysis/T1-vhal-set-path.md:103: 6e14c: bl   0xf8f50              ; pack_msg(0x53f, buf, 10, out)
+  docs/analysis/T1-vhal-set-path.md:104: 6e1a0: cmp  w8, #0x53f
+  docs/analysis/T1-vhal-set-path.md:105: 6e1b0: bl   0x6e768              ; 回写属性 hal.setroperty.0x53f_buff
+  docs/analysis/T1-vhal-set-path.md:145: - 具体动作链：读回属性缓存 → 改 3 bit 字段 → 打包成 0x53f/10 字节 → 回写属性缓存
+  docs/analysis/T1-vhal-set-path.md:147: - 消息中除 theme 外的字节来自属性缓存（`hal.setroperty.0x53f_buff`，属性名字面如此，
+  docs/analysis/T1-vhal-set-path.md:148: 疑似 `set.property` 的拼写错误），说明 0x53f 报文是一个**整体状态帧**，theme 只是其中 3 bit。
+  docs/analysis/T1-vhal-set-path.md:169: - 报文 ID：**0x53f**
+  docs/analysis/T1-vhal-set-path.md:175: - 属性缓存名：`hal.setroperty.0x53f_buff`（`0x106c89`）
+  docs/analysis/T1-vhal-set-path.md:183: 与 theme 共用同一消息 0x53f、同一 `pack_msg`/属性回写/`Notify2` 尾部，
+  docs/analysis/T1-vhal-set-path.md:199: 3. **属性缓存的作用**：`hal.setroperty.0x53f_buff` 的读-改-写是实测行为；
+  docs/analysis/T1-vhal-set-path.md:202: 0xc9de0 / 0xd4c48 / 0xdd580` 也被引用，且这些函数同样构造 0x53f；
+  docs/analysis/T2-writers.md:14: 4. 链路已完整闭合到 T1 的反汇编结论（同一报文 0x53F、同一位域 bit15/3bit）。
+  docs/analysis/T2-writers.md:44: INSTRUMENT_THEME → 报文 1343 (0x53F)
+  docs/analysis/T2-writers.md:49: CAN 0x53F  →  整车主控  →  仪表
+  docs/analysis/T2-writers.md:80: 这一点也解释了为什么 T1 里看到 `hal.setroperty.0x53f_buff` 读-改-写：
+  docs/analysis/T2-writers.md:81: 0x53F 是整帧状态报文，theme 只是其中 3 bit，其余字节要保持。
+  docs/analysis/T2-writers.md:105: | 报文 ID | 0x53F | 1343 = 0x53F | ✅ |
+  docs/analysis/T2-writers.md:109: | 报文体长 | 10 字节 | 0x53F 单帧 | ✅ |
+  docs/analysis/T3-instrument-side.md:7: > **状态：部分完成。0x53F 的接收入口未定位，见"未完成"。**
+  docs/analysis/T3-instrument-side.md:22: 4. **0x53F 没有以任何立即数形式出现在仪表侧**：主固件块与 `mcuapp.bin` 都没有
+  docs/analysis/T3-instrument-side.md:23: `0x53f` 常量、没有 `0x53F`/`1343` 字符串、没有 CAN 相关字符串或驱动。
+  docs/analysis/T3-instrument-side.md:24: 因此"仪表从 CAN 收 0x53F"这一步的代码入口**没有找到**（见未完成）。
+  docs/analysis/T3-instrument-side.md:33: 但尚未把 0x53F 的 bit15 追到 `byte[+0x68]` 这一字段（链路断点见下）。
+  docs/analysis/T3-instrument-side.md:50: ## 2. 0x53F 接收处理：定位进展
+  docs/analysis/T3-instrument-side.md:64: | 字符串 `0x53f` / `0x53F` / `1343` / `INSTRUMENT` | 主固件块 0 处；整个 `update.bin` 的 ASCII `53F` 也是 0 处 |
+  docs/analysis/T3-instrument-side.md:67: | `MOVW #0x53f` | 2 处（`0x521dc` → 传参 `0x5b808`；`0xccda8` → 传参 `0xc80f4`），反汇编确认非收帧分发 |
+  docs/analysis/T3-instrument-side.md:69: | 连续 u16（0x100–0x7FF）猜 CAN ID 表 | 44 段候选，无一段含 0x53F；升序表 `0x34dc0`、`0x12eae4` 均非 ID 表 |
+  docs/analysis/T3-instrument-side.md:70: | `mcuapp.bin` Thumb 全量（100,856 条） | 含 `#0x53f` 的指令 2 处，都是 `blx` 目标地址巧合，不是常量 |
+  docs/analysis/T3-instrument-side.md:75: 1. **不是立即数比较**——三种位宽的东西南北向都扫过，`0x53F` 在仪表侧不存在字面量。
+  docs/analysis/T3-instrument-side.md:76: 2. **不是"ID 表里查 0x53F"**——猜表扫描的 44 段候选都不含该值。
+  docs/analysis/T3-instrument-side.md:79: `[推测]`，但 mcuapp 侧同样没有 0x53F 常量，所以也不是"mcuapp 里查 ID 表"这么简单。
+  docs/analysis/T3-instrument-side.md:107: `theme_default_create(NULL)`，与 0x53F 无关。
+  docs/analysis/T3-instrument-side.md:124: | 0x53F / bit15 / 3 bit | 车机侧已确认 | 仪表侧**未找到**该常量 |
+  docs/analysis/T3-instrument-side.md:130: 1. **0x53F 的接收入口未定位**。卡点：仪表侧没有该常量，也没有 CAN 驱动字符串。
+  docs/analysis/T3-instrument-side.md:145: `0x53F` 确实不在 mcuapp 的明文/可执行内容中，且因为代码区不可读，
+  docs/analysis/T5-persistence.md:28: 的任何字段，只读 `hal.setroperty.0x53f_buff` 拼整帧后 RPC 发走）。
+  docs/analysis/T5-persistence.md:76: 2. MCU 是否缓存 0x53F 的当前值（T1 只确认 Android 侧不持久化）。
+  docs/analysis/T6-conclusion.md:23: | 能获得什么信息？ | 验证"车机→CAN 0x53F→仪表"这一段通道是否通 | 中 | T1 已确认发送端，T3 未找到仪表接收端 |
+  docs/analysis/T6-conclusion.md:56: - 证明不了仪表侧怎么解析 0x53F（还差入口定位）
+  docs/analysis/T6-conclusion.md:86: 1. **U-19**：CAN 0x53F 在仪表侧的接收入口。建议从 UART RX 回调或 `mcuapp.bin` 的
+  docs/analysis/T6-conclusion.md:98: `0x53F / bit15 / 3bit`，数字完全吻合 → 结论可信度大幅提升
+  docs/analysis/T6-conclusion.md:168: - mcuapp 只影响「CAN 0x53F 如何被仪表接收」这个链路细节（U-19），
+  docs/analysis/T7-mcuapp-decrypt.md:235: - **T3 的更正**：字符串没混淆，"0x53F 在 mcuapp 里找不到"这条**依然成立**，
+
+## update_config 大小写  (30 处)
+  docs/ADB-COLLECTION-PLAN.md:571: `timeNeeded`/`TimeNeeded` 哪个被读取？失败码是什么？
+  docs/AUDIT.md:38: | 17 | update_config 字段 | 大小写均可（fastjson 1.2.61 小写哈希 + `equalsIgnoreCase`） | T15、UNKNOWNS U-09、OTA-FLOW.md | ✅ | — |
+  docs/INDEX.md:107: | [analysis/T15-update-config.md](analysis/T15-update-config.md) | ★update_config 字段名**大小写均可**（fastjson+equalsIgnoreCase）；真问题在 partNumber | 已验证 |
+  docs/OTA-FLOW.md:90: | `timeNeeded` | `timeNeeded` | **`TimeNeeded`** | `timeNeeded` |
+  docs/OTA-FLOW.md:100: `equalsIgnoreCase("ICsystem")` 比较并在分发前规范化，大小写不敏感。
+  docs/OTA-FLOW.md:101: - **`TimeNeeded` vs `timeNeeded`：两者都能工作。** 解析器是 **fastjson 1.2.61**，
+  docs/OTA-FLOW.md:144: - `TimeNeeded` 大小写问题意味着：自制包应写成车端实际解析的键名。
+  docs/SYSTEM-DATAFLOW.md:29: └─ [已验证 T15] fastjson 1.2.61；未解析 → IgnoreNotMatch 静默忽略
+  docs/SYSTEM-DATAFLOW.md:140: │      ├─ 读 USB 包、解析 update_config.txt（fastjson 1.2.61）        [已验证 T15]        │
+  docs/UNKNOWNS.md:182: **现象**：三份 `update_config.txt` 写法不一致（`ICSystem`/`ICsystem`、`timeNeeded`/`TimeNeeded`），
+  docs/UNKNOWNS.md:187: - 解析用的是 **fastjson 1.2.61**（`JSONUtils.parseObject` → `com.alibaba.fastjson.JSON`），
+  docs/UNKNOWNS.md:189: - **超时键**：fastjson 的 `smartMatch` 用 `fnv1a_64_lower()` 对键名与字段名做**小写哈希**
+  docs/UNKNOWNS.md:190: （还忽略 `_` 与 `-`），所以 `timeNeeded` 与 `TimeNeeded` **都能绑定**到
+  docs/UNKNOWNS.md:192: - **ECU 名**：`InstallChain.java:50` 用 `equalsIgnoreCase("ICsystem")` 并在分发前规范化，
+  docs/analysis/T15-update-config.md:11: | 车端期望的 `ecuName` | **`ICsystem`**，但比较用 `equalsIgnoreCase` → **`ICSystem` 也能工作** | `InstallChain.java:50` |
+  docs/analysis/T15-update-config.md:12: | 车端期望的超时键 | **`timeNeeded`**，但 fastjson 1.2.61 字段匹配走**小写哈希** → **`TimeNeeded` 也能工作** | `JavaBeanDeserializer.java:1183` + `TypeUtils.java:2183` |
+  docs/analysis/T15-update-config.md:22: ### 1.1 解析入口：不是 Gson，是 fastjson
+  docs/analysis/T15-update-config.md:30: return (T) JSON.parseObject(str, cls);   // com.alibaba.fastjson.JSON
+  docs/analysis/T15-update-config.md:34: `com/alibaba/fastjson/JSON.java:48` → `VERSION = "1.2.61"`。
+  docs/analysis/T15-update-config.md:35: 版本号是本次定论的关键：**fastjson 1.x 的 JavaBean 反序列化默认开启"智能匹配"**。
+  docs/analysis/T15-update-config.md:51: ### 1.3 关键：fastjson 的智能匹配是**大小写不敏感**的
+  docs/analysis/T15-update-config.md:54: com/alibaba/fastjson/parser/deserializer/JavaBeanDeserializer.java:1029-1034
+  docs/analysis/T15-update-config.md:71: com/alibaba/fastjson/util/TypeUtils.java:2183-2195
+  docs/analysis/T15-update-config.md:81: - `timeNeeded` 与 `TimeNeeded` → 哈希都是 `timeneeded` → **都匹配到 `timeNeeded` 字段**。
+  docs/analysis/T15-update-config.md:108: if (nowEcu.ecuName.equalsIgnoreCase("ICsystem")) {
+  docs/analysis/T15-update-config.md:147: ## 2. fastjson 未知字段行为小结
+  docs/analysis/T15-update-config.md:162: | `仪表盘V1.09/` | `ICsystem` | `TimeNeeded` | ✅ 全部绑定（智能匹配） | **无** |
+  docs/analysis/T15-update-config.md:173: if (ecuName.equalsIgnoreCase("display")) return true;   // display 直接放行
+  docs/analysis/T15-update-config.md:231: | 缺 `timeNeeded`/`TimeNeeded` | 错误（会显示 0 分钟） |
+  docs/analysis/T15-update-config.md:233: | `TimeNeeded` 非规范写法 | 建议 |
+
+## partNumber 首项  (23 处)
+  docs/AUDIT.md:39: | 18 | partNumber 陷阱 | 首项必须 `"*"`（或含 display ECU） | T16、OTA-FLOW.md、UNKNOWNS U-09 | ✅ | — |
+  docs/AUDIT.md:106: | `仪表盘V1.09` 是否真的过不了零件号校验 | `UsbUpdateTips.checkPartNumber()` 只在 `partNumber[0]=="*"` 或命中 `persist.PartNum` 时放行；该包首项为空（T16） | 该包在现场是否真的失败，没有日志/实车证据 | 实车 `adb sh
+  docs/OTA-FLOW.md:91: | `partNumber` | `["*","0000"]` | **`["","0000"]`** | `["*","0000"]` |
+  docs/OTA-FLOW.md:108: - **`["*","0000"]` vs `["","0000"]` 才是三份包唯一有功能意义的差异（T16 已用检查器验证）**：
+  docs/OTA-FLOW.md:123: ├─ 版本门限: sourceVersion="*"（任意） → targetVersion
+  docs/PARTITIONS.md:137: "partNumber": ["*","0000"]
+  docs/SYSTEM-DATAFLOW.md:25: ├─ checkPartNumber()      [已验证 T16] partNumber[0]=="*" 或命中 persist.PartNum
+  docs/SYSTEM-DATAFLOW.md:108: partNumber=["*","0000"]）    [已验证 T15/T16]
+  docs/UNKNOWNS.md:200: `["","0000"]`，另两份是 `["*","0000"]`。`UsbUpdateTips.checkPartNumber()`（`UsbUpdateTips.java:462-490`）
+  docs/UNKNOWNS.md:201: 的放行顺序是：① 有 `display` ECU → 放行；② `partNumber[0] == "*"` → 放行；
+  docs/WORKFLOW.md:197: | `--part-number` | 默认 `"*"` + `"0000"`，可重复 |
+  docs/WORKFLOW.md:251: | 配置 `[错误] partNumber[0] 为空` | 车端 `checkPartNumber()` 会走到精确比对 | 改成 `["*","0000"]` |
+  docs/analysis/T15-update-config.md:15: | 真正可疑的差异 | `仪表盘V1.09` 的 `partNumber` 是 `["","0000"]`，另两份是 `["*","0000"]` → 可能过不了零件号校验 | `UsbUpdateTips.java:462-490`，`[推测]` |
+  docs/analysis/T15-update-config.md:175: String str = jsonObj.partNumber[0];
+  docs/analysis/T15-update-config.md:176: if (!TextUtils.isEmpty(str) && str.equals("*")) return true;   // "*" 直接放行
+  docs/analysis/T15-update-config.md:184: | `仪表盘/` | `["*","0000"]` | 首项 `*` → **放行** |
+  docs/analysis/T15-update-config.md:185: | `仪表盘3.0.14` | `["*","0000"]` | 放行 |
+  docs/analysis/T15-update-config.md:201: --part-number "*" --part-number "0000"   # 默认 "*","0000"（比 V1.09 的写法更安全）
+  docs/analysis/T15-update-config.md:258: | 配置字段 | `ecuName=ICsystem, timeNeeded="15", errorContinue=false, partNumber=["*","0000"]` |
+  docs/analysis/T15-update-config.md:281: 2. partNumber[0] == "*"                              → 返回 true
+  docs/analysis/T15-update-config.md:290: | `仪表盘/` | `["*","0000"]` | 放行，仅建议项 |
+  docs/analysis/T15-update-config.md:291: | `仪表盘3.0.14ota版本/` | `["*","0000"]` | 放行，仅建议项 |
+  docs/analysis/T15-update-config.md:292: | `仪表盘V1.09/` | `["","0000"]` | **[错误] partNumber[0] 为空** |
+
+## mcuapp 编码  (12 处)
+  docs/AUDIT.md:40: | 19 | mcuapp 编码 | **既非压缩也非加密**（H1=4.49） | MCU.md:84、T8、UNKNOWNS U-06 | ❌ MCU.md 仍写"编码或加密" | **已改**（加 T8 更正） |
+  docs/AUDIT.md:64: | 13 | `docs/MCU.md:84` | "代码区经过厂商自定义的编码或加密" | 加 T8 更正：既非压缩也非加密 |
+  docs/INDEX.md:99: | [analysis/T8-mcuapp-decompress.md](analysis/T8-mcuapp-decompress.md) | 判定：代码区**既非压缩也非加密**（H1=4.49 ≈ 真代码 4.48） | 已验证 |
+  docs/MCU.md:87: > **T8 更正**：该判断被部分推翻。信息论测量显示 **既不是压缩、也不是加密**：
+  docs/MCU.md:88: > 一阶条件熵 H1=4.49（与同厂商明文 Thumb 代码 4.48 几乎相同，压缩输出应 ≈7.7–8.0），
+  docs/UNKNOWNS.md:459: - 代码区**既非压缩也非加密**（H1=4.49 与真代码 4.48 同级；
+  docs/analysis/T6-conclusion.md:128: ### 代码区：既不是压缩，也不是加密
+  docs/analysis/T8-mcuapp-decompress.md:15: | **压缩** | **否** | 一阶条件熵 H1=4.49 bit/B，压缩输出必然 ≈7.7–8.0 |
+  docs/analysis/T8-mcuapp-decompress.md:24: > **这个区域既不是压缩，也不是加密。**
+  docs/analysis/T8-mcuapp-decompress.md:47: 母表上限**，否则编码器就是无效的。实测 H1=4.49 意味着"知道前一个字节可预测出
+  docs/analysis/T8-mcuapp-decompress.md:105: 正好解释 H1=4.49 为什么和真代码一样。
+  docs/analysis/T8-mcuapp-decompress.md:147: | 压缩（gzip/zlib/lz4/zstd + 信息论下界） | 否（H1=4.49） |
+
+## ROMA 文件数  (37 处)
+  docs/APPS.md:16: | `/system/app` | 20 | 264,928,846 B | 是（普通系统应用） |
+  docs/AUDIT.md:41: | 20 | ROMA 文件数 | v1_09 846 / v1_06 558 / v3_0_14 558 | 各处 | ✅ | — |
+  docs/FINDINGS-awtk.md:85: | ROMA 文件数 | 558 | **846** |
+  docs/FINDINGS-awtk.md:100: 2. `assets/default/raw/images/xx/` 之外的目录也要看全（`v1_09` 有 846 项，别只看 ADAS 前缀）。
+  docs/FINDINGS-roma.md:45: 0x04            4      文件数量 n = 846 (u32 LE)
+  docs/FINDINGS-roma.md:60: **自洽性验证**：表结束位置 = `16 + 846×72 = 60928 = 0xEE00`，
+  docs/FINDINGS-roma.md:69: ## 3. 资源构成统计（846 个文件，数据总量 37.8 MB）
+  docs/INDEX.md:42: | [RESOURCE-INVENTORY.md](RESOURCE-INVENTORY.md) | v1_09 的 846 个资源按类型/前缀/用途分类 | 已验证 |
+  docs/OTA-FLOW.md:38: 3. `仪表盘V1.09/` 的负载与另外两个完全不同（44 MB vs 20 MB），资源数 846 vs 558。
+  docs/OTA-FLOW.md:44: | `仪表盘` | `SW:V1.09` | `V1.09` | 20 MB，ROMA 558 文件，Montserrat 字体 |
+  docs/OTA-FLOW.md:45: | `仪表盘V1.09` | `SW:V1.06` + GBK 注释 `# 每次需注意修改` | `V1.06` | 44 MB，ROMA 846 文件，Poppins 字体，新 ADAS 图标 |
+  docs/OTA-FLOW.md:54: 声明 `V1.09` 的 `仪表盘/` 包含旧的 558 资源构建。
+  docs/PARTITIONS.md:50: | `cam_vpu2` | 10 846 208 | 6 | 2.2 MB | xz×6 |
+  docs/RESOURCE-DIFF.md:29: | ROMA 文件数 | 558 | **846** |
+  docs/RESOURCE-INVENTORY.md:3: - 文件总数：**846**
+  docs/RESOURCE-INVENTORY.md:620: | 558 | images/EnergyFlow | PNG | 71x36 | 3476 | `assets/default/raw/images/xx/EngyFlwBatBar_G87.png` |
+  docs/RESOURCE-INVENTORY.md:908: | 846 | audio | WAV |  | 8864 | `audio/turnto_show_L7_100ms.wav` |
+  docs/SYSTEM-DATAFLOW.md:150: │     └─ 0x4C0000 ROMA（846 个资源，+0x0C CRC，64 字节对齐）                                │
+  docs/UNKNOWNS.md:58: **现象**：`0xE240ABFD`（558 文件）/ `0x9E722851`（846 文件）。
+  docs/UNKNOWNS.md:229: 即便是 558 → 846 文件的大改也没变。
+  docs/UNKNOWNS.md:506: **现象**：能解 ROMA（846 文件），但没有重打包工具，改完的资源写不回去，链路是断的。
+  docs/UNKNOWNS.md:511: - **原样重建 byte-identical 3/3**（v1_06 558 条、v1_09 846 条、v3_0_14 558 条），
+  docs/UPDF-FORMAT.md:145: | file_count | 558 | 846 |
+  docs/UPDF-FORMAT.md:197: | ROMA 文件数/大小 | 558 / 15 247 296 | 846 / 39 736 768 | 558 / 15 247 296 |
+  docs/analysis/T14-repack.md:10: - **M1 原样重建：byte-identical，3/3**（v1_06 558 条、v1_09 846 条、v3_0_14 558 条）。
+  docs/analysis/T14-repack.md:41: | v1_06 | 558 | **557/557 命中** | 256/557 |
+  docs/analysis/T14-repack.md:42: | v1_09 | 846 | **845/845 命中** | 416/845 |
+  docs/analysis/T14-repack.md:43: | v3_0_14 | 558 | **557/557 命中** | 256/557 |
+  docs/analysis/T14-repack.md:61: | v1_06 | 558 | 15,247,296 | ✅ byte-identical | — |
+  docs/analysis/T14-repack.md:62: | v1_09 | 846 | 39,736,768 | ✅ byte-identical | ✅ byte-identical |
+  docs/analysis/T14-repack.md:63: | v3_0_14 | 558 | 15,247,296 | ✅ byte-identical | — |
+  docs/analysis/T14-repack.md:74: > 846 个文件与原块内容**逐字节一致**（无损往返）。
+  docs/analysis/T14-repack.md:99: 基线：v1_09（44,717,504 字节，ROMA 0x25E55C0 / 846 条）。
+  docs/analysis/T14-repack.md:121: | ROMA 大小 | 0x25E55C0 → 0x25E5580（**-64**，因 64 对齐取整） |
+  docs/analysis/T14-repack.md:122: | UPDF 条目 ROMA size | 0x25E5580 = 实际 ✅ |
+  docs/analysis/T14-repack.md:123: | UPDF total_size | 0x2AA5580 = 文件实际长度 44,717,440 ✅ |
+  docs/analysis/T15-update-config.md:247: 自检 total_size       0x2AA5580 = 实际
+
+## UI 往返  (32 处)
+  docs/ARCHITECTURE.md:281: | 1 | `bin2xml` 反编译 | **可行（已实测）** | AWTK 版本锁定 **1.7–1.8 区间**（U-05 已解），`widget_desc_t` = 48 字节、读取流程均与上游源码逐字节吻合。上游**没有现成 bin2xml 命令行工具**，能力在库函数 `ui_xml_writer` 里；
+  docs/ARCHITECTURE.md:282: | 2 | 改 XML/PNG | **可行（已实测）** | ROMA 内 822 个 PNG 是**标准 PNG**，可直接替换/重绘；XML 由 `awtk_bin2bin.py --to-xml` 导出，且导出→导入→**byte-identical**（T13）。 |
+  docs/ARCHITECTURE.md:283: | 3 | `xml_to_bin` | **可行（已实测）** | 自写序列化器 `scripts/awtk_bin2bin.py`：10/10 UI `.bin` 与 3/3 `styles/default.bin` **原样往返 byte-identical**，编辑后重写可被重新解析（T13）。另有两条易错点：
+  docs/ARCHITECTURE.md:284: | 4 | ROMA 重打包 | **可行（已实测）** | `scripts/roma_repack.py` 原样重建 **3/3 byte-identical**（845/845 条吻合）；**对齐是 64 B 不是 32 B**（用 32 会在约一半条目上偏 32 字节）；端到端流水线 `build_instru
+  docs/AUDIT.md:42: | 21 | UI bin 往返 | 10/10 byte-identical；样式表 3/3 | T13、README、ARCHITECTURE 第 1–3 环 | ✅ | — |
+  docs/INDEX.md:105: | [analysis/T13-bin-roundtrip.md](analysis/T13-bin-roundtrip.md) | ★**UI bin 往返 10/10 byte-identical**，改布局已通；样式表 3/3 | 已验证 |
+  docs/INDEX.md:106: | [analysis/T14-repack.md](analysis/T14-repack.md) | ★**ROMA repack 3/3 byte-identical**（64B 对齐）；端到端流水线 + 场景 A/B/C | 已验证 |
+  docs/SYSTEM-DATAFLOW.md:86: ├─ 改 UI 控件位置/属性           [已验证 T13：往返 10/10 byte-identical]
+  docs/SYSTEM-DATAFLOW.md:93: └─ [已验证 T14] 原样重建 3/3 byte-identical
+  docs/UNKNOWNS.md:494: - **原样往返 byte-identical：10/10** 个 UI `.bin`（v1_06 4、v1_09 2、v3_0_14 4）
+  docs/UNKNOWNS.md:495: - **XML 往返也是 byte-identical**（顺序与换行完整保留）
+  docs/UNKNOWNS.md:496: - 加分项：`styles/default.bin` 往返 **3/3 byte-identical**
+  docs/UNKNOWNS.md:511: - **原样重建 byte-identical 3/3**（v1_06 558 条、v1_09 846 条、v3_0_14 558 条），
+  docs/UNKNOWNS.md:546: | U-21 | UI `.bin` 写回 | ✅ **往返 byte-identical** | ~~是~~ 已解除 |
+  docs/UNKNOWNS.md:547: | U-22 | ROMA 重打包 | ✅ **重建 byte-identical** | ~~是~~ 已解除 |
+  docs/analysis/T11-awtk-version.md:248: - 样本：10/10（v1_09 2 个 + v1_06/v3_0_14 各 4 个）magic = `0x11221212`。
+  docs/analysis/T13-bin-roundtrip.md:10: - **M1 原样往返：通过，10/10 文件 byte-identical**（v1_06 4 个、v1_09 2 个、v3_0_14 4 个）。
+  docs/analysis/T13-bin-roundtrip.md:13: - **M3 XML 往返：通过，且是 byte-identical**（不是"语义等价"——顺序与换行都完整保留）。
+  docs/analysis/T13-bin-roundtrip.md:14: - **加分项：`styles/default.bin` 往返通过，3/3 byte-identical**（三版本同一文件，md5 相同）。
+  docs/analysis/T13-bin-roundtrip.md:39: | 文件尾 padding | **没有**。最后一个字节就是根控件子表的结束符 | 10/10 文件长度精确吻合 |
+  docs/analysis/T13-bin-roundtrip.md:72: 改为「顶层列表写到 EOF 为止」后 10/10 通过。这条与上游读取逻辑一致：
+  docs/analysis/T13-bin-roundtrip.md:82: 也从"语义等价"变成 **byte-identical**。
+  docs/analysis/T13-bin-roundtrip.md:93: 按 `i+1` 映射后，三份 `default.bin` 全部 byte-identical。
+  docs/analysis/T13-bin-roundtrip.md:113: - 重写结果再用 `--check` 跑一次，仍然 byte-identical（说明写出的就是规范形态）；
+  docs/analysis/T13-bin-roundtrip.md:136: | 读 UI .bin | ✅ 10/10 完整解析，消耗字节 == 文件大小 |
+  docs/analysis/T13-bin-roundtrip.md:137: | 写 UI .bin | ✅ 10/10 byte-identical |
+  docs/analysis/T13-bin-roundtrip.md:139: | XML 互转 | ✅ 导出 → 导入 → byte-identical |
+  docs/analysis/T13-bin-roundtrip.md:140: | 样式表写回 | ✅ 3/3 byte-identical |
+  docs/analysis/T14-repack.md:10: - **M1 原样重建：byte-identical，3/3**（v1_06 558 条、v1_09 846 条、v3_0_14 558 条）。
+  docs/analysis/T14-repack.md:61: | v1_06 | 558 | 15,247,296 | ✅ byte-identical | — |
+  docs/analysis/T14-repack.md:62: | v1_09 | 846 | 39,736,768 | ✅ byte-identical | ✅ byte-identical |
+  docs/analysis/T14-repack.md:63: | v3_0_14 | 558 | 15,247,296 | ✅ byte-identical | — |
+

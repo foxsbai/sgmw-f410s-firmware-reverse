@@ -198,8 +198,10 @@ text `#444444`、round_radius 4）。
   `self_layouter_menu.c`、`canvas_offline.inc`、`mem_pool.h` 等文件，但**无版本号**。
 - 固件里出现的 `1.2.8` / `1.6.37` 分别是 **zlib** 与 **libpng** 的版本串，与 AWTK 无关。
 - 命中的特性（`assets_manager_preload`、`canvas_offline`、`self_layouter_menu`、
-  `file_browser`、`candidates`、`WITH_VGCANVAS`/Nanovg）说明是 **1.5 之后的较新分支**
-  `[推测]`，候选区间 1.5.x–1.8.x `[推测]`。
+  `file_browser`、`candidates`、`WITH_VGCANVAS`/Nanovg）当时推断是"1.5 之后的较新分支"，
+  候选区间 1.5.x–1.8.x `[推测]`。
+  > **T11 更正**：后续用断言签名与源码文件集合定论为 **1.7–1.8 区间**，
+  > 旧的 1.5.x 候选已作废。见 `docs/analysis/T11-awtk-version.md` 与 U-05。
 
 对工具链复用（`bin2xml` / `xml_to_bin`）的影响：
 
