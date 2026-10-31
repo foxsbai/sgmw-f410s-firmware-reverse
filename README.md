@@ -1,6 +1,6 @@
-# 车机固件美化（SGMW F41S）
+# 车机固件美化（SGMW F410S）
 
-对一套宝骏/五菱车机（SGMW F41S，MT8666P + Android 9）与独立仪表的
+对一套宝骏/五菱车机（SGMW F410S，MT8666P + Android 9）与独立仪表的
 固件包做**只读**静态分析：还原系统架构、分区与升级链、仪表 HMI 的
 资源格式，并评估二次开发/换肤的可行性。
 
@@ -10,7 +10,7 @@
 ## 核心结论（TL;DR）
 
 - **两个独立计算单元**：车机 = MT8666P/MT6771 + Android 9（A/B）；
-  仪表 = AMT63HV100 + FreeRTOS。
+  仪表 = AMT630HV100 + FreeRTOS。
 - **仪表 HMI = AWTK C 应用 + ROMA 资源包**，不是 Android APK；
   UI `.bin`、样式 `.bin`、PNG/WAV/TTF 都在 ROMA 容器里。
 - **仪表升级**：`instrument.zip` 内 `update.bin`（UPDF v3）+
@@ -19,10 +19,10 @@
   （CrAU v2，13 分区，全部镜像 SHA-256 校验通过）+ 整车 MCU `fsl_app.s19`
   （S32K 类，UART `/dev/ttyS1` 刷写）。
 - **仪表换图已打通**：UPDF 与 ROMA 头校验都是 **CRC-32/MPEG-2**
-  （poly `x04C11DB7`，非反射，init `0xFFFFFFFF`，xorout 0），
+  （poly `0x04C11DB7`，非反射，init `0xFFFFFFFF`，xorout 0），
   `scripts/updf_checksum.py --fix` 已实测「改字节 → 重算 → 双校验 PASS」。
   所以 **「替换 PNG → 重打包 → 刷写」这条最小路线在算法层面已通**，
-  只剩 BANI 校验（U-2，仅改开机/升级图时需要）与实车验证。
+  只剩 BANI 校验（U-02，仅改开机/升级图时需要）与实车验证。
 - **但换整套皮肤仍不行**：ROMA 里只有 `assets/default/` 一套主题与一份样式表，
   改 PNG 只能换皮相。换骨架得改 UI `.bin` 控件树——**格式已确认**
   （AWTK 1.7–1.8，`widget_desc_t` 48 字节，见 `docs/analysis/T11b`），
@@ -39,8 +39,8 @@
 
 | 项 | 状态 |
 |---|---|
-| 阶段 | P–P11 全部完成（26 个 commit） |
-| 未解问题 | 已解 **U-1 / U-03 / U-05**；剩 U-02、U-19、U-20 等 |
+| 阶段 | P0–P11 全部完成（27 个 commit） |
+| 未解问题 | 已解 **U-01 / U-03 / U-05**；剩 U-02、U-19、U-20 等 |
 | 仪表换图 | ✅ 算法已通（CRC-32/MPEG-2，`--fix` 实测往返通过） |
 | 仪表改布局 | ⚠️ 格式已确认，差 bin↔XML 往返工具 |
 | 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
@@ -69,10 +69,10 @@ car-reverse/
 │   ├── OTA-FLOW.md      仪表/整车 OTA 流程
 │   ├── RESOURCE-*.md    资源清单与三包差异
 │   ├── PARTITIONS.md    payload 13 分区
-│   ├── ANDROID-MANIFEST.md  195 个 repo project
+│   ├── ANDROID-MANIFEST.md  1095 个 repo project
 │   ├── ADB-COLLECTION-PLAN.md  ADB 只读采集计划（P6 已执行）
 │   ├── ADB-QUICKSTART.md       接线后照着敲的速查
-│   └── UNKNOWNS.md      未解问题 U-1…U-18
+│   └── UNKNOWNS.md      未解问题 U-01…U-18
 ├── scripts/             可复现的解析脚本（Python 3）+ ADB 采集骨架
 ├── logs/                命令原始输出（本地，gitignore）
 └── extracted/           解包产物（本地，gitignore，约 16 GB）
