@@ -78,7 +78,7 @@ crc32（多种起始偏移、校验域置零/不置零、全文件/仅负载）�
 
 ---
 
-## U-05 🟡 AWTK 精确版本号
+## U-05 ✅ 已解 —— AWTK 版本 = 1.7–1.8 区间（格式已由上游源码确认）
 
 **现象**：主固件（0x40000 块）里**没有任何 AWTK 版本字符串**；
 `1.2.8` / `1.6.37` 分别是 zlib 与 libpng 的版本，与 AWTK 无关。
@@ -94,6 +94,20 @@ crc32（多种起始偏移、校验域置零/不置零、全文件/仅负载）�
 **建议验证**：用候选版本各构建一次 `bin2xml`，对本固件的
 `home_window.bin` 做往返转换，比较字节一致性与属性覆盖；选能 100% 覆盖者。
 （注：官方工具链需联网拉取，本任务禁止访问 GitHub，需监督者提供离线包。）
+
+**已解（T11 + T11b，2026-11-01）**：
+
+- AWTK 上游**用分支而非 tag**标记版本（`refs/heads/1.7`、`1.7.1`、`1.8`），
+  没有可比对的 patch tag
+- 三个分支在关键点完全一致：`UI_DATA_MAGIC = 0x11221212`、
+  `line_parser_init` 8 参、`build_asset_dir_one_theme` 6 参、函数签名匹配率 106–107/108
+- **决定性验证**：上游 `widget_desc_t` = `char type[32] + rect_t(4×int32) = 48 字节`，
+  与 T1 逆向的「char[32] + u32×4」逐字节吻合；读取流程也与
+  `ui_loader_default.c` 完全一致
+- **结论：1.7–1.8 区间，格式层面无差异，精确 patch 号无需确定**
+- 权威参考：`src/base/ui_builder.h`、`src/ui_loader/ui_loader_default.c`、
+  `src/ui_binary_writer.c`、`src/ui_xml_writer.c`
+- 详见 `docs/analysis/T11b-upstream-verify.md`
 
 ---
 
@@ -459,7 +473,7 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 | U-02 | BANI 校验 | 🔴 | 是（改 BANI 时） |
 | U-03 | ROMA 头校验 | ✅ **CRC-32/MPEG-2** | ~~是~~ 已解除 |
 | U-04 | BANI 头字段 | 🟡 | 是（需原样保留） |
-| U-05 | AWTK 版本 | 🟡 | 是（决定 bin2xml 可用性） |
+| U-05 | AWTK 版本 | ✅ **1.7–1.8 区间** | 否（格式已确认） |
 | U-06 | mcuapp 编码 | 🟡 | 否（HMI 不受影响） |
 | U-07 | v1_06 复位入口 | 🟡 | 否 |
 | U-08 | 样式表 window 槽 | 🟡 | 否 |
