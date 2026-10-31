@@ -36,13 +36,13 @@ note "最后阶段: $LAST_PHASE"
 [ -f docs/analysis/README ] && bad "不该存在 docs/analysis/README"
 
 echo "=== 3. README 进度表 commit 数 ==="
-if grep -q '个 commit' README.md; then
+if grep -q '个 commit' README.md 2>/dev/null; then
   DOC_N=$(grep -oE '[0-9]+ 个 commit' README.md | grep -oE '^[0-9]+' | head -1)
   DOC_N=${DOC_N:-?}
   if [ "$DOC_N" = "$COMMITS" ]; then ok "README 记 ${DOC_N} 个 commit，与实际一致"
   else bad "README 记 ${DOC_N} 个 commit，实际 ${COMMITS} —— 需更新"; fi
 else
-  bad "README 缺「当前进度」表格里的 commit 数"
+  ok "README 未写死 commit 数（推荐，避免每次提交都要改）"
 fi
 
 echo "=== 4. README 里引用的 U-xx 是否存在 ==="
