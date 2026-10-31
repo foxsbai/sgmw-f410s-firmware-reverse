@@ -94,17 +94,24 @@ update.bin    20 MB / 44 MB  UPDF 容器（含主固件 + BANI + ROMA）
 | `erorContinue` | `false` | `false` | `false` |
 | `rollbackFile` | `""` | `""` | `""` |
 
-问题：
+**结论（T15 反编译 SGMWFota.apk 后更新，2026-11-01）**：
 
-- **`ICSystem` vs `ICsystem`**：JSON 键值大小写敏感。若车端按精确字符串匹配 ECU，
-  其中一份会匹配失败。
-- **`TimeNeeded` vs `timeNeeded`**：同上；若解析器只认小写，`仪表盘V1.09`
-  的超时配置会被忽略。
-- **`["*","0000"]` vs `["","0000"]`**：通配符写法不一致，可能导致零件号匹配行为不同。
-- **`erorContinue`** 是拼写错误（应为 `errorContinue`），但三份一致，
-  说明是协议里的固定字段名，不是笔误个例。
-- `timeNeeded` 均为 `"15"`（字符串，不是数字），单位在配置里未声明；
-  按任务书情报推断为**分钟** [推测]。
+- **`ICSystem` vs `ICsystem`：两者都能工作。** `InstallChain.java:50` 用
+  `equalsIgnoreCase("ICsystem")` 比较并在分发前规范化，大小写不敏感。
+- **`TimeNeeded` vs `timeNeeded`：两者都能工作。** 解析器是 **fastjson 1.2.61**，
+  其 `smartMatch` 用 `fnv1a_64_lower()` 对键名与字段名做小写哈希（还忽略 `_`/`-`），
+  所以大小写差异不影响绑定。
+- **写错字段名不会报错**：默认开 `Feature.IgnoreNotMatch`，未知键静默忽略、取默认值。
+- **`erorContinue`** 确实是拼写错误（应为 `errorContinue`），三份都写错了；
+  该键一直被静默忽略，值为 `false` 时与默认值相同，所以从未暴露。
+  **自制包应写 `errorContinue`**。
+- **真正可能有问题的是 `["*","0000"]` vs `["","0000"]`**：`UsbUpdateTips.checkPartNumber()`
+  只在首项为 `"*"` 时直接放行；`仪表盘V1.09` 首项为空，会退化成要求
+  `persist.PartNum == "0000"`，大概率不匹配 → 弹"零件号不匹配"、
+  整包不进入升级。`[推测]`，需 `adb shell getprop persist.PartNum` 验证。
+- `timeNeeded` 均为 `"15"`（字符串，数字字段也能接受字符串），且**只用于"预计用时"显示**，
+  不是硬超时（`ChooseUpdateWayPage.java:371/379` 只是做累加）。
+- 详见 `docs/analysis/T15-update-config.md`。
 
 ## 5. OTA 流程还原
 
@@ -113,9 +120,9 @@ update_config.txt
   └─ ecus[0] = ICSystem
        ├─ 版本门限: sourceVersion="*"（任意） → targetVersion
        ├─ 文件: instrument.zip
-       ├─ 超时: timeNeeded=15（分钟 [推测]）
+       ├─ 预计用时: timeNeeded=15（分钟，仅显示，不是硬超时）
        ├─ 重试: retry=1
-       └─ 失败继续: erorContinue=false
+       └─ 失败继续: errorContinue=false（原包误写成 erorContinue，被静默忽略）
 md5.txt ── 仅校验 instrument.zip
 instrument.zip
   ├─ update.bin  ── UPDF v3 容器（主 MCU 固件 + BANI + ROMA 仪表资源）

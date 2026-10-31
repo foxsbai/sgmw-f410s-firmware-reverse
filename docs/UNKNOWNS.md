@@ -174,34 +174,31 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 
 ---
 
-## U-09 🟡 `TimeNeeded` / `ICsystem` 车端实际解析行为
+## U-09 ✅ 已解 —— update_config 字段名：大小写都能工作（不是精确匹配）
 
-**现象**：三份 `update_config.txt` 中 `仪表盘V1.09/` 一份写成
-`ICsystem`（小写 s）与 `TimeNeeded`（大写 T），另两份为
-`ICSystem` / `timeNeeded`。JSON 键名大小写敏感。
+**现象**：三份 `update_config.txt` 写法不一致（`ICSystem`/`ICsystem`、`timeNeeded`/`TimeNeeded`），
+曾怀疑有一份会因大小写不匹配而不生效。
 
-**影响**：若车端精确匹配，这一份包的 ECU 匹配会失败，或超时配置被忽略；
-这可能是该包在现场"不生效"的真实原因之一 `[推测]`。
+**已解（T15，2026-11-01，反编译 SGMWFota.apk）**：
 
-**P6 实车只读采集（2026-10-31，`collected/20261031-2142`）新增证据**：
+- 解析用的是 **fastjson 1.2.61**（`JSONUtils.parseObject` → `com.alibaba.fastjson.JSON`），
+  不是 Gson。
+- **超时键**：fastjson 的 `smartMatch` 用 `fnv1a_64_lower()` 对键名与字段名做**小写哈希**
+  （还忽略 `_` 与 `-`），所以 `timeNeeded` 与 `TimeNeeded` **都能绑定**到
+  `ConfigBean.timeNeeded`（`ConfigBean.java:14`）。
+- **ECU 名**：`InstallChain.java:50` 用 `equalsIgnoreCase("ICsystem")` 并在分发前规范化，
+  `ICSystem` 也会被改写为 `ICsystem`。`InstallFactory` 还把 `ICDisplay` 映射到同一 `MeterOp`。
+- **写错字段名**：默认开 `Feature.IgnoreNotMatch`（`JSON.java:57`），未知键**静默忽略**，
+  字段取默认值（int=0），不报错、不拒包。
+- **三份包都能正常解析**；"V1.09 因字段名不匹配而失效"的假设被否定。
+- 三份包共同的 `"erorContinue"`（少一个 r）是被静默忽略的历史拼写，值是 false 时无影响。
 
-- `SGMWFota.apk`（`extracted/tice/fs/.../SGMWFota.apk`）DEX 字符串中：
-  - `ICSystem` 出现 **0 次**，`ICsystem` 出现 **1 次**；
-  - `timeNeeded` 与 `ecuName`/`targetVersion`/`partNumber` 等键出现在同一批
-    字符串中，`TimeNeeded` 只出现在 `getTimeNeeded`/`setTimeNeeded` 方法名里
-    （字段归属仍为 `[推测]`）。
-- 对照 `docs/OTA-FLOW.md` §4 的三份配置：
-  - `仪表盘V1.09`：`ICsystem` ✅ / `TimeNeeded` ❌；
-  - `仪表盘`、`仪表盘3.0.14ota版本`：`ICSystem` ❌ / `timeNeeded` ✅。
-  - **没有任何一份同时匹配 APK 里的两个名字。**
+**新的可疑点（[推测]）**：`仪表盘V1.09` 的 `partNumber` 是 `["","0000"]`，
+另两份是 `["*","0000"]`；`UsbUpdateTips.checkPartNumber()` 只在首项为 `"*"` 时直接放行，
+否则要求 `persist.PartNum` 等于其中一项。需 `adb shell getprop persist.PartNum` 验证。
 
-**结论（提高置信度，仍非定论）**：车端期望的 ECU 名确实是 `ICsystem`，
-超时键确实是 `timeNeeded`；`仪表盘V1.09` 的 ECU 名对得上但超时键对不上，
-另两份正好相反。要把它变成定论，仍需反编译 `ConfigBean`/Gson 解析路径，
-或抓一次真实升级日志。
+**详见**：`docs/analysis/T15-update-config.md`
 
-**建议**：抓车端 OTA 服务日志，或反编译车端 OTA APK/守护进程；本任务当前
-无该软件 → 无法验证。
 
 ---
 
@@ -527,7 +524,7 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 | U-06 | mcuapp 编码 | 🟡 | 否（HMI 不受影响） |
 | U-07 | v1_06 复位入口 | 🟡 | 否 |
 | U-08 | 样式表 window 槽 | 🟡 | 否 |
-| U-09 | update_config 大小写 | 🟡（APK 仅认 `ICsystem`/`timeNeeded`，无一包同时匹配） | 是（车端匹配） |
+| U-09 | update_config 大小写 | ✅ **大小写均可用**（fastjson 智能匹配 + equalsIgnoreCase） | ~~是~~ 已解除；partNumber 另需验证 |
 | U-10 | 主固件加载地址 | 🟡 | 否 |
 | U-11 | `.inc` 注册文件 | 🟢 | 否 |
 | U-12 | 版本号矛盾 | 🟢 | 否 |
