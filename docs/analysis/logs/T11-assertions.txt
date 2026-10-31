@@ -1,0 +1,1422 @@
+001a4fcc	%s:%d condition(v->type == VALUE_TYPE_BINARY || v->type == VALUE_TYPE_GRADIENT || v->type == VALUE_TYPE_UBJSON) failed!
+00249a6c	%s:%d condition(line_parser_init(&p, c, widget->text.str, widget->text.size, c->font_size, r.w, label->line_wrap, label->word_wrap) == RET_OK) failed!
+00249b04	%s:%d condition(line_parser_init(&p, c, widget->text.str, widget->text.size, c->font_size, w, label->line_wrap, label->word_wrap) == RET_OK) failed!
+0024a6a0	%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, layout->keep_disable, layout->keep_invisible) == RET_OK) failed!
+0024af68	%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, l->keep_disable, l->keep_invisible) == RET_OK) failed!
+0024aff0	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, slide_indicator_linear) || WIDGET_IS_INSTANCE_OF(widget, slide_indicator_arc)) failed!
+0024b294	%s:%d condition(am->custom_build_asset_dir(am->custom_build_asset_dir_ctx, path, size, theme, ratio, subpath) == RET_OK) failed!
+0024b318	%s:%d condition(assets_manager_build_asset_filename(am, path, MAX_PATH, theme, ratio, subpath, name, extname) == RET_OK) failed!
+0024b39c	%s:%d condition(assets_manager_build_asset_filename(am, path, MAX_PATH, theme, FALSE, subpath, name, extname) == RET_OK) failed!
+0024b5a8	%s:%d condition(build_asset_filename_one_theme(path, size, res_root, theme, ratio, subpath, name, extname) == RET_OK) failed!
+0024b6a8	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, scroll_bar_mobile) || WIDGET_IS_INSTANCE_OF(widget, scroll_bar_desktop)) failed!
+0024bca0	%s:%d condition(path_build(path, size, res_root, ASSETS_DIR, theme, RAW_DIR, subpath, ratio, NULL) == RET_OK) failed!
+0024bd8f	 %s:%d condition(s != NULL && s->vt != NULL && s->vt->notify_widget_state_changed != NULL && widget != NULL) failed!
+0024bf70	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, check_button) || WIDGET_IS_INSTANCE_OF(widget, radio_button)) failed!
+0024c318	%s:%d condition(line_parser_init(p, c, str->str, str->size, c->font_size, 0xffff, FALSE, FALSE) == RET_OK) failed!
+0024c38c	%s:%d condition(widget != NULL && widget->children != NULL && tab_button_group != NULL && child != NULL) failed!
+0024c550	%s:%d condition(path_build(path, size, res_root, ASSETS_DIR, theme, RAW_DIR, subpath, NULL) == RET_OK) failed!
+0024c5c0	%s:%d condition(event->type == EVT_ORIENTATION_CHANGED || event->type == EVT_ORIENTATION_WILL_CHANGED) failed!
+0024c630	%s:%d condition(widget_animator_init(animator, widget, duration, delay, easing_get(easing)) == RET_OK) failed!
+0024c6a0	%s:%d condition(widget_animator_init(animator, widget, duration, delay, easing_get(easing)) == RET_OK) failed!
+0024c710	%s:%d condition(widget_animator_init(animator, widget, duration, delay, easing_get(easing)) == RET_OK) failed!
+0024c9a0	%s:%d condition(build_asset_dir_one_theme(path, size, res_root, theme, ratio, subpath) == RET_OK) failed!
+0024cae4	%s:%d condition(c != NULL && c->lcd != NULL && img != NULL && src_in != NULL && dst_in != NULL) failed!
+0024ce28	%s:%d condition(font_manager_set_assets_manager(font_manager(), assets_manager()) == RET_OK) failed!
+0024ce90	%s:%d condition(dialog_highlighter_factory_set(dialog_highlighter_factory_create()) == RET_OK) failed!
+0024cef8	%s:%d condition(children_layouter_factory_set(children_layouter_factory_create()) == RET_OK) failed!
+0024cf60	%s:%d condition(widget != NULL && image_animation != NULL && image_animation->image != NULL) failed!
+0024cfc8	%s:%d condition(allocator != NULL && allocator->vt != NULL && allocator->vt->alloc != NULL) failed!
+0024d030	%s:%d condition(allocator != NULL && allocator->vt != NULL && allocator->vt->realloc != NULL) failed!
+0024d098	%s:%d condition(allocator != NULL && allocator->vt != NULL && allocator->vt->destroy != NULL) failed!
+0024d100	%s:%d condition(file != NULL && file->vt != NULL && buffer != NULL && file->vt->read != NULL) failed!
+0024d168	%s:%d condition(file != NULL && file->vt != NULL && buffer != NULL && file->vt->write != NULL) failed!
+0024d1d0	%s:%d condition(fscript_parser_expect_token(parser, TOKEN_LPAREN, "expect \"(\"") == RET_OK) failed!
+0024d238	%s:%d condition(c != NULL && img != NULL && dst != NULL && src_in != NULL && dst_in != NULL) failed!
+0024d2a0	%s:%d condition(s != NULL && s->vt != NULL && s->vt->set_style_data != NULL && data != NULL) failed!
+0024d308	%s:%d condition(buffer != NULL && buffer->vt != NULL && buffer->vt->lock_for_write != NULL) failed!
+0024d370	%s:%d condition(widget != NULL && duration > 0 && prop1_name != NULL && prop2_name != NULL) failed!
+0024d630	%s:%d condition(window_animator_factory_set(window_animator_factory_create()) == RET_OK) failed!
+0024d694	%s:%d condition(widget_animator_manager_set(widget_animator_manager_create()) == RET_OK) failed!
+0024d6f8	%s:%d condition(allocator != NULL && allocator->vt != NULL && allocator->vt->free != NULL) failed!
+0024d75c	%s:%d condition(allocator != NULL && allocator->vt != NULL && allocator->vt->dump != NULL) failed!
+0024d7c0	%s:%d condition(event->type >= EVT_KEY_DOWN && event->type <= EVT_KEY_UP_BEFORE_CHILDREN) failed!
+0024d824	%s:%d condition(dir != NULL && dir->vt != NULL && dir->vt->read != NULL && item != NULL) failed!
+0024d8ec	%s:%d condition(fscript_parser_expect_token(parser, TOKEN_COLON, "expect :") == RET_OK) failed!
+0024d950	%s:%d condition(loader != NULL && loader->load != NULL && asset != NULL && bitmap != NULL) failed!
+0024d9b4	%s:%d condition(image_manager_get_bitmap(image_manager(), wm->cursor, &bitmap) == RET_OK) failed!
+0024da18	%s:%d condition(vg != NULL && vg->vt->set_text_baseline != NULL && text_baseline != NULL) failed!
+0024da7c	%s:%d condition(lcd != NULL && lcd->draw_glyph != NULL && glyph != NULL && src != NULL) failed!
+0024dae0	%s:%d condition(loader != NULL && loader->load != NULL && name != NULL && buff != NULL) failed!
+0024db44	%s:%d condition(buffer != NULL && buffer->vt != NULL && buffer->vt->lock_for_read != NULL) failed!
+0024dd30	%s:%d condition(vgcanvas_asset_manager_set(vgcanvas_asset_manager_create()) == RET_OK) failed!
+0024dd90	%s:%d condition(self_layouter_factory_set(self_layouter_factory_create()) == RET_OK) failed!
+0024ddf0	%s:%d condition(widget_get_window_theme(widget, &win_theme, &default_theme) == RET_OK) failed!
+0024de50	%s:%d condition(widget != NULL && widget->vt != NULL && widget->vt->create != NULL) failed!
+0024deb0	%s:%d condition(loader != NULL && loader->vt != NULL && loader->vt->destroy != NULL) failed!
+0024df10	%s:%d condition(str != NULL && str->str != NULL && text != NULL && new_text != NULL) failed!
+0024df70	%s:%d condition(image_base != NULL && image != NULL && widget != NULL && c != NULL) failed!
+0024dfd0	%s:%d condition(bsvg_init(&bsvg, (const uint32_t*)asset->data, asset->size) != NULL) failed!
+0024e030	%s:%d condition(wbuffer_extend_capacity(wbuffer->wbuffer, offset + size) == RET_OK) failed!
+0024e3ef	 %s:%d condition(vg != NULL && vg->vt->set_text_align != NULL && text_align != NULL) failed!
+0024e450	%s:%d condition(lcd != NULL && lcd->draw_image != NULL && src != NULL && dst != NULL) failed!
+0024e4b0	%s:%d condition(widget != NULL && hscrollable != NULL && name != NULL && v != NULL) failed!
+0024e56f	 %s:%d condition(buffer != NULL && buffer->vt != NULL && buffer->vt->unlock != NULL) failed!
+0024e5d0	%s:%d condition(buffer != NULL && buffer->vt != NULL && buffer->vt->destroy != NULL) failed!
+0024e630	%s:%d condition(widget_get_window_theme(widget, &win_theme, &default_theme) == RET_OK) failed!
+0024e690	%s:%d condition(func_call_parser_init(&(parser.base), params, strlen(params)) != NULL) failed!
+0024e6f0	%s:%d condition(func_call_parser_init(&(parser.base), params, strlen(params)) != NULL) failed!
+0024ea40	%s:%d condition(vgcanvas_asset_manager != NULL && vg != NULL && font_name != NULL) failed!
+0024ea9c	%s:%d condition(loader != NULL && loader->vt != NULL && loader->vt->load != NULL) failed!
+0024eaf8	%s:%d condition(loader != NULL && loader->vt != NULL && loader->vt->exist != NULL) failed!
+0024eb54	%s:%d condition(file != NULL && file->vt != NULL && file->vt->truncate != NULL) failed!
+0024ebb0	%s:%d condition(widget_load_image(widget, image_base->image, &bitmap) == RET_OK) failed!
+0024ec0c	%s:%d condition(widget != NULL && slide_menu != NULL && widget->children != NULL) failed!
+0024ec68	%s:%d condition(widget != NULL && slide_view != NULL && widget->children != NULL) failed!
+0024ecc4	%s:%d condition(img != NULL && widget != NULL && aswitch != NULL && vg != NULL) failed!
+0024ed20	%s:%d condition(clip_board_get_data(s_clip_board, &type, &data, &size) == RET_OK) failed!
+0024edd8	%s:%d condition(vg != NULL && vg->vt->draw_image_repeat != NULL && img != NULL) failed!
+0024ee34	%s:%d condition(buffer != NULL && buffer->vt == &s_graphic_buffer_default_vtable) failed!
+0024ee90	%s:%d condition(color != NULL && r != NULL && g != NULL && b != NULL && a != NULL) failed!
+0024eff4	%s:%d condition(vgcanvas_asset_manager != NULL && vg != NULL && img != NULL) failed!
+0024f04c	%s:%d condition(font_manager_set(font_manager_create(font_loader)) == RET_OK) failed!
+0024f0a4	%s:%d condition(widget->grab_widget == NULL || widget->grab_widget == child) failed!
+0024f0fc	%s:%d condition(widget != NULL && widget->ref_count > 0 && widget->vt != NULL) failed!
+0024f154	%s:%d condition(widget != NULL && image_animation != NULL && bitmap != NULL) failed!
+0024f204	%s:%d condition(event->type >= EVT_POINTER_DOWN && event->type <= EVT_CLICK) failed!
+0024f25c	%s:%d condition(file != NULL && file->vt != NULL && file->vt->seek != NULL) failed!
+0024f2b4	%s:%d condition(file != NULL && file->vt != NULL && file->vt->close != NULL) failed!
+0024f30c	%s:%d condition(file != NULL && file->vt != NULL && file->vt->sync != NULL) failed!
+0024f364	%s:%d condition(other != NULL && other->vt != NULL && other->ref_count >= 0) failed!
+0024f3bc	%s:%d condition(line_number != NULL && lines_of_each_row != NULL && len > 0) failed!
+0024f414	%s:%d condition(mutable_image != NULL && mutable_image->prepare_image != NULL) failed!
+0024f4c4	%s:%d condition(native_window_get_info(wm->native_window, &ainfo) == RET_OK) failed!
+0024f51c	%s:%d condition(gradient->type == GRADIENT_LINEAR && gradient->degree == 180) failed!
+0024f574	%s:%d condition(c != NULL && c->lcd != NULL && img != NULL && src_r != NULL) failed!
+0024f5cc	%s:%d condition(gradient != NULL && gradient->nr < TK_GRADIENT_MAX_STOP_NR) failed!
+0024f624	%s:%d condition(vg != NULL && vg->vt->measure_text != NULL && text != NULL) failed!
+0024f67c	%s:%d condition(vg != NULL && vg->vt->set_line_cap != NULL && value != NULL) failed!
+0024f6d4	%s:%d condition(vg != NULL && vg->vt->set_line_join != NULL && value != NULL) failed!
+0024f72c	%s:%d condition(str != NULL && text != NULL && offset <= str->size && nr > 0) failed!
+0024f784	%s:%d condition(tokenizer_skip_separator(tokenizer) == RET_OK && str != NULL) failed!
+0024f7dc	%s:%d condition(text_edit != NULL && text_edit->widget != NULL && c != NULL) failed!
+0024f834	%s:%d condition(text_edit != NULL && text_edit->widget != NULL && evt != NULL) failed!
+0024f8e4	%s:%d condition(engine != NULL && input_engine_ensure_data(engine) == RET_OK) failed!
+0024f93c	%s:%d condition(widget != NULL && slider != NULL && br != NULL && fr != NULL) failed!
+0024f994	%s:%d condition(rbuffer_read_binary(&rbuffer, &desc, sizeof(desc)) == RET_OK) failed!
+0024fa94	%s:%d condition(assets_manager_set(assets_manager_create(30)) == RET_OK) failed!
+0024fae8	%s:%d condition(locale_info_set(locale_info_create(NULL, NULL)) == RET_OK) failed!
+0024fb3c	%s:%d condition(widget != NULL && child != NULL && child->parent == NULL) failed!
+0024fb90	%s:%d condition(widget != NULL && state_and_name != NULL && value != NULL) failed!
+0024fbe4	%s:%d condition(widget != NULL && c != NULL && str != NULL && r != NULL) failed!
+0024fc38	%s:%d condition(image_animation != NULL && image_animation->image != NULL) failed!
+0024fc8c	%s:%d condition(dir != NULL && dir->vt != NULL && dir->vt->close != NULL) failed!
+0024fce0	%s:%d condition(fs != NULL && fs->get_file_size != NULL && name != NULL) failed!
+0024fd34	%s:%d condition(file_browser_view != NULL && name != NULL && v != NULL) failed!
+0024fd88	%s:%d condition(widget != NULL && gauge != NULL && gauge->image != NULL) failed!
+0024fddc	%s:%d condition(widget_load_image(widget, bitmap_name[i], &b) == RET_OK) failed!
+0024fe30	%s:%d condition(scroll_bar_mobile_get_dragger_size(widget, &r) == RET_OK) failed!
+0024fe84	%s:%d condition(scroll_bar_destop_get_dragger_size(widget, &r) == RET_OK) failed!
+0024fed8	%s:%d condition(widget != NULL && slide_indicator != NULL && evt != NULL) failed!
+0024ff2c	%s:%d condition(svg_image != NULL && image_base != NULL && widget != NULL) failed!
+0024ff80	%s:%d condition(widget != NULL && text_selector != NULL && option != NULL) failed!
+0024ffd4	%s:%d condition(cl != NULL && cl->vt->set_data != NULL && data != NULL) failed!
+0025007c	%s:%d condition(fscript_exec_ext_func(fscript, iter, result) == RET_OK) failed!
+002500d0	%s:%d condition(c != NULL && img != NULL && src != NULL && dst != NULL) failed!
+00250124	%s:%d condition(c != NULL && c->lcd != NULL && img != NULL && r != NULL) failed!
+00250178	%s:%d condition(wbuffer_extend_capacity(wb, wb->cursor + size) == RET_OK) failed!
+002501cc	%s:%d condition(vg != NULL && vg->vt->fill_text != NULL && text != NULL) failed!
+00250220	%s:%d condition(vg != NULL && vg->vt->draw_image != NULL && img != NULL) failed!
+00250274	%s:%d condition(vg != NULL && vg->vt->set_fill_linear_gradient != NULL) failed!
+002502c8	%s:%d condition(vg != NULL && vg->vt->set_fill_radial_gradient != NULL) failed!
+0025031c	%s:%d condition(vg != NULL && vg->vt->create_fbo != NULL && fbo != NULL) failed!
+00250370	%s:%d condition(vg != NULL && vg->vt->destroy_fbo != NULL && fbo != NULL) failed!
+002503c4	%s:%d condition(vg != NULL && vg->vt->unbind_fbo != NULL && fbo != NULL) failed!
+00250418	%s:%d condition(layouter->vt != NULL && layouter->vt->to_string != NULL) failed!
+0025046c	%s:%d condition(layouter->vt != NULL && layouter->vt->get_param != NULL) failed!
+002504c0	%s:%d condition(layouter->vt != NULL && layouter->vt->set_param != NULL) failed!
+00250514	%s:%d condition(lcd != NULL && lcd->measure_text != NULL && str != NULL) failed!
+00250568	%s:%d condition(layouter->vt != NULL && layouter->vt->to_string != NULL) failed!
+002505bc	%s:%d condition(layouter->vt != NULL && layouter->vt->get_param != NULL) failed!
+00250610	%s:%d condition(layouter->vt != NULL && layouter->vt->set_param != NULL) failed!
+00250664	%s:%d condition(s != NULL && s->vt != NULL && s->vt->update_state != NULL) failed!
+002506b8	%s:%d condition(s != NULL && s->vt != NULL && s->vt->get_color != NULL) failed!
+0025070c	%s:%d condition(s != NULL && s->vt != NULL && s->vt->get_gradient != NULL) failed!
+00250760	%s:%d condition(popup != NULL && widget != NULL && window_base != NULL) failed!
+002507b4	%s:%d condition(path_build(path, MAX_PATH, fb->cwd, dir, NULL) == RET_OK) failed!
+00250808	%s:%d condition(text_edit != NULL && impl != NULL && impl->rows != NULL) failed!
+0025085c	%s:%d condition(node != NULL && c != NULL && client_w > 0 && client_h > 0) failed!
+002508b0	%s:%d condition(wbuffer_extend_delta(wbuffer, sizeof(value)) == RET_OK) failed!
+00250904	%s:%d condition(rbuffer != NULL && rbuffer->data != NULL && value != NULL) failed!
+00250958	%s:%d condition((rbuffer->cursor + sizeof(*value)) <= rbuffer->capacity) failed!
+002509ac	%s:%d condition(rbuffer != NULL && rbuffer->data != NULL && data != NULL) failed!
+00250a00	%s:%d condition(rbuffer != NULL && rbuffer->data != NULL && str != NULL) failed!
+00250a54	%s:%d condition(vt != NULL && vt->size >= sizeof(dialog_highlighter_t)) failed!
+00250aa8	%s:%d condition(engine != NULL && engine->search != NULL && keys != NULL) failed!
+00250afc	%s:%d condition(wa != NULL && wa->vt != NULL && wa->vt->draw_prev_window) failed!
+00250b50	%s:%d condition(wa != NULL && wa->vt != NULL && wa->vt->draw_curr_window) failed!
+00250ba4	%s:%d condition(buffer != NULL && buffer->vt != NULL && bitmap != NULL) failed!
+00250ca0	%s:%d condition(rbuffer_peek_uint8(&rbuffer, &widget_end_mark) == RET_OK) failed!
+00250cf4	%s:%d condition(b != NULL && b->on_widget_start != NULL && desc != NULL) failed!
+00250fcc	%s:%d condition(widget_factory_set(widget_factory_create()) == RET_OK) failed!
+0025101c	%s:%d condition(image_manager_set(image_manager_create()) == RET_OK) failed!
+0025106c	%s:%d condition(window_manager_set(window_manager_create()) == RET_OK) failed!
+002510bc	%s:%d condition(widget != NULL && child != NULL && widget->vt != NULL) failed!
+0025110c	%s:%d condition(darray_init(&all_focusable, 10, NULL, NULL) != NULL) failed!
+0025115c	%s:%d condition(image_animation != NULL && name != NULL && v != NULL) failed!
+002511ac	%s:%d condition(prev != NULL && next != NULL && prev->next == next) failed!
+002511fc	%s:%d condition(tk_mem_init_impl(allocator, buffer, size) == RET_OK) failed!
+0025124c	%s:%d condition(window_manager_open_window(parent, widget) == RET_OK) failed!
+0025129c	%s:%d condition(fs != NULL && fs->file_exist != NULL && name != NULL) failed!
+002512ec	%s:%d condition(fs != NULL && fs->open_dir != NULL && name != NULL) failed!
+0025133c	%s:%d condition(fs != NULL && fs->dir_exist != NULL && name != NULL) failed!
+0025138c	%s:%d condition(path != NULL && result != NULL && strlen(path) < size) failed!
+002513dc	%s:%d condition(obj != NULL && obj->vt != NULL && obj->ref_count > 0) failed!
+0025142c	%s:%d condition(obj != NULL && obj->vt != NULL && obj->ref_count >= 0) failed!
+0025147c	%s:%d condition(im != NULL && candidates != NULL && text->size > 0) failed!
+002514cc	%s:%d condition(candidates_ensure_children(widget, nr + 1) == RET_OK) failed!
+0025151c	%s:%d condition(widget != NULL && scroll_view != NULL && l != NULL) failed!
+0025156c	%s:%d condition(ctx != NULL && color_picker != NULL && iter != NULL) failed!
+002515bc	%s:%d condition(hscroll_label != NULL && name != NULL && v != NULL) failed!
+0025160c	%s:%d condition(w > 0 && h > 0 && content_r.w > 0 && content_r.h > 0) failed!
+0025165c	%s:%d condition(lang_indicator != NULL && name != NULL && v != NULL) failed!
+002516ac	%s:%d condition(list_view != NULL && list_view->scroll_view != NULL) failed!
+002516fc	%s:%d condition(list_view != NULL && widget != NULL && child != NULL) failed!
+0025174c	%s:%d condition(mutable_image->prepare_image(ctx, image) == RET_OK) failed!
+0025179c	%s:%d condition(progress_circle != NULL && name != NULL && v != NULL) failed!
+002517ec	%s:%d condition(widget != NULL && rich_text != NULL && style != NULL) failed!
+0025183c	%s:%d condition(widget != NULL && c != NULL && scroll_view != NULL) failed!
+0025188c	%s:%d condition(scroll_view != NULL && out_x != NULL && out_y != NULL) failed!
+002518dc	%s:%d condition(slide_indicator != NULL && name != NULL && v != NULL) failed!
+0025192c	%s:%d condition(factory != NULL && protocol != NULL && create != NULL) failed!
+0025197c	%s:%d condition(factory != NULL && protocol != NULL && create != NULL) failed!
+00251a1c	%s:%d condition(fscript_exec_func(fscript, iter, result) == RET_OK) failed!
+00251abc	%s:%d condition(wm != NULL && prev_win != NULL && curr_win != NULL) failed!
+00251b0c	%s:%d condition(curr_win != NULL && target_win != NULL && wm != NULL) failed!
+00251b5c	%s:%d condition(vg != NULL && vg->vt->is_rectf_in_clip_rect != NULL) failed!
+00251bac	%s:%d condition(vg != NULL && vg->vt->paint != NULL && img != NULL) failed!
+00251bfc	%s:%d condition(vg != NULL && vg->vt->bind_fbo != NULL && fbo != NULL) failed!
+00251c4c	%s:%d condition(layouter->vt != NULL && layouter->vt->layout != NULL) failed!
+00251c9c	%s:%d condition(layouter->vt != NULL && layouter->vt->destroy != NULL) failed!
+00251cec	%s:%d condition(lcd != NULL && lcd->draw_text != NULL && str != NULL) failed!
+00251d3c	%s:%d condition(lcd != NULL && lcd->get_desired_bitmap_format != NULL) failed!
+00251d8c	%s:%d condition(obj != NULL && obj->vt == &s_object_default_vtable) failed!
+00251ddc	%s:%d condition(layouter->vt != NULL && layouter->vt->layout != NULL) failed!
+00251e2c	%s:%d condition(layouter->vt != NULL && layouter->vt->destroy != NULL) failed!
+00251e7c	%s:%d condition(s != NULL && s->vt != NULL && s->vt->get_int != NULL) failed!
+00251ecc	%s:%d condition(s != NULL && s->vt != NULL && s->vt->get_str != NULL) failed!
+00251f1c	%s:%d condition(tokenizer != NULL && str != NULL && separtor != NULL) failed!
+00251f6c	%s:%d condition(hscrollable != NULL && widget != NULL && e != NULL) failed!
+00251fbc	%s:%d condition(hscrollable != NULL && c != NULL && widget != NULL) failed!
+0025200c	%s:%d condition(combo_box_item != NULL && name != NULL && v != NULL) failed!
+0025205c	%s:%d condition(svg != NULL && data != NULL && size > BSVG_MIN_SIZE) failed!
+002520ac	%s:%d condition(svg != NULL && on_shape != NULL && on_path != NULL) failed!
+002520fc	%s:%d condition(dragger != NULL && x_min <= x_max && y_min <= y_max) failed!
+0025214c	%s:%d condition(widget != NULL && duration > 0 && prop_name != NULL) failed!
+0025219c	%s:%d condition(widget && widget->parent && widget->parent->parent) failed!
+002521ec	%s:%d condition(tab_button_group != NULL && name != NULL && v != NULL) failed!
+0025223c	%s:%d condition(vt != NULL && vt->size >= sizeof(window_animator_t)) failed!
+0025228c	%s:%d condition(loader != NULL && data != NULL && ui_builder != NULL) failed!
+002524b0	%s:%d condition(idle_manager_set(idle_manager_create()) == RET_OK) failed!
+002524fc	%s:%d condition(theme_set(theme_default_create(NULL)) == RET_OK) failed!
+00252548	%s:%d condition(input_method_set(input_method_create()) == RET_OK) failed!
+00252594	%s:%d condition(widget_animator_create(widget, params) != NULL) failed!
+002525e0	%s:%d condition(ir != NULL && (r_text != NULL || r_icon != NULL)) failed!
+0025262c	%s:%d condition(widget != NULL && widget->vt != NULL && e != NULL) failed!
+00252678	%s:%d condition(widget != NULL && out_x != NULL && out_y != NULL) failed!
+002526c4	%s:%d condition(widget != NULL && name != NULL && bitmap != NULL) failed!
+00252710	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, image_animation)) failed!
+0025275c	%s:%d condition(widget != NULL && pages != NULL && child != NULL) failed!
+002527a8	%s:%d condition(progress_bar != NULL && name != NULL && v != NULL) failed!
+002527f4	%s:%d condition(fs != NULL && fs->get_exe != NULL && path != NULL) failed!
+00252840	%s:%d condition(fs != NULL && fs->get_cwd != NULL && path != NULL) failed!
+0025288c	%s:%d condition(fs != NULL && fs->stat != NULL && name != NULL) failed!
+002528d8	%s:%d condition(obj != NULL && path != NULL && next_path != NULL) failed!
+00252924	%s:%d condition(str_extend(str, str->size + size + 1) == RET_OK) failed!
+00252970	%s:%d condition(str != NULL && str->str != NULL && text != NULL) failed!
+002529bc	%s:%d condition(widget != NULL && out_x != NULL && out_y != NULL) failed!
+00252a08	%s:%d condition(factory != NULL && type != NULL && create != NULL) failed!
+00252a54	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, color_component)) failed!
+00252aa0	%s:%d condition(color_picker != NULL && name != NULL && v != NULL) failed!
+00252aec	%s:%d condition(draggable != NULL && name != NULL && v != NULL) failed!
+00252b38	%s:%d condition(container != NULL && file_browser_view != NULL) failed!
+00252b84	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, file_browser_view)) failed!
+00252bd0	%s:%d condition(image_value != NULL && name != NULL && v != NULL) failed!
+00252c1c	%s:%d condition(im != NULL && keyboard != NULL && button != NULL) failed!
+00252c68	%s:%d condition(keyboard != NULL && im != NULL && widget != NULL) failed!
+00252cb4	%s:%d condition(line_number != NULL && name != NULL && v != NULL) failed!
+00252d00	%s:%d condition(list_view != NULL && name != NULL && v != NULL) failed!
+00252d4c	%s:%d condition(mledit != NULL && widget != NULL && child != NULL) failed!
+00252d98	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, progress_circle)) failed!
+00252de4	%s:%d condition(widget != NULL && rich_text != NULL && c != NULL) failed!
+00252e30	%s:%d condition(rich_text != NULL && name != NULL && v != NULL) failed!
+00252e7c	%s:%d condition(scroll_bar != NULL && name != NULL && v != NULL) failed!
+00252ec8	%s:%d condition(scroll_view != NULL && name != NULL && v != NULL) failed!
+00252f14	%s:%d condition(slide_view != NULL && widget->children != NULL) failed!
+00252f60	%s:%d condition(time_clock != NULL && name != NULL && v != NULL) failed!
+00252fac	%s:%d condition(factory != NULL && type != NULL && create != NULL) failed!
+00253090	%s:%d condition(fsexpr_parse_product(parser, result) == RET_OK) failed!
+002530dc	%s:%d condition(fexpr_parse_question(parser, result) == RET_OK) failed!
+00253128	%s:%d condition(l != NULL && l->queue_event != NULL && e != NULL) failed!
+00253174	%s:%d condition(l != NULL && l->recv_event != NULL && r != NULL) failed!
+002531c0	%s:%d condition(factory != NULL && type != NULL && create != NULL) failed!
+0025320c	%s:%d condition(factory != NULL && type != NULL && create != NULL) failed!
+00253258	%s:%d condition(widget != NULL && c != NULL && on_paint != NULL) failed!
+002532a4	%s:%d condition(c != NULL && lcd != NULL && font_manager != NULL) failed!
+002532f0	%s:%d condition(vg != NULL && vg->vt->clip_dirty_rects != NULL) failed!
+0025333c	%s:%d condition(vg != NULL && vg->vt->set_global_alpha != NULL) failed!
+00253388	%s:%d condition(vg != NULL && vg->vt->set_stroke_color != NULL) failed!
+002533d4	%s:%d condition(vg != NULL && vg->vt != NULL && gradient != NULL) failed!
+00253420	%s:%d condition(bitmap != NULL && bitmap->w > 0 && bitmap->h > 0) failed!
+0025346c	%s:%d condition(lcd != NULL && lcd->set_clip_dirty_rects != NULL) failed!
+002534b8	%s:%d condition(s != NULL && s->vt != NULL && s->vt->set != NULL) failed!
+00253504	%s:%d condition(state != NULL && name != NULL && value != NULL) failed!
+00253550	%s:%d condition(widget != NULL && widget->feedback && evt != NULL) failed!
+0025359c	%s:%d condition(wstr_extend(str, str->size + nr + 1) == RET_OK) failed!
+002535e8	%s:%d condition(wstr_extend(str, str->size + size + 1) == RET_OK) failed!
+002536cc	%s:%d condition(hscrollable != NULL && name != NULL && v != NULL) failed!
+00253718	%s:%d condition(combo_box != NULL && edit != NULL && e != NULL) failed!
+00253764	%s:%d condition(path_abs(top_dir, abs_path, MAX_PATH) == RET_OK) failed!
+002537b0	%s:%d condition(header != NULL && svg != NULL && canvas != NULL) failed!
+002537fc	%s:%d condition(widget != NULL && info != NULL && style != NULL) failed!
+00253848	%s:%d condition(f != NULL && f->get_glyph != NULL && g != NULL) failed!
+00253894	%s:%d condition(event_source_manager_prepare(manager) == RET_OK) failed!
+002538e0	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, calibration_win)) failed!
+0025392c	%s:%d condition(RET_OK == slider_get_bar_rect(widget, &br, &fr)) failed!
+00253978	%s:%d condition(tab_button != NULL && name != NULL && v != NULL) failed!
+002539c4	%s:%d condition(widget != NULL && out_x != NULL && out_y != NULL) failed!
+00253a10	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, tab_button_group)) failed!
+00253a5c	%s:%d condition(rbuffer_read_uint32(&rbuffer, &magic) == RET_OK) failed!
+00253aa8	%s:%d condition(rbuffer_read_string(&rbuffer, &value) == RET_OK) failed!
+00253b40	%s:%d condition(str_from_wstr_with_len(text, str, nr) == RET_OK) failed!
+00253b8c	%s:%d condition(native_window_get_info(window, &info) == RET_OK) failed!
+00253e1c	%s:%d condition(vgcanvas_asset_manager != NULL && vg != NULL) failed!
+00253e64	%s:%d condition(tk_str_append(path, size, extname) == RET_OK) failed!
+00253eac	%s:%d condition(clip_board_set(clip_board_create()) == RET_OK) failed!
+00253ef4	%s:%d condition(image != NULL && name != NULL && v != NULL) failed!
+00253f3c	%s:%d condition(name != NULL && out != NULL && locale != NULL) failed!
+00253fcc	%s:%d condition(rows > 0 && cols > 0 && row >= 0 && col >= 0) failed!
+00254014	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+0025405c	%s:%d condition(widget != NULL && text != NULL && c != NULL) failed!
+002540a4	%s:%d condition(widget != NULL && name != NULL && am != NULL) failed!
+002540ec	%s:%d condition(widget != NULL && asset != NULL && am != NULL) failed!
+00254134	%s:%d condition(widget_ensure_style_mutable(widget) == RET_OK) failed!
+0025417c	%s:%d condition(image_animation != NULL && sequence != NULL) failed!
+002541c4	%s:%d condition(tag != NULL && target != NULL && view != NULL) failed!
+0025420c	%s:%d condition(pages != NULL && name != NULL && v != NULL) failed!
+00254254	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+0025429c	%s:%d condition(widget != NULL && pages != NULL && e != NULL) failed!
+002542e4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+0025432c	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, progress_bar)) failed!
+00254374	%s:%d condition(native_window_get_info(win, &info) == RET_OK) failed!
+002543bc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254404	%s:%d condition(event->size == sizeof(orientation_event_t)) failed!
+0025444c	%s:%d condition(fs != NULL && name != NULL && mode != NULL) failed!
+00254494	%s:%d condition(imm != NULL && name != NULL && image != NULL) failed!
+002544dc	%s:%d condition(table != NULL && table->nr > 0 && key != NULL) failed!
+00254524	%s:%d condition(vt != NULL && vt->size >= sizeof(object_t)) failed!
+0025456c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002545b4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, color_picker)) failed!
+002545fc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254644	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+0025468c	%s:%d condition(widget != NULL && file_browser_view != NULL) failed!
+002546d4	%s:%d condition(target != NULL && file_browser_view != NULL) failed!
+0025471c	%s:%d condition(gauge != NULL && name != NULL && v != NULL) failed!
+00254764	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002547ac	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002547f4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, gauge_pointer)) failed!
+0025483c	%s:%d condition(image != NULL && name != NULL && v != NULL) failed!
+00254884	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002548cc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254914	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, hscroll_label)) failed!
+0025495c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002549a4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, image_value)) failed!
+002549ec	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254a34	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, lang_indicator)) failed!
+00254a7c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254ac4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, line_number)) failed!
+00254b0c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254b54	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, list_view_h)) failed!
+00254b9c	%s:%d condition(mledit != NULL && name != NULL && v != NULL) failed!
+00254be4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254c2c	%s:%d condition(widget != NULL && mledit != NULL && e != NULL) failed!
+00254c74	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, mutable_image)) failed!
+00254cbc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254d04	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, rich_text_view)) failed!
+00254d4c	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, scroll_view)) failed!
+00254d94	%s:%d condition(tag != NULL && target != NULL && view != NULL) failed!
+00254ddc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254e24	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254e6c	%s:%d condition(aswitch != NULL && name != NULL && v != NULL) failed!
+00254eb4	%s:%d condition(widget != NULL && nr < 300 && format != NULL) failed!
+00254efc	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, text_selector)) failed!
+00254f44	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00254f8c	%s:%d condition(fs_file_seek(file->file, offset) == RET_OK) failed!
+00254fd4	%s:%d condition(fs_file_seek(file->file, offset) == RET_OK) failed!
+00255064	%s:%d condition(v != NULL && func_args_extend(args) == RET_OK) failed!
+002550ac	%s:%d condition(fexpr_parse_term(parser, result) == RET_OK) failed!
+002550f4	%s:%d condition(fexpr_parse_unary(parser, result) == RET_OK) failed!
+0025513c	%s:%d condition(fexpr_parse_compare(parser, result) == RET_OK) failed!
+002551cc	%s:%d condition(im != NULL && im->widget != NULL && e != NULL) failed!
+00255214	%s:%d condition(img != NULL && wm != NULL && curr_win != NULL) failed!
+0025525c	%s:%d condition(img != NULL && wm != NULL && prev_win != NULL) failed!
+002552a4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002552ec	%s:%d condition(c != NULL && str != NULL && c->font != NULL) failed!
+00255334	%s:%d condition(c != NULL && c->lcd != NULL && str != NULL) failed!
+0025537c	%s:%d condition(c != NULL && c->lcd != NULL && w > 0 && h > 0) failed!
+002553c4	%s:%d condition(c != NULL && c->lcd != NULL && img != NULL) failed!
+0025540c	%s:%d condition(c != NULL && img != NULL && dst_in != NULL) failed!
+00255454	%s:%d condition(c != NULL && r != NULL && gradient != NULL) failed!
+0025549c	%s:%d condition(vg != NULL && vg->vt->get_clip_rect != NULL) failed!
+002554e4	%s:%d condition(vg != NULL && vg->vt->rounded_rect != NULL) failed!
+0025552c	%s:%d condition(vg != NULL && vg->vt->set_transform != NULL) failed!
+00255574	%s:%d condition(vg != NULL && vg->vt->set_font_size != NULL) failed!
+002555bc	%s:%d condition(vg != NULL && vg->vt->set_antialias != NULL) failed!
+00255604	%s:%d condition(vg != NULL && vg->vt->set_line_width != NULL) failed!
+0025564c	%s:%d condition(vg != NULL && vg->vt->set_fill_color != NULL) failed!
+00255694	%s:%d condition(win != NULL && win->vt != NULL && e != NULL) failed!
+002556dc	%s:%d condition(name != NULL && value != NULL && out != NULL) failed!
+00255724	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+0025576c	%s:%d condition(wstr_extend(str, strlen(text) + 2) == RET_OK) failed!
+002557b4	%s:%d condition(str != NULL && offset < str->size && nr > 0) failed!
+002557fc	%s:%d condition(tokenizer_skip_separator(tokenizer) == RET_OK) failed!
+00255844	%s:%d condition(button != NULL && name != NULL && v != NULL) failed!
+0025588c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002558d4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255964	%s:%d condition(combo_box != NULL && combo_box_other != NULL) failed!
+002559f4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255a3c	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, combo_box_item)) failed!
+00255a84	%s:%d condition(popup != NULL && name != NULL && v != NULL) failed!
+00255acc	%s:%d condition(dst != NULL && src != NULL && src_r != NULL) failed!
+00255b14	%s:%d condition(node != NULL && node->type == RICH_TEXT_TEXT) failed!
+00255b5c	%s:%d condition(node != NULL && node->type == RICH_TEXT_IMAGE) failed!
+00255ba4	%s:%d condition(animator != NULL && animator->update != NULL) failed!
+00255bec	%s:%d condition(dragger != NULL && name != NULL && v != NULL) failed!
+00255c34	%s:%d condition(wbuffer_extend_delta(wbuffer, size) == RET_OK) failed!
+00255c7c	%s:%d condition((rbuffer->cursor + size) <= rbuffer->capacity) failed!
+00255cc4	%s:%d condition(cache != NULL && g != NULL && item != NULL) failed!
+00255d0c	%s:%d condition(manager != NULL && manager->dispatch != NULL) failed!
+00255d54	%s:%d condition(manager != NULL && manager->destroy != NULL) failed!
+00255d9c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255de4	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255e2c	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, digit_clock)) failed!
+00255e74	%s:%d condition(image != NULL && name != NULL && v != NULL) failed!
+00255ebc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255f04	%s:%d condition(label != NULL && name != NULL && v != NULL) failed!
+00255f4c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255f94	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00255fdc	%s:%d condition(overlay != NULL && name != NULL && v != NULL) failed!
+00256024	%s:%d condition(slider != NULL && name != NULL && v != NULL) failed!
+0025606c	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+002560b4	%s:%d condition(widget != NULL && tab_button_group != NULL) failed!
+002560fc	%s:%d condition(widget != NULL && name != NULL && v != NULL) failed!
+00256144	%s:%d condition(children_layouter_parser->layouter != NULL) failed!
+0025621c	%s:%d condition(loader != NULL && data != NULL && b != NULL) failed!
+00256264	%s:%d condition(rbuffer_init(&rbuffer, data, size) != NULL) failed!
+002562ac	%s:%d condition(rbuffer_read_string(&rbuffer, &key) == RET_OK) failed!
+002562f4	%s:%d condition(b != NULL && b->on_widget_prop_end != NULL) failed!
+0025633c	%s:%d condition(dst != NULL && src != NULL && src_r != NULL) failed!
+00256384	%s:%d condition(builder != NULL && builder->on_start != NULL) failed!
+00256414	%s:%d condition(source != NULL && source->dispatch != NULL) failed!
+0025645c	%s:%d condition(manager != NULL && manager->dispatch != NULL) failed!
+002568f8	%s:%d condition(tk_str_append(path, size, sep) == RET_OK) failed!
+0025693c	%s:%d condition(tk_str_append(path, size, name) == RET_OK) failed!
+00256980	%s:%d condition(exprs != NULL && on_expr_result != NULL) failed!
+002569c4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, image_base)) failed!
+00256a08	%s:%d condition(dst != NULL && src != NULL && dst_len > 0) failed!
+00256a4c	%s:%d condition(strlen(locale) <= strlen(TK_LOCALE_MAGIC)) failed!
+00256a90	%s:%d condition(widget != NULL && widget->astyle != NULL) failed!
+00256ad4	%s:%d condition(widget != NULL && widget->parent != NULL) failed!
+00256b18	%s:%d condition(widget != NULL && image_animation != NULL) failed!
+00256b5c	%s:%d condition(image_animation != NULL && image != NULL) failed!
+00256ba0	%s:%d condition(info != NULL && image_animation != NULL) failed!
+00256be4	%s:%d condition(image_animation != NULL && format != NULL) failed!
+00256c28	%s:%d condition(widget != NULL && progress_bar != NULL) failed!
+00256c6c	%s:%d condition(progress_bar != NULL && format != NULL) failed!
+00256cf4	%s:%d condition(win->design_w > 0 && win->design_h > 0) failed!
+00256d38	%s:%d condition(event->size == sizeof(pointer_event_t)) failed!
+00256d7c	%s:%d condition(darray != NULL && index < darray->size) failed!
+00256dc0	%s:%d condition(locale_info != NULL && on_event != NULL) failed!
+00256e04	%s:%d condition(str_extend(str, str->size + 2) == RET_OK) failed!
+00256e48	%s:%d condition(str != NULL && src != NULL && obj != NULL) failed!
+00256e8c	%s:%d condition(v != NULL && v->type == VALUE_TYPE_OBJECT) failed!
+00256ed0	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, candidates)) failed!
+00256f14	%s:%d condition(list_view != NULL && scroll_view != NULL) failed!
+00256f58	%s:%d condition(list_view != NULL && ascroll_view != NULL) failed!
+00256f9c	%s:%d condition(widget != NULL && color_component != NULL) failed!
+00256fe0	%s:%d condition(color_component != NULL && type != NULL) failed!
+00257024	%s:%d condition(widget != NULL && color_picker != NULL) failed!
+00257068	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, draggable)) failed!
+002570ac	%s:%d condition(image != NULL && gauge_pointer != NULL) failed!
+002570f0	%s:%d condition(widget != NULL && gauge_pointer != NULL) failed!
+00257134	%s:%d condition(gauge_pointer != NULL && widget != NULL) failed!
+00257178	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, gif_image)) failed!
+002571bc	%s:%d condition(widget != NULL && hscroll_label != NULL) failed!
+00257200	%s:%d condition(hscroll_label->timer_id == TK_INVALID_ID) failed!
+00257244	%s:%d condition(hscroll_label != NULL && widget != NULL) failed!
+00257288	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, keyboard)) failed!
+002572cc	%s:%d condition(line_number->lines_of_each_row != NULL) failed!
+00257310	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, list_item)) failed!
+00257354	%s:%d condition(scroll_bar != NULL && scroll_view != NULL) failed!
+00257398	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, list_view)) failed!
+002573dc	%s:%d condition(vscroll_bar != NULL && scroll_bar != NULL) failed!
+00257420	%s:%d condition(widget != NULL && mutable_image != NULL) failed!
+00257464	%s:%d condition(widget != NULL && progress_circle != NULL) failed!
+002574a8	%s:%d condition(progress_circle != NULL && format != NULL) failed!
+002574ec	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, rich_text)) failed!
+00257530	%s:%d condition(slide_indicator != NULL && anchor != NULL) failed!
+00257574	%s:%d condition(widget != NULL && slide_indicator != NULL) failed!
+002575b8	%s:%d condition(slide_indicator != NULL && target != NULL) failed!
+002575fc	%s:%d condition(slide_indicator != NULL && widget != NULL) failed!
+00257640	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, slide_menu)) failed!
+00257684	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, slide_view)) failed!
+002576c8	%s:%d condition(svg_image != NULL && image_base != NULL) failed!
+0025770c	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, svg_image)) failed!
+00257750	%s:%d condition(aswitch != NULL && widget->astyle != NULL) failed!
+00257794	%s:%d condition(widget != NULL && text_selector != NULL) failed!
+002577d8	%s:%d condition(text_selector != NULL && widget != NULL) failed!
+0025781c	%s:%d condition(0 <= anchor_tmp && anchor_tmp <= max_size) failed!
+00257860	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, time_clock)) failed!
+002578a4	%s:%d condition(cl != NULL && cl->vt->get_data != NULL) failed!
+0025792c	%s:%d condition(fexpr_parse_term(parser, &v) == RET_OK) failed!
+00257970	%s:%d condition(fexpr_parse_sum(parser, result) == RET_OK) failed!
+002579b4	%s:%d condition(fexpr_parse_logic(parser, &v) == RET_OK) failed!
+002579f8	%s:%d condition(main_loop_xm_init_canvas(w, h) == RET_OK) failed!
+00257a3c	%s:%d condition(timer_manager != NULL && timer != NULL) failed!
+00257a80	%s:%d condition(c != NULL && img != NULL && dst != NULL) failed!
+00257ac4	%s:%d condition(c != NULL && str != NULL && r_in != NULL) failed!
+00257b08	%s:%d condition(c != NULL && r != NULL && color != NULL) failed!
+00257b4c	%s:%d condition(vg != NULL && vg->vt->clear_rect != NULL) failed!
+00257b90	%s:%d condition(vg != NULL && vg->vt->translate != NULL) failed!
+00257bd4	%s:%d condition(vg != NULL && vg->vt->clip_rect != NULL) failed!
+00257c18	%s:%d condition(vg != NULL && vg->vt->begin_path != NULL) failed!
+00257c5c	%s:%d condition(vg != NULL && vg->vt->close_path != NULL) failed!
+00257ca0	%s:%d condition(vg != NULL && vg->vt->bezier_to != NULL) failed!
+00257ce4	%s:%d condition(vg != NULL && vg->vt->set_font != NULL) failed!
+00257d28	%s:%d condition(vg != NULL && vg->vt->begin_frame != NULL) failed!
+00257d6c	%s:%d condition(vg != NULL && vg->vt->end_frame != NULL) failed!
+00257db0	%s:%d condition(vg != NULL && fbo != NULL && img != NULL) failed!
+00257df4	%s:%d condition(vgcanvas != NULL && vgcanvas->vt != NULL) failed!
+00257e38	%s:%d condition(in != NULL && out != NULL && out_size > 0) failed!
+00257e7c	%s:%d condition(str != NULL && out != NULL && size > 0) failed!
+00257ec0	%s:%d condition(lcd != NULL && lcd->begin_frame != NULL) failed!
+00257f04	%s:%d condition(lcd != NULL && lcd->set_clip_rect != NULL) failed!
+00257f48	%s:%d condition(lcd != NULL && lcd->get_clip_rect != NULL) failed!
+00257f8c	%s:%d condition(lcd != NULL && lcd->draw_vline != NULL) failed!
+00257fd0	%s:%d condition(lcd != NULL && lcd->draw_hline != NULL) failed!
+00258014	%s:%d condition(lcd != NULL && lcd->stroke_rect != NULL) failed!
+00258058	%s:%d condition(win->vt->get_info != NULL && info != NULL) failed!
+0025809c	%s:%d condition(gradient_init_from_str(&g, value) != NULL) failed!
+002580e0	%s:%d condition(style != NULL && on_style_item != NULL) failed!
+00258124	%s:%d condition(s != NULL && s->vt == &style_mutable_vt) failed!
+00258168	%s:%d condition(widget != NULL && widget->parent != NULL) failed!
+00258300	%s:%d condition(widget != NULL && widget->parent != NULL) failed!
+00258344	%s:%d condition(loader != NULL && loader->load != NULL) failed!
+00258388	%s:%d condition(bitmap != NULL && bitmap->buffer == NULL) failed!
+002583cc	%s:%d condition(button != NULL && widget->astyle != NULL) failed!
+00258410	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, color_tile)) failed!
+00258454	%s:%d condition(edit != NULL && name != NULL && v != NULL) failed!
+00258498	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, combo_box)) failed!
+002584dc	%s:%d condition(path_abs(cwd, path, MAX_PATH) == RET_OK) failed!
+00258520	%s:%d condition(parser != NULL && str != NULL && size > 0) failed!
+002585a8	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, dragger)) failed!
+002585ec	%s:%d condition(h != NULL && h->vt != NULL && c != NULL) failed!
+00258630	%s:%d condition(h != NULL && h->vt != NULL && c != NULL) failed!
+00258674	%s:%d condition(widget != NULL && widget->parent != NULL) failed!
+002586b8	%s:%d condition(timer != NULL && timer->on_timer != NULL) failed!
+002586fc	%s:%d condition(parser != NULL && str != NULL && size > 0) failed!
+00258740	%s:%d condition((r.w > 0 && widget->h >= c->font_size)) failed!
+00258784	%s:%d condition(label != NULL && widget->astyle != NULL) failed!
+002587c8	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, overlay)) failed!
+0025880c	%s:%d condition(widget != NULL && widget->parent != NULL) failed!
+00258850	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, tab_button)) failed!
+00258894	%s:%d condition(view != NULL && name != NULL && v != NULL) failed!
+002588d8	%s:%d condition(self_layouter_parser->layouter != NULL) failed!
+00258ab4	%s:%d condition(b != NULL && b->on_widget_prop != NULL) failed!
+00258ec4	%s:%d condition(info != NULL && default_font != NULL) failed!
+00258f04	%s:%d condition(timer_prepare(time_now_ms) == RET_OK) failed!
+00258f44	%s:%d condition(image != NULL && image_other != NULL) failed!
+00258f84	%s:%d condition(name != NULL && fixed_name != NULL) failed!
+00258fc4	%s:%d condition(widget != NULL && widget->vt != NULL) failed!
+00259004	%s:%d condition(widget != NULL && animation != NULL) failed!
+00259084	%s:%d condition(widget != NULL && on_event != NULL) failed!
+002590c4	%s:%d condition(widget != NULL && on_timer != NULL) failed!
+00259104	%s:%d condition(widget != NULL && scroll_view != NULL) failed!
+00259144	%s:%d condition(wm->vt->close_window_force != NULL) failed!
+00259184	%s:%d condition(wm->vt->dispatch_input_event != NULL) failed!
+002591c4	%s:%d condition(widget != NULL && active_view != NULL) failed!
+00259204	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, pages)) failed!
+00259244	%s:%d condition(dialog != NULL && !(dialog->quited)) failed!
+00259284	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, dialog)) failed!
+002592c4	%s:%d condition(widget != NULL && window_base != NULL) failed!
+00259304	%s:%d condition(event->size == sizeof(key_event_t)) failed!
+00259344	%s:%d condition(darray_push(matched, iter) == RET_OK) failed!
+00259384	%s:%d condition(darray != NULL && darray->size > 0) failed!
+002593c4	%s:%d condition(emitter != NULL && handler != NULL) failed!
+00259404	%s:%d condition(locale_info != NULL && text != NULL) failed!
+00259444	%s:%d condition(str_extend(str, size + 1) == RET_OK) failed!
+00259484	%s:%d condition(str_extend(str, len + 1) == RET_OK) failed!
+002594c4	%s:%d condition(v != NULL && buff != NULL && size > 0) failed!
+00259504	%s:%d condition(candidates != NULL && strs != NULL) failed!
+00259544	%s:%d condition(widget != NULL && candidates != NULL) failed!
+00259604	%s:%d condition(child != NULL && child->vt != NULL) failed!
+00259644	%s:%d condition(color_picker != NULL && color != NULL) failed!
+00259684	%s:%d condition(widget != NULL && draggable != NULL) failed!
+002596c4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, gauge)) failed!
+00259704	%s:%d condition(image_value != NULL && widget != NULL) failed!
+00259744	%s:%d condition(image_value != NULL && image != NULL) failed!
+00259784	%s:%d condition(image_value != NULL && format != NULL) failed!
+002597c4	%s:%d condition(widget != NULL && list_item != NULL) failed!
+00259804	%s:%d condition(widget != NULL && list_view != NULL) failed!
+00259844	%s:%d condition(mledit != NULL && keyboard != NULL) failed!
+00259884	%s:%d condition(wstr_from_value(&str, v) == RET_OK) failed!
+002598c4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, mledit)) failed!
+00259904	%s:%d condition(widget != NULL && rich_text != NULL) failed!
+00259944	%s:%d condition(rich_text != NULL && widget != NULL) failed!
+00259984	%s:%d condition(widget != NULL && scroll_bar != NULL) failed!
+002599c4	%s:%d condition(scroll_view != NULL && widget != NULL) failed!
+00259a04	%s:%d condition(widget != NULL && scroll_view != NULL) failed!
+00259a44	%s:%d condition(widget != NULL && indicator != NULL) failed!
+00259a84	%s:%d condition(widget != NULL && widget->children) failed!
+00259ac4	%s:%d condition(widget != NULL && slide_menu != NULL) failed!
+00259b04	%s:%d condition(widget != NULL && active_view != NULL) failed!
+00259b44	%s:%d condition(widget != NULL && slide_view != NULL) failed!
+00259b84	%s:%d condition(asset != NULL && asset->data != NULL) failed!
+00259bc4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, switch)) failed!
+00259c04	%s:%d condition(text_selector != NULL && e != NULL) failed!
+00259c44	%s:%d condition(text_selector != NULL && text != NULL) failed!
+00259c84	%s:%d condition(text_selector != NULL && index >= 0) failed!
+00259cc4	%s:%d condition(0 <= anchor_tmp && anchor_tmp <= 1.0f) failed!
+00259d04	%s:%d condition(widget != NULL && time_clock != NULL) failed!
+00259d44	%s:%d condition(text != NULL && s_clip_board != NULL) failed!
+00259d84	%s:%d condition(asset != NULL && asset->info != NULL) failed!
+00259e44	%s:%d condition(v->type == VALUE_TYPE_JSCRIPT_FUNC) failed!
+00259e84	%s:%d condition((args.args != NULL || args.size == 0)) failed!
+00259ec4	%s:%d condition(idle_manager != NULL && idle != NULL) failed!
+00259f44	%s:%d condition(wm->pending_close_window != window) failed!
+00259f84	%s:%d condition(c != NULL && assets_manager != NULL) failed!
+00259fc4	%s:%d condition(c != NULL && str != NULL && r != NULL) failed!
+0025a044	%s:%d condition(gradient != NULL && gradient->nr > 0) failed!
+0025a084	%s:%d condition(vg != NULL && vg->vt->reset != NULL) failed!
+0025a0c4	%s:%d condition(vg != NULL && vg->vt->flush != NULL) failed!
+0025a104	%s:%d condition(vg != NULL && vg->vt->move_to != NULL) failed!
+0025a144	%s:%d condition(vg != NULL && vg->vt->line_to != NULL) failed!
+0025a184	%s:%d condition(vg != NULL && vg->vt->rotate != NULL) failed!
+0025a1c4	%s:%d condition(vg != NULL && vg->vt->scale != NULL) failed!
+0025a204	%s:%d condition(vg != NULL && vg->vt->fill != NULL) failed!
+0025a244	%s:%d condition(vg != NULL && vg->vt->stroke != NULL) failed!
+0025a284	%s:%d condition(vg != NULL && vg->vt->destroy != NULL) failed!
+0025a2c4	%s:%d condition(vg != NULL && vg->vt->ellipse != NULL) failed!
+0025a304	%s:%d condition(vg != NULL && vg->vt->quad_to != NULL) failed!
+0025a344	%s:%d condition(vg != NULL && vg->vt->save != NULL) failed!
+0025a384	%s:%d condition(vg != NULL && vg->vt->restore != NULL) failed!
+0025a3c4	%s:%d condition(lcd != NULL && lcd->fill_rect != NULL) failed!
+0025a404	%s:%d condition(lcd != NULL && lcd->end_frame != NULL) failed!
+0025a444	%s:%d condition(gradient_to_binary(&g, &wb) == RET_OK) failed!
+0025a484	%s:%d condition(widget != NULL && on_paint != NULL) failed!
+0025a4c4	%s:%d condition(wstr_extend(str, size + 1) == RET_OK) failed!
+0025a604	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, button)) failed!
+0025a644	%s:%d condition(hscrollable != NULL && widget != NULL) failed!
+0025a684	%s:%d condition(color_tile != NULL && widget != NULL) failed!
+0025a6c4	%s:%d condition(color_tile != NULL && color != NULL) failed!
+0025a704	%s:%d condition(wstr_from_value(&str, v) == RET_OK) failed!
+0025a744	%s:%d condition(edit != NULL && edit_other != NULL) failed!
+0025a784	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, edit)) failed!
+0025a7c4	%s:%d condition(widget != NULL && combo_box != NULL) failed!
+0025a804	%s:%d condition(combo_box != NULL && widget != NULL) failed!
+0025a844	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, popup)) failed!
+0025a884	%s:%d condition(fb != NULL && index < fb->items_size) failed!
+0025a8c4	%s:%d condition(text_edit != NULL && max_rows >= 1) failed!
+0025a904	%s:%d condition(text_edit != NULL && state != NULL) failed!
+0025a944	%s:%d condition(animator != NULL && widget != NULL) failed!
+0025a984	%s:%d condition(animator != NULL && on_event != NULL) failed!
+0025a9c4	%s:%d condition(tokenizer_has_more(tokenizer) == TRUE) failed!
+0025aa04	%s:%d condition(cache != NULL && cache->items != NULL) failed!
+0025aa44	%s:%d condition(idle != NULL && idle->on_idle != NULL) failed!
+0025aac4	%s:%d condition(widget != NULL && digit_clock != NULL) failed!
+0025ab04	%s:%d condition(image != NULL && image_other != NULL) failed!
+0025ab44	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, image)) failed!
+0025ab84	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, label)) failed!
+0025abc4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, slider)) failed!
+0025ac04	%s:%d condition(widget != NULL && tab_button != NULL) failed!
+0025ac44	%s:%d condition(tab_button != NULL && widget != NULL) failed!
+0025ac84	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, view)) failed!
+0025acc4	%s:%d condition(WIDGET_IS_INSTANCE_OF(widget, window)) failed!
+0025adc4	%s:%d condition(b != NULL && b->on_widget_end != NULL) failed!
+0025ae04	%s:%d condition(src_data != NULL && dst_data != NULL) failed!
+0025b1d0	%s:%d condition(target != NULL &&* target != '\0') failed!
+0025b2c0	%s:%d condition(vgcanvas_asset_manager != NULL) failed!
+0025b2fc	%s:%d condition(tk_mem_init_stage2() == RET_OK) failed!
+0025b374	%s:%d condition(widget != NULL && name != NULL) failed!
+0025b3ec	%s:%d condition(widget != NULL && name != NULL) failed!
+0025b428	%s:%d condition(widget != NULL && text != NULL) failed!
+0025b464	%s:%d condition(widget != NULL && state != NULL) failed!
+0025b4a0	%s:%d condition(widget != NULL && child != NULL) failed!
+0025b4dc	%s:%d condition(widget != NULL && type != NULL) failed!
+0025b518	%s:%d condition(spacer < ir->h && spacer < ir->w) failed!
+0025b554	%s:%d condition(widget != NULL && visit != NULL) failed!
+0025b590	%s:%d condition(widget != NULL && on_idle != NULL) failed!
+0025b5cc	%s:%d condition(widget != NULL && other != NULL) failed!
+0025b608	%s:%d condition(widget != NULL && bitmap != NULL) failed!
+0025b644	%s:%d condition(wm->vt->get_prev_window != NULL) failed!
+0025b680	%s:%d condition(curr_win != NULL && img != NULL) failed!
+0025b6bc	%s:%d condition(prev_win != NULL && img != NULL) failed!
+0025b6f8	%s:%d condition(widget != NULL && name != NULL) failed!
+0025b734	%s:%d condition(buffer != NULL && size > MIN_SIZE) failed!
+0025b7e8	%s:%d condition(dirty_rects != NULL && r != NULL) failed!
+0025b824	%s:%d condition(darray != NULL && matched != NULL) failed!
+0025b860	%s:%d condition(emitter != NULL && iter != NULL) failed!
+0025b89c	%s:%d condition(path != NULL && result != NULL) failed!
+0025b8d8	%s:%d condition(IS_PATH_SEP(s[2]) || s[2] == '\0') failed!
+0025b914	%s:%d condition(obj != NULL && obj->vt != NULL) failed!
+0025b950	%s:%d condition(str_append(str, text) == RET_OK) failed!
+0025b98c	%s:%d condition(str != NULL && str->str != NULL) failed!
+0025b9c8	%s:%d condition(v->type == VALUE_TYPE_GRADIENT) failed!
+0025ba04	%s:%d condition(candidates != NULL && evt != NULL) failed!
+0025ba40	%s:%d condition(factory != NULL && type != NULL) failed!
+0025bb30	%s:%d condition(color_component->image != NULL) failed!
+0025bb6c	%s:%d condition(e != NULL && color_picker != NULL) failed!
+0025bba8	%s:%d condition(keyboard != NULL && im != NULL) failed!
+0025bbe4	%s:%d condition(widget != NULL && parent != NULL) failed!
+0025bc20	%s:%d condition(widget->children_layout != NULL) failed!
+0025bc5c	%s:%d condition(mledit != NULL && tips != NULL) failed!
+0025bc98	%s:%d condition(mledit != NULL && tr_tips != NULL) failed!
+0025bcd4	%s:%d condition(widget != NULL && mledit != NULL) failed!
+0025bd10	%s:%d condition(mledit != NULL && widget != NULL) failed!
+0025bd4c	%s:%d condition(rich_text->render_node != NULL) failed!
+0025bd88	%s:%d condition(rich_text != NULL && e != NULL) failed!
+0025bdc4	%s:%d condition(scroll_view != NULL && e != NULL) failed!
+0025be3c	%s:%d condition(svg_image != NULL && name != NULL) failed!
+0025be78	%s:%d condition(widget != NULL && aswitch != NULL) failed!
+0025beb4	%s:%d condition(widget != NULL && options != NULL) failed!
+0025bef0	%s:%d condition(factory != NULL && name != NULL) failed!
+0025bf2c	%s:%d condition(factory != NULL && table != NULL) failed!
+0025bf68	%s:%d condition(factory != NULL && type != NULL) failed!
+0025bfa4	%s:%d condition(type == CLIP_BOARD_DATA_TYPE_TEXT) failed!
+0025c182	' %s:%d condition(factory != NULL && name != NULL) failed!
+0025c1c0	%s:%d condition(fexpr_parse(parser, &v) == RET_OK) failed!
+0025c1fc	%s:%d condition(parser != NULL && acall != NULL) failed!
+0025c238	%s:%d condition(asset != NULL && bitmap != NULL) failed!
+0025c274	%s:%d condition(im != NULL && on_event != NULL) failed!
+0025c2b0	%s:%d condition(im != NULL && im->request != NULL) failed!
+0025c2ec	%s:%d condition(l != NULL && l->destroy != NULL) failed!
+0025c328	%s:%d condition(factory != NULL && type != NULL) failed!
+0025c364	%s:%d condition(factory != NULL && args != NULL) failed!
+0025c3a0	%s:%d condition(dirty_rects != NULL && r != NULL) failed!
+0025c3dc	%s:%d condition(widget != NULL && window != NULL) failed!
+0025c418	%s:%d condition(c != NULL && font_manager != NULL) failed!
+0025c454	%s:%d condition(bitmap_check_rect(img, src_in)) failed!
+0025c4cc	%s:%d condition(canvas != NULL && bitmap != NULL) failed!
+0025c508	%s:%d condition(gradient_init(gradient) != NULL) failed!
+0025c544	%s:%d condition(gradient != NULL && wb != NULL) failed!
+0025c580	%s:%d condition(data != NULL && size > least_size) failed!
+0025c5bc	%s:%d condition(vg != NULL && vg->vt->arc != NULL) failed!
+0025c5f8	%s:%d condition(vg->vt->get_text_metrics != NULL) failed!
+0025c634	%s:%d condition(dirty_rects != NULL && r != NULL) failed!
+0025c670	%s:%d condition(win != NULL && win->vt != NULL) failed!
+0025c6ac	%s:%d condition(widget != NULL && area != NULL) failed!
+0025c6e8	%s:%d condition(params != NULL && widget != NULL) failed!
+0025c724	%s:%d condition(dirty_rects != NULL && r != NULL) failed!
+0025c760	%s:%d condition(widget != NULL && params != NULL) failed!
+0025c79c	%s:%d condition(widget != NULL && result != NULL) failed!
+0025c7d8	%s:%d condition(str != NULL && str->str != NULL) failed!
+0025c904	%s:%d condition(widget != NULL && area != NULL) failed!
+0025c940	%s:%d condition(button != NULL && widget != NULL) failed!
+0025c97c	%s:%d condition(suggest_words != NULL && c != 0) failed!
+0025c9b8	%s:%d condition(res != NULL && res->data != NULL) failed!
+0025c9f4	%s:%d condition(widget != NULL && color != NULL) failed!
+0025ca30	%s:%d condition(edit != NULL && widget != NULL) failed!
+0025ca6c	%s:%d condition(widget != NULL && edit != NULL) failed!
+0025caa8	%s:%d condition(edit != NULL && tr_tips != NULL) failed!
+0025cae4	%s:%d condition(edit != NULL && keyboard != NULL) failed!
+0025cb20	%s:%d condition(wstr_to_float(text, &v) == RET_OK) failed!
+0025cb5c	%s:%d condition(wstr_to_int(text, &v) == RET_OK) failed!
+0025cb98	%s:%d condition(combo_box != NULL && str != NULL) failed!
+0025cbd4	%s:%d condition(combo_box != NULL && edit != NULL) failed!
+0025cc10	%s:%d condition(widget != NULL && item != NULL) failed!
+0025cc4c	%s:%d condition(combo_box != NULL && iter != NULL) failed!
+0025cc88	%s:%d condition(combo_box != NULL && text != NULL) failed!
+0025ccc4	%s:%d condition(fb != NULL && fb->cwd[0] != '\0') failed!
+0025cd00	%s:%d condition(svg->header->magic == BSVG_MAGIC) failed!
+0025cd3c	%s:%d condition(node != NULL && destroy != NULL) failed!
+0025cd78	%s:%d condition(text_edit != NULL && c != NULL) failed!
+0025cdb4	%s:%d condition(text_edit != NULL && str != NULL) failed!
+0025cdf0	%s:%d condition(node->u.text.font.name != NULL) failed!
+0025ce2c	%s:%d condition(widget != NULL && duration > 0) failed!
+0025ce68	%s:%d condition(wbuffer != NULL && data != NULL) failed!
+0025cea4	%s:%d condition(rbuffer != NULL && data != NULL) failed!
+0025cee0	%s:%d condition(f != NULL && f->destroy != NULL) failed!
+0025cf1c	%s:%d condition(manager != NULL && source != NULL) failed!
+0025cf58	%s:%d condition(label != NULL && widget != NULL) failed!
+0025cf94	%s:%d condition(widget != NULL && slider != NULL) failed!
+0025cfd0	%s:%d condition(tab_button != NULL && e != NULL) failed!
+0025d00c	%s:%d condition(style != NULL && widget != NULL) failed!
+0025d048	%s:%d condition(layout != NULL && params != NULL) failed!
+0025d3b8	%s:%d condition(name != NULL && mode != NULL) failed!
+0025d738	%s:%d condition(sem_post(semaphore->sem) == 0) failed!
+0025d770	%s:%d condition(am != NULL && name != NULL) failed!
+0025d7a8	%s:%d condition(am != NULL && info != NULL) failed!
+0025d7e0	%s:%d condition(platform_prepare() == RET_OK) failed!
+0025d818	%s:%d condition(tk_init_internal() == RET_OK) failed!
+0025d850	%s:%d condition(widget != NULL && vg != NULL) failed!
+0025d888	%s:%d condition(dst != NULL && src != NULL) failed!
+0025d8c0	%s:%d condition(str != NULL && format != NULL) failed!
+0025d8f8	%s:%d condition(strlen(name) < TK_NAME_LEN) failed!
+0025d930	%s:%d condition(str != NULL && prefix != NULL) failed!
+0025d968	%s:%d condition(r != NULL && region != NULL) failed!
+0025d9a0	%s:%d condition(array != NULL && cmp != NULL) failed!
+0025d9d8	%s:%d condition(widget != NULL && win != NULL) failed!
+0025da10	%s:%d condition(widget != NULL && e != NULL) failed!
+0025da48	%s:%d condition(widget != NULL && c != NULL) failed!
+0025da80	%s:%d condition((args - str) < TK_NAME_LEN) failed!
+0025dab8	%s:%d condition(obj != NULL && code != NULL) failed!
+0025daf0	%s:%d condition(widget != NULL && vt != NULL) failed!
+0025db28	%s:%d condition(widget != NULL && p != NULL) failed!
+0025db60	%s:%d condition(wm != NULL && wm->vt != NULL) failed!
+0025db98	%s:%d condition(wm->vt->open_window != NULL) failed!
+0025dbd0	%s:%d condition(wm->vt->close_window != NULL) failed!
+0025dc08	%s:%d condition(wm->vt->set_cursor != NULL) failed!
+0025dc40	%s:%d condition(wm->vt->get_pointer != NULL) failed!
+0025dc78	%s:%d condition(wm->vt->is_animating != NULL) failed!
+0025dcb0	%s:%d condition(tag != NULL && parent != NULL) failed!
+0025dce8	%s:%d condition(impl != NULL && oom != NULL) failed!
+0025dd20	%s:%d condition(pool != NULL && impl != NULL) failed!
+0025dd58	%s:%d condition(impl != NULL && debug != NULL) failed!
+0025dd90	%s:%d condition(impl != NULL && lock != NULL) failed!
+0025ddc8	%s:%d condition(s_date_time_from_time != NULL) failed!
+0025de00	%s:%d condition(widget != NULL && win != NULL) failed!
+0025de38	%s:%d condition(path != NULL && name != NULL) failed!
+0025de70	%s:%d condition(items != NULL && name != NULL) failed!
+0025dea8	%s:%d condition(evt != NULL && info != NULL) failed!
+0025dee0	%s:%d condition(emitter != NULL && e != NULL) failed!
+0025df18	%s:%d condition(name != NULL && buff != NULL) failed!
+0025df50	%s:%d condition(imm != NULL && image != NULL) failed!
+0025df88	%s:%d condition(((new_size + 1) < avail_size)) failed!
+0025dfc0	%s:%d condition(str != NULL && text != NULL) failed!
+0025dff8	%s:%d condition(str_append(str, p) == RET_OK) failed!
+0025e030	%s:%d condition(str != NULL && wstr != NULL) failed!
+0025e068	%s:%d condition(s != NULL && s->str != NULL) failed!
+0025e0a0	%s:%d condition(v->type != VALUE_TYPE_INVALID) failed!
+0025e0d8	%s:%d condition(v->type == VALUE_TYPE_STRING) failed!
+0025e110	%s:%d condition(v->type == VALUE_TYPE_WSTRING) failed!
+0025e148	%s:%d condition(dst != NULL && src != NULL) failed!
+0025e180	%s:%d condition(v != NULL && other != NULL) failed!
+0025e1b8	%s:%d condition(v != NULL && value != NULL) failed!
+0025e1f0	%s:%d condition(widget->children->size == nr) failed!
+0025e228	%s:%d condition(children_for_layout != NULL) failed!
+0025e298	%s:%d condition(gauge != NULL && name != NULL) failed!
+0025e2d0	%s:%d condition(image_value->image != NULL) failed!
+0025e308	%s:%d condition(scroll_bar->wa_value != NULL) failed!
+0025e378	%s:%d condition(widget->w >= 2 * widget->h) failed!
+0025e3b0	%s:%d condition(tag != NULL && parent != NULL) failed!
+0025e3e8	%s:%d condition(svg_image->bsvg_asset != NULL) failed!
+0025e420	%s:%d condition(offset < asset->info->size) failed!
+0025e458	%s:%d condition(asset != NULL && am != NULL) failed!
+0025e490	%s:%d condition(buff != NULL && name != NULL) failed!
+0025e538	%s:%d condition(fm != NULL && font != NULL) failed!
+0025e570	%s:%d condition(parser->cursor > parser->str) failed!
+0025e5a8	%s:%d condition(parser != NULL && str != NULL) failed!
+0025e618	%s:%d condition(l != NULL && image != NULL) failed!
+0025e650	%s:%d condition(im != NULL && keys != NULL) failed!
+0025e688	%s:%d condition(im != NULL && text != NULL) failed!
+0025e6c0	%s:%d condition(l != NULL && l->run != NULL) failed!
+0025e6f8	%s:%d condition(am != NULL && widget != NULL) failed!
+0025e730	%s:%d condition(args != NULL && args->name[0]) failed!
+0025e768	%s:%d condition(c != NULL && c->lcd != NULL) failed!
+0025e7d8	%s:%d condition(widget != NULL && c != NULL) failed!
+0025e810	%s:%d condition(lcd != NULL && evt != NULL) failed!
+0025e848	%s:%d condition(c != NULL && c->lcd != NULL) failed!
+0025e880	%s:%d condition(c != NULL && c->font_size > 0) failed!
+0025e8b8	%s:%d condition(c != NULL && color != NULL) failed!
+0025e8f0	%s:%d condition(type < FFR_VERTEXT_TYPE_COUNT) failed!
+0025e928	%s:%d condition(nr < TK_GRADIENT_MAX_STOP_NR) failed!
+0025e960	%s:%d condition(offset >= 0 && offset <= 1) failed!
+0025e998	%s:%d condition(vg != NULL && vg->vt != NULL) failed!
+0025e9d0	%s:%d condition(str != NULL && out != NULL) failed!
+0025ea08	%s:%d condition(lcd->end_frame(lcd) == RET_OK) failed!
+0025ea40	%s:%d condition(win->vt->swap_buffer != NULL) failed!
+0025ea78	%s:%d condition(obj != NULL && other != NULL) failed!
+0025eab0	%s:%d condition(o != NULL && on_prop != NULL) failed!
+0025eae8	%s:%d condition(v != NULL && value != NULL) failed!
+0025eb20	%s:%d condition(s != NULL && s->vt != NULL) failed!
+0025eb58	%s:%d condition(STYLE_MUTABLE(other) != NULL) failed!
+0025ebc7	 %s:%d condition(widget != NULL && e != NULL) failed!
+0025ec00	%s:%d condition(widget != NULL && c != NULL) failed!
+0025ec38	%s:%d condition(str != NULL && text != NULL) failed!
+0025ec70	%s:%d condition(str != NULL && format != NULL) failed!
+0025eca8	%s:%d condition(b != NULL && bitmap != NULL) failed!
+0025ece0	%s:%d condition(widget != NULL && c != NULL) failed!
+0025ed18	%s:%d condition(edit != NULL && tips != NULL) failed!
+0025ed50	%s:%d condition(fb != NULL && top_dir != NULL) failed!
+0025ed88	%s:%d condition(format != NULL && str != NULL) failed!
+0025edc0	%s:%d condition(str != NULL && format != NULL) failed!
+0025edf8	%s:%d condition(font != NULL && text != NULL) failed!
+0025ee30	%s:%d condition(node->u.image.name != NULL) failed!
+0025ee68	%s:%d condition(h != NULL && h->vt != NULL) failed!
+0025eea0	%s:%d condition(parser != NULL && str != NULL) failed!
+0025eed8	%s:%d condition(tokenizer_has_more(tokenizer)) failed!
+0025ef10	%s:%d condition(cache != NULL && capacity > 0) failed!
+0025ef48	%s:%d condition(cache != NULL && g != NULL) failed!
+0025ef80	%s:%d condition(f != NULL && f->match != NULL) failed!
+0025f028	%s:%d condition(engine != NULL && str != NULL) failed!
+0025f060	%s:%d condition(win != NULL && widget != NULL) failed!
+0025f098	%s:%d condition(widget != NULL && win != NULL) failed!
+0025f0d0	%s:%d condition(slider != NULL && step >= 0) failed!
+0025f108	%s:%d condition(default_focused_child != NULL) failed!
+0025f140	%s:%d condition(wa != NULL && wa->vt != NULL) failed!
+0025f178	%s:%d condition(ids != NULL && evt != NULL) failed!
+0025f1b0	%s:%d condition(name != NULL && value != NULL) failed!
+0025f1e8	%s:%d condition(nv != NULL && value != NULL) failed!
+0025f220	%s:%d condition(nv != NULL && name != NULL) failed!
+0025f258	%s:%d condition(nv != NULL && other != NULL) failed!
+0025f2c7	 %s:%d condition(params != NULL && params[0]) failed!
+0025f300	%s:%d condition(params != NULL && params[0]) failed!
+0025f370	%s:%d condition(name != NULL && value != NULL) failed!
+0025f3a8	%s:%d condition(dst->format == src->format) failed!
+0025f3e0	%s:%d condition(event_source_timer != NULL) failed!
+0025f418	%s:%d condition(res != NULL && mode != NULL) failed!
+0025f99c	%s:%d condition(font->font_name != NULL) failed!
+0025fa04	%s:%d condition(path_cwd(path) == RET_OK) failed!
+0025fa38	%s:%d condition(path_exe(path) == RET_OK) failed!
+0025fa6c	%s:%d condition(str != NULL && s != NULL) failed!
+0025faa0	%s:%d condition(max_len > (len + org_len)) failed!
+0025fad4	%s:%d condition(rows > row && cols > col) failed!
+0025fb08	%s:%d condition(old_index >= 0 && nr > 0) failed!
+0025fb3c	%s:%d condition(widget->emitter != NULL) failed!
+0025fb70	%s:%d condition(widget->astyle != NULL) failed!
+0025fba4	%s:%d condition(strlen(str) < TK_NAME_LEN) failed!
+0025fbd8	%s:%d condition(widget->vt == other->vt) failed!
+0025fc0c	%s:%d condition(wm->vt->post_init != NULL) failed!
+0025fc40	%s:%d condition(fm != NULL && imm != NULL) failed!
+0025fc74	%s:%d condition(image_animation != NULL) failed!
+0025fca8	%s:%d condition(widget != NULL && v != 0) failed!
+0025fcdc	%s:%d condition(TK_TEST_BIT(v, k) != 0) failed!
+0025fd10	%s:%d condition(index < dirty_rects->nr) failed!
+0025fd44	%s:%d condition(is_dialog_opened(widget)) failed!
+0025fdac	%s:%d condition(locale_info->strs != NULL) failed!
+0025fde0	%s:%d condition(name != NULL && v != NULL) failed!
+0025fe14	%s:%d condition(str != NULL && v != NULL) failed!
+0025feb0	%s:%d condition(color_component != NULL) failed!
+0025ff18	%s:%d condition(file_browser_view != NULL) failed!
+0025ff4c	%s:%d condition(len > ANCHOR_PX_STR_LEN) failed!
+0025ff80	%s:%d condition(lang_indicator != NULL) failed!
+0025ffb4	%s:%d condition(progress_circle != NULL) failed!
+0025ffe8	%s:%d condition(rich_text_view != NULL) failed!
+0026001c	%s:%d condition(virtual_size >= widget_w) failed!
+00260050	%s:%d condition(virtual_size >= widget_h) failed!
+00260084	%s:%d condition(scroll_view->wa != NULL) failed!
+002600b8	%s:%d condition(slide_indicator != NULL) failed!
+002600ec	%s:%d condition(slide_menu->wa != NULL) failed!
+00260120	%s:%d condition(widget != NULL && v != 0) failed!
+00260188	%s:%d condition(!slide_view->animating) failed!
+002601bc	%s:%d condition(text_selector->wa != NULL) failed!
+00260494	%s:%d condition(idle_id != TK_INVALID_ID) failed!
+002604c8	%s:%d condition(im != NULL && e != NULL) failed!
+002604fc	%s:%d condition(e != NULL && text != NULL) failed!
+00260530	%s:%d condition(timer_manager() == NULL) failed!
+00260564	%s:%d condition(timer_id != TK_INVALID_ID) failed!
+00260598	%s:%d condition(index < dirty_rects->nr) failed!
+002605cc	%s:%d condition(widget_is_window(window)) failed!
+00260600	%s:%d condition(window_is_opened(window)) failed!
+002606d0	%s:%d condition(wm != NULL && c != NULL) failed!
+00260704	%s:%d condition(wm != NULL && e != NULL) failed!
+0026076c	%s:%d condition(img != NULL && r != NULL) failed!
+002607a0	%s:%d condition(c != NULL && r != NULL) failed!
+00260808	%s:%d condition(c != NULL && vg != NULL) failed!
+0026083c	%s:%d condition(vg != NULL && img != NULL) failed!
+00260870	%s:%d condition(r != NULL && dr != NULL) failed!
+002608a4	%s:%d condition(r1 != NULL && r2 != NULL) failed!
+0026090c	%s:%d condition(name != NULL && v != NULL) failed!
+00260940	%s:%d condition(index < dirty_rects->nr) failed!
+00260974	%s:%d condition(o != NULL && name != NULL) failed!
+002609a8	%s:%d condition(name != NULL && v != NULL) failed!
+002609dc	%s:%d condition(STYLE_MUTABLE(s) != NULL) failed!
+00260a10	%s:%d condition(index < dirty_rects->nr) failed!
+00260a44	%s:%d condition(str != NULL && v != NULL) failed!
+00260b48	%s:%d condition(data != NULL && b != NULL) failed!
+00260b7c	%s:%d condition(hscrollable->wa != NULL) failed!
+00260bb0	%s:%d condition(combo_box_item != NULL) failed!
+00260be4	%s:%d condition(popup && widget != NULL) failed!
+00260c18	%s:%d condition(fb != NULL && cwd != NULL) failed!
+00260c4c	%s:%d condition(fb != NULL && dir != NULL) failed!
+00260c80	%s:%d condition(month < 13 && month > 0) failed!
+00260cb4	%s:%d condition(node->u.text.text != NULL) failed!
+00260ce8	%s:%d condition(item_w > 0 && item_h > 0) failed!
+00260d1c	%s:%d condition(str != NULL && size > 0) failed!
+00260d84	%s:%d condition(dh != NULL && c != NULL) failed!
+00260e88	%s:%d condition(widget_is_window(widget)) failed!
+00260ef0	%s:%d condition(tab_button_group != NULL) failed!
+00260f24	%s:%d condition(ids != NULL && e != NULL) failed!
+00261090	%s:%d condition(magic == UI_DATA_MAGIC) failed!
+002610f8	%s:%d condition(q != NULL && r != NULL) failed!
+0026112c	%s:%d condition(event_source_idle != NULL) failed!
+002611c8	%s:%d condition(ptr != NULL && f != NULL) failed!
+00261b8c	%s:%d condition(s_system_info != NULL) failed!
+00261bbc	%s:%d condition(system_info() != NULL) failed!
+00261c4c	%s:%d condition(e->target == widget) failed!
+00261c7c	%s:%d condition(widget->vt != NULL) failed!
+00261d0c	%s:%d condition(wm->vt->paint != NULL) failed!
+00261d3c	%s:%d condition(target_widget != NULL) failed!
+00261d9c	%s:%d condition(progress_bar != NULL) failed!
+00261dcc	%s:%d condition(s_allocator != NULL) failed!
+00261dfc	%s:%d condition(dirty_rects != NULL) failed!
+00261e2c	%s:%d condition(asset_name != NULL) failed!
+00261e5c	%s:%d condition(darray->elms != NULL) failed!
+00261e8c	%s:%d condition(darray_extend(darray)) failed!
+00261eec	%s:%d condition(locale_info != NULL) failed!
+00261f1c	%s:%d condition(path != NULL && *path) failed!
+00261f4c	%s:%d condition(len <= TK_NAME_LEN) failed!
+00261f7c	%s:%d condition(candidates != NULL) failed!
+00261fac	%s:%d condition(scroll_view != NULL) failed!
+00261fdc	%s:%d condition(list_view_h != NULL) failed!
+0026200c	%s:%d condition(color_picker != NULL) failed!
+0026203c	%s:%d condition(gauge_pointer != NULL) failed!
+0026206c	%s:%d condition(hscroll_label != NULL) failed!
+0026209c	%s:%d condition(image_value != NULL) failed!
+002620cc	%s:%d condition(line_number != NULL) failed!
+0026212c	%s:%d condition(scroll_view != NULL) failed!
+0026215c	%s:%d condition(list_view_h != NULL) failed!
+0026218c	%s:%d condition(mutable_image != NULL) failed!
+002621bc	%s:%d condition(rich_text->wa != NULL) failed!
+002621ec	%s:%d condition(scroll_bar != NULL) failed!
+0026221c	%s:%d condition(scroll_view != NULL) failed!
+0026227c	%s:%d condition(slide_menu != NULL) failed!
+002622dc	%s:%d condition(slide_view != NULL) failed!
+0026230c	%s:%d condition(aswitch->wa != NULL) failed!
+0026233c	%s:%d condition(text_selector != NULL) failed!
+0026236c	%s:%d condition(time_clock != NULL) failed!
+0026239c	%s:%d condition(s_clip_board != NULL) failed!
+002623cc	%s:%d condition(wbuffername != NULL) failed!
+0026245c	%s:%d condition(args->args != NULL) failed!
+0026248c	%s:%d condition(iter->args.size >= 2) failed!
+002624bc	%s:%d condition(iter->args.size > 1) failed!
+002624ec	%s:%d condition(iter->func != NULL) failed!
+0026251c	%s:%d condition(statements != NULL) failed!
+0026257c	%s:%d condition(idle_manager != NULL) failed!
+002625ac	%s:%d condition(im->keyboard != NULL) failed!
+002625dc	%s:%d condition(theme->data != NULL) failed!
+0026260c	%s:%d condition(timer_manager != NULL) failed!
+0026263c	%s:%d condition(dirty_rects != NULL) failed!
+0026272c	%s:%d condition(native_window != NULL) failed!
+0026275c	%s:%d condition(size >= correct_size) failed!
+0026278c	%s:%d condition(dirty_rects != NULL) failed!
+002627bc	%s:%d condition(index < o->props.size) failed!
+0026281b	 %s:%d condition(dirty_rects != NULL) failed!
+0026290c	%s:%d condition(b->data_head == NULL) failed!
+0026293c	%s:%d condition(hscrollable != NULL) failed!
+0026296c	%s:%d condition(suggest_words != NULL) failed!
+0026299c	%s:%d condition(color_tile != NULL) failed!
+00262a2c	%s:%d condition(win && widget != NULL) failed!
+00262a8a	( %s:%d condition(line_numbers != NULL) failed!
+00262abc	%s:%d condition(parser->str != NULL) failed!
+00262aec	%s:%d condition(render_node != NULL) failed!
+00262b1c	%s:%d condition(wbuffer->extendable) failed!
+00262b4c	%s:%d condition(parser.obj != NULL) failed!
+00262bac	%s:%d condition(cache->items != NULL) failed!
+00262bdc	%s:%d condition(id != TK_INVALID_ID) failed!
+00262d2c	%s:%d condition(loop->base.wm != NULL) failed!
+00262d5c	%s:%d condition(loop->queue != NULL) failed!
+00262d8c	%s:%d condition(loop->mutex != NULL) failed!
+00262dec	%s:%d condition(id != TK_INVALID_ID) failed!
+00262e4c	%s:%d condition(check_button != NULL) failed!
+00262e7c	%s:%d condition(strlen(format) < 64) failed!
+00262eac	%s:%d condition(digit_clock != NULL) failed!
+00262edc	%s:%d condition(line_numbers != NULL) failed!
+00262f0c	%s:%d condition(parser->str != NULL) failed!
+00262f3c	%s:%d condition(top_window != NULL) failed!
+00262f6c	%s:%d condition(tab_button != NULL) failed!
+0026308c	%s:%d condition(idle_manager != NULL) failed!
+002630ec	%s:%d condition(timer_manager != NULL) failed!
+00263d30	%s:%d condition(semaphore != NULL) failed!
+00263e38	%s:%d condition(darray != NULL) failed!
+00263e64	%s:%d condition(vg_data != NULL) failed!
+00263e90	%s:%d condition(font_ctx != NULL) failed!
+00263ebc	%s:%d condition(sysinfo != NULL) failed!
+00263ee8	%s:%d condition(MAX_PATH > len) failed!
+00263f14	%s:%d condition(extname != NULL) failed!
+00263f6c	%s:%d condition(app_root != NULL) failed!
+00263f98	%s:%d condition(dup_exprs != NULL) failed!
+00263fc4	%s:%d condition(widget != NULL) failed!
+00263ff0	%s:%d condition(new_str != NULL) failed!
+0026401c	%s:%d condition(widget != NULL) failed!
+002640cc	%s:%d condition(len < sizeof(str)) failed!
+002640f8	%s:%d condition(widget != NULL) failed!
+00264150	%s:%d condition(window != NULL) failed!
+00264258	%s:%d condition(widget != NULL) failed!
+00264284	%s:%d condition(remove_index >= 0) failed!
+002642dc	%s:%d condition(allocator != NULL) failed!
+00264308	%s:%d condition(composite != NULL) failed!
+00264334	%s:%d condition(nanovg != NULL) failed!
+00264360	%s:%d condition(dialog != NULL) failed!
+0026438c	%s:%d condition(widget != NULL) failed!
+002643b8	%s:%d condition(widget != NULL) failed!
+002643e4	%s:%d condition(loader != NULL) failed!
+00264410	%s:%d condition(darray != NULL) failed!
+0026443c	%s:%d condition(emitter != NULL) failed!
+00264468	%s:%d condition(real_size < size) failed!
+00264494	%s:%d condition(result != NULL) failed!
+002644c0	%s:%d condition(!(obj->visiting)) failed!
+002644ec	%s:%d condition(on_prop != NULL) failed!
+00264518	%s:%d condition(temp_str != NULL) failed!
+00264544	%s:%d condition(button != NULL) failed!
+00264570	%s:%d condition(widget != NULL) failed!
+0026459c	%s:%d condition(factory != NULL) failed!
+002645f4	%s:%d condition(layout != NULL) failed!
+00264620	%s:%d condition(list_view != NULL) failed!
+0026464c	%s:%d condition(layouter != NULL) failed!
+00264678	%s:%d condition(component != NULL) failed!
+002646a4	%s:%d condition(combo_box != NULL) failed!
+002646d0	%s:%d condition(draggable != NULL) failed!
+002646fc	%s:%d condition(widget != NULL) failed!
+00264728	%s:%d condition(target != NULL) failed!
+00264780	%s:%d condition(container != NULL) failed!
+002647ac	%s:%d condition(template != NULL) failed!
+002647d8	%s:%d condition(widget != NULL) failed!
+00264804	%s:%d condition(anchor != NULL) failed!
+00264830	%s:%d condition(gif_image != NULL) failed!
+0026485c	%s:%d condition(keyboard != NULL) failed!
+00264888	%s:%d condition(line_height > 0) failed!
+002648b4	%s:%d condition(list_item != NULL) failed!
+002648e0	%s:%d condition(list_view != NULL) failed!
+00264938	%s:%d condition(list_view != NULL) failed!
+00264990	%s:%d condition(mledit != NULL) failed!
+002649e8	%s:%d condition(rich_text != NULL) failed!
+00264a14	%s:%d condition(widget != NULL) failed!
+00264a98	%s:%d condition(widget != NULL) failed!
+00264af0	%s:%d condition(target != NULL) failed!
+00264b1c	%s:%d condition(widget != NULL) failed!
+00264b74	%s:%d condition(children != NULL) failed!
+00264ba0	%s:%d condition(current != NULL) failed!
+00264c24	%s:%d condition(widget != NULL) failed!
+00264c50	%s:%d condition(active != NULL) failed!
+00264c7c	%s:%d condition(svg_image != NULL) failed!
+00264ca8	%s:%d condition(aswitch != NULL) failed!
+00264d00	%s:%d condition(option != NULL) failed!
+00264d2c	%s:%d condition(anchor != NULL) failed!
+00264d58	%s:%d condition(factory != NULL) failed!
+00264d84	%s:%d condition(create != NULL) failed!
+00264db0	%s:%d condition(assetname != NULL) failed!
+00264ddc	%s:%d condition(factory != NULL) failed!
+00264e08	%s:%d condition(filename != NULL) failed!
+00264e34	%s:%d condition(mem->data != NULL) failed!
+00264e60	%s:%d condition(memname != NULL) failed!
+00264e8c	%s:%d condition(factory != NULL) failed!
+00264eb8	%s:%d condition(filename != NULL) failed!
+00264ee4	%s:%d condition(wbuffer != NULL) failed!
+00264f10	%s:%d condition(factory != NULL) failed!
+00264f3c	%s:%d condition(args_obj != NULL) failed!
+00264f94	%s:%d condition(factory != NULL) failed!
+00264fc0	%s:%d condition(new_args != NULL) failed!
+00264fec	%s:%d condition(fscript != NULL) failed!
+00265018	%s:%d condition(parser != NULL) failed!
+00265044	%s:%d condition(func_def != NULL) failed!
+00265070	%s:%d condition(on_idle != NULL) failed!
+0026509c	%s:%d condition(loader != NULL) failed!
+002650c8	%s:%d condition(factory != NULL) failed!
+002650f4	%s:%d condition(get_time != NULL) failed!
+00265120	%s:%d condition(get_time != NULL) failed!
+0026514c	%s:%d condition(on_timer != NULL) failed!
+002651a4	%s:%d condition(animator != NULL) failed!
+002651d0	%s:%d condition(factory != NULL) failed!
+002651fc	%s:%d condition(widget != NULL) failed!
+0026535c	%s:%d condition(c->font != NULL) failed!
+002653b4	%s:%d condition(canvas != NULL) failed!
+0026540c	%s:%d condition(gradient != NULL) failed!
+00265438	%s:%d condition(gradient != NULL) failed!
+00265490	%s:%d condition(bitmap != NULL) failed!
+002654bc	%s:%d condition(widget != NULL) failed!
+00265514	%s:%d condition(widget != NULL) failed!
+00265540	%s:%d condition(widget != NULL) failed!
+0026556c	%s:%d condition(tokenizer != NULL) failed!
+002656f8	%s:%d condition(layout != NULL) failed!
+00265724	%s:%d condition(layouter != NULL) failed!
+00265750	%s:%d condition(w > 0 && h > 0) failed!
+0026577c	%s:%d condition(buffer != NULL) failed!
+002657a8	%s:%d condition(button != NULL) failed!
+002657d4	%s:%d condition(widget != NULL) failed!
+00265800	%s:%d condition(widget != NULL) failed!
+0026582c	%s:%d condition(widget != NULL) failed!
+00265858	%s:%d condition(combo_box != NULL) failed!
+00265884	%s:%d condition(widget != NULL) failed!
+002658b0	%s:%d condition(option != NULL) failed!
+002658dc	%s:%d condition(widget != NULL) failed!
+00265908	%s:%d condition(p > parser->line) failed!
+00265934	%s:%d condition(widget != NULL) failed!
+00265960	%s:%d condition(text_edit != NULL) failed!
+0026598c	%s:%d condition(new_node != NULL) failed!
+002659b8	%s:%d condition(animator != NULL) failed!
+002659e4	%s:%d condition(scroll != NULL) failed!
+00265a10	%s:%d condition(dragger != NULL) failed!
+00265a3c	%s:%d condition(animator != NULL) failed!
+00265a68	%s:%d condition(layout != NULL) failed!
+00265a94	%s:%d condition(align_h != NULL) failed!
+00265ac0	%s:%d condition(h > 0 && w > 0) failed!
+00265aec	%s:%d condition(w > 0 && h > 0) failed!
+00265b18	%s:%d condition(layouter != NULL) failed!
+00265b44	%s:%d condition(wbuffer != NULL) failed!
+00265b70	%s:%d condition(rbuffer != NULL) failed!
+00265b9c	%s:%d condition(parser != NULL) failed!
+00265d28	%s:%d condition(engine != NULL) failed!
+00265d54	%s:%d condition(engine != NULL) failed!
+00265d80	%s:%d condition(manager != NULL) failed!
+00265dac	%s:%d condition(widget != NULL) failed!
+00265dd8	%s:%d condition(layouter != NULL) failed!
+00265e04	%s:%d condition(widget != NULL) failed!
+00265e30	%s:%d condition(widget != NULL) failed!
+00265e5c	%s:%d condition(widget != NULL) failed!
+00265e88	%s:%d condition(p > parser->line) failed!
+00265eb4	%s:%d condition(overlay != NULL) failed!
+00265ee0	%s:%d condition(slider != NULL) failed!
+00265f0c	%s:%d condition(spin_box != NULL) failed!
+00265f38	%s:%d condition(widget != NULL) failed!
+00265f64	%s:%d condition(widget != NULL) failed!
+00265f90	%s:%d condition(remove_index >= 0) failed!
+00265fbc	%s:%d condition(widget != NULL) failed!
+00265fe8	%s:%d condition(window != NULL) failed!
+002660c4	%s:%d condition(animator != NULL) failed!
+002660f0	%s:%d condition(func_name != NULL) failed!
+0026611c	%s:%d condition(params != NULL) failed!
+00266148	%s:%d condition(func_name != NULL) failed!
+00266358	%s:%d condition(widget != NULL) failed!
+00266384	%s:%d condition(builder != NULL) failed!
+002663dc	%s:%d condition(builder != NULL) failed!
+00266408	%s:%d condition(parser != NULL) failed!
+00266460	%s:%d condition(source != NULL) failed!
+002664b8	%s:%d condition(manager != NULL) failed!
+002664e4	%s:%d condition(canvas != NULL) failed!
+00266510	%s:%d condition(window != NULL) failed!
+00266bac	%s:%d condition(fp != NULL) failed!
+00266bd4	%s:%d condition(name != NULL) failed!
+002671c4	%s:%d condition(win != NULL) failed!
+002671ec	%s:%d condition(ret == RET_OK) failed!
+002674bc	%s:%d condition(mutex != NULL) failed!
+00267624	%s:%d condition(ctx != NULL) failed!
+0026764c	%s:%d condition(image != NULL) failed!
+00267674	%s:%d condition(font != NULL) failed!
+0026769c	%s:%d condition(am != NULL) failed!
+002676c4	%s:%d condition(info != NULL) failed!
+0026773c	%s:%d condition(info != NULL) failed!
+00267764	%s:%d condition(loop != NULL) failed!
+0026778c	%s:%d condition(image != NULL) failed!
+002677b4	%s:%d condition(str != NULL) failed!
+0026782c	%s:%d condition(win != NULL) failed!
+00267854	%s:%d condition(wm != NULL) failed!
+0026787c	%s:%d condition(evt != NULL) failed!
+0026791c	%s:%d condition(vt != NULL) failed!
+00267944	%s:%d condition(clone != NULL) failed!
+0026796c	%s:%d condition(imm != NULL) failed!
+002679bc	%s:%d condition(find != NULL) failed!
+002679e4	%s:%d condition(top != NULL) failed!
+00267a0c	%s:%d condition(info != NULL) failed!
+00267a34	%s:%d condition(wm != NULL) failed!
+00267a84	%s:%d condition(info != NULL) failed!
+00267b24	%s:%d condition(pages != NULL) failed!
+00267b4c	%s:%d condition(idle != NULL) failed!
+00267b74	%s:%d condition(addr != NULL) failed!
+00267bec	%s:%d condition(ptr != NULL) failed!
+00267c14	%s:%d condition(r1 != NULL) failed!
+00267c3c	%s:%d condition(r2 != NULL) failed!
+00267c64	%s:%d condition(r3 != NULL) failed!
+00267c8c	%s:%d condition(vg != NULL) failed!
+00267cb4	%s:%d condition(name && *name) failed!
+00267d04	%s:%d condition(item != NULL) failed!
+00267d2c	%s:%d condition(name != NULL) failed!
+00267d54	%s:%d condition(vt != NULL) failed!
+00267d7c	%s:%d condition(dt != NULL) failed!
+00267df4	%s:%d condition(win != NULL) failed!
+00267e1c	%s:%d condition(name != NULL) failed!
+00267e44	%s:%d condition(info != NULL) failed!
+00267e6c	%s:%d condition(info != NULL) failed!
+00267e94	%s:%d condition(path != NULL) failed!
+00267ebc	%s:%d condition(items != NULL) failed!
+00267ee4	%s:%d condition(name != NULL) failed!
+00267f0c	%s:%d condition(event != NULL) failed!
+00267f34	%s:%d condition(name != NULL) failed!
+00267f5c	%s:%d condition(iter != NULL) failed!
+00267f84	%s:%d condition(name != NULL) failed!
+00267fac	%s:%d condition(cache != NULL) failed!
+00267fd4	%s:%d condition(imm != NULL) failed!
+00267ffc	%s:%d condition(image != NULL) failed!
+00268024	%s:%d condition(path != NULL) failed!
+0026804c	%s:%d condition(obj != NULL) failed!
+00268074	%s:%d condition(name != NULL) failed!
+0026809c	%s:%d condition(str != NULL) failed!
+002680c4	%s:%d condition(end != NULL) failed!
+002680ec	%s:%d condition(data != NULL) failed!
+00268114	%s:%d condition(im != NULL) failed!
+0026813c	%s:%d condition(item != NULL) failed!
+002681b4	%s:%d condition(child != NULL) failed!
+00268254	%s:%d condition(info != NULL) failed!
+002682a4	%s:%d condition(gauge != NULL) failed!
+002682cc	%s:%d condition(image != NULL) failed!
+002682f4	%s:%d condition(speed >= 0) failed!
+00268344	%s:%d condition(iter != NULL) failed!
+0026836c	%s:%d condition(info != NULL) failed!
+00268394	%s:%d condition(kv != NULL) failed!
+002683bc	%s:%d condition(image != NULL) failed!
+0026840c	%s:%d condition(timer != NULL) failed!
+0026845c	%s:%d condition(evt != NULL) failed!
+002684ac	%s:%d condition(evt != NULL) failed!
+00268524	%s:%d condition(ret == RET_OK) failed!
+002686b4	%s:%d condition(idle != NULL) failed!
+002687a4	%s:%d condition(info != NULL) failed!
+002687cc	%s:%d condition(item != NULL) failed!
+002687f4	%s:%d condition(cl != NULL) failed!
+0026881c	%s:%d condition(kv != NULL) failed!
+00268844	%s:%d condition(item != NULL) failed!
+0026886c	%s:%d condition(file != NULL) failed!
+00268894	%s:%d condition(mem != NULL) failed!
+002688bc	%s:%d condition(item != NULL) failed!
+002688e4	%s:%d condition(file != NULL) failed!
+0026890c	%s:%d condition(item != NULL) failed!
+0026895c	%s:%d condition(event != NULL) failed!
+00268c54	%s:%d condition(fm != NULL) failed!
+00268c7c	%s:%d condition(func != NULL) failed!
+00268ca4	%s:%d condition(name != NULL) failed!
+00268ccc	%s:%d condition(acall != NULL) failed!
+00268cf4	%s:%d condition(ret == RET_OK) failed!
+00268d1c	%s:%d condition(error != NULL) failed!
+00268d44	%s:%d condition(expr != NULL) failed!
+00268d6c	%s:%d condition(obj != NULL) failed!
+00268d94	%s:%d condition(call != NULL) failed!
+00268de4	%s:%d condition(idle != NULL) failed!
+00268e34	%s:%d condition(im != NULL) failed!
+00268e84	%s:%d condition(im != NULL) failed!
+00268efc	%s:%d condition(loop != NULL) failed!
+00268f24	%s:%d condition(item != NULL) failed!
+00268f74	%s:%d condition(theme != NULL) failed!
+00268f9c	%s:%d condition(data != NULL) failed!
+00268fc4	%s:%d condition(timer != NULL) failed!
+00268fec	%s:%d condition(info != NULL) failed!
+00269014	%s:%d condition(timer != NULL) failed!
+00269064	%s:%d condition(am != NULL) failed!
+0026908c	%s:%d condition(iter != NULL) failed!
+002690b4	%s:%d condition(item != NULL) failed!
+00269104	%s:%d condition(iter != NULL) failed!
+0026912c	%s:%d condition(wa != NULL) failed!
+0026917c	%s:%d condition(fps != NULL) failed!
+00269244	%s:%d condition(wm != NULL) failed!
+0026926c	%s:%d condition(ret == RET_OK) failed!
+002692bc	%s:%d condition(bidi != NULL) failed!
+002692e4	%s:%d condition(ret == RET_OK) failed!
+0026930c	%s:%d condition(token != NULL) failed!
+00269334	%s:%d condition(str != NULL) failed!
+0026935c	%s:%d condition(vg != NULL) failed!
+00269384	%s:%d condition(str != NULL) failed!
+002693d4	%s:%d condition(lcd != NULL) failed!
+002693fc	%s:%d condition(nr < 10240) failed!
+0026944c	%s:%d condition(win != NULL) failed!
+00269474	%s:%d condition(nv != NULL) failed!
+0026949c	%s:%d condition(obj != NULL) failed!
+002694c4	%s:%d condition(dup != NULL) failed!
+002694ec	%s:%d condition(item != NULL) failed!
+00269514	%s:%d condition(iter != NULL) failed!
+0026953c	%s:%d condition(style != NULL) failed!
+00269564	%s:%d condition(bin != NULL) failed!
+0026958c	%s:%d condition(witer != NULL) failed!
+002695b4	%s:%d condition(wa != NULL) failed!
+002695dc	%s:%d condition(r1 != NULL) failed!
+00269604	%s:%d condition(r2 != NULL) failed!
+0026962c	%s:%d condition(r3 != NULL) failed!
+00269654	%s:%d condition(str != NULL) failed!
+00269794	%s:%d condition(ui != NULL) failed!
+00269834	%s:%d condition(info != NULL) failed!
+00269884	%s:%d condition(edit != NULL) failed!
+002698ac	%s:%d condition(timer != NULL) failed!
+002698d4	%s:%d condition(edit != NULL) failed!
+00269924	%s:%d condition(win != NULL) failed!
+0026994c	%s:%d condition(popup != NULL) failed!
+00269974	%s:%d condition(fb != NULL) failed!
+0026999c	%s:%d condition(fs != NULL) failed!
+002699c4	%s:%d condition(dir != NULL) failed!
+002699ec	%s:%d condition(iter != NULL) failed!
+00269a3c	%s:%d condition(node != NULL) failed!
+00269a64	%s:%d condition(slist != NULL) failed!
+00269a8c	%s:%d condition(bidi != NULL) failed!
+00269ab4	%s:%d condition(font_size > 0) failed!
+00269adc	%s:%d condition(rows != NULL) failed!
+00269b04	%s:%d condition(impl != NULL) failed!
+00269b2c	%s:%d condition(im != NULL) failed!
+00269ba4	%s:%d condition(node != NULL) failed!
+00269bcc	%s:%d condition(next != NULL) failed!
+00269bf4	%s:%d condition(node != NULL) failed!
+00269c1c	%s:%d condition(name != NULL) failed!
+00269c44	%s:%d condition(next != NULL) failed!
+00269c6c	%s:%d condition(str != NULL) failed!
+00269cbc	%s:%d condition(prop != NULL) failed!
+00269ce4	%s:%d condition(data != NULL) failed!
+00269d34	%s:%d condition(dh != NULL) failed!
+00269da9	M# %s:%d condition(cache != NULL) failed!
+00269dd4	%s:%d condition(idle != NULL) failed!
+0026a02c	%s:%d condition(data != NULL) failed!
+0026a07c	%s:%d condition(loop != NULL) failed!
+0026a0a4	%s:%d condition(xm != NULL) failed!
+0026a0cc	%s:%d condition(nw != NULL) failed!
+0026a0f4	%s:%d condition(iter != NULL) failed!
+0026a11c	%s:%d condition(timer != NULL) failed!
+0026a16c	%s:%d condition(win != NULL) failed!
+0026a194	%s:%d condition(info != NULL) failed!
+0026a1bc	%s:%d condition(image != NULL) failed!
+0026a20c	%s:%d condition(font_size > 0) failed!
+0026a234	%s:%d condition(label != NULL) failed!
+0026a25c	%s:%d condition(index >= 0) failed!
+0026a284	%s:%d condition(view != NULL) failed!
+0026a2ac	%s:%d condition(wa != NULL) failed!
+0026a2d4	%s:%d condition(wa != NULL) failed!
+0026a2fc	%s:%d condition(ids != NULL) failed!
+0026a324	%s:%d condition(info != NULL) failed!
+0026a39c	%s:%d condition(nv != NULL) failed!
+0026a3ec	%s:%d condition(data != NULL) failed!
+0026a414	%s:%d condition(style != NULL) failed!
+0026a43c	%s:%d condition(prop2 != NULL) failed!
+0026a644	%s:%d condition(capacity > 1) failed!
+0026a694	%s:%d condition(vg != NULL) failed!
+0026a6bc	%s:%d condition(was != NULL) failed!
+0026a784	%s:%d condition(data != NULL) failed!
+0026b4c0	%s:%d condition(p != NULL) failed!
+0026b550	%s:%d condition(c != NULL) failed!
+0026b628	%s:%d condition(e != NULL) failed!
+0026b694	%s:%d condition(t != NULL) failed!
+0026b748	%s:%d condition(id >= 0) failed!
+0026b820	%s:%d condition(emitter) failed!
+0026b868	%s:%d condition(s != NULL) failed!
+0026b88c	%s:%d condition(v != NULL) failed!
+0026b988	%s:%d condition(l != NULL) failed!
+0026bb5c	%s:%d condition(nr > 0) failed!
+0026bb80	%s:%d condition(min < max) failed!
+0026bba4	%s:%d condition(w != NULL) failed!
+0026bca0	%s:%d condition(v != NULL) failed!
+0026be2c	%s:%d condition(t != NULL) failed!
+0026be50	%s:%d condition(a != NULL) failed!
+0026bfb8	%s:%d condition(len > 2) failed!
+0026c06c	%s:%d condition(e != NULL) failed!
+0026c090	%s:%d condition(g != NULL) failed!
+0026c0b4	%s:%d condition(f != NULL) failed!
+0026c263	 %s:%d condition(v != NULL) failed!
+0026c288	%s:%d condition(t != NULL) failed!
+0026c2ac	%s:%d condition(l != NULL) failed!
+0026c4c8	%s:%d condition(c != NULL) failed!
+0026c5a0	%s:%d condition(p != NULL) failed!
+0026c60c	%s:%d condition(r != NULL) failed!
+0026c678	%s:%d condition(o != NULL) failed!
+0026c708	%s:%d condition(s != NULL) failed!
+0026c990	%s:%d condition(l != NULL) failed!
+0026c9fc	%s:%d condition(b != NULL) failed!
+0026ca44	%s:%d condition(c != NULL) failed!
+0026cab0	%s:%d condition(len > 6) failed!
+0026cad4	%s:%d condition(wday < 7) failed!
+0026caf8	%s:%d condition(m != NULL) failed!
+0026cb40	%s:%d condition(c != NULL) failed!
+0026cb88	%s:%d condition(text_edit) failed!
+0026cbd0	%s:%d condition(v != NULL) failed!
+0026cc60	%s:%d condition(l != NULL) failed!
+0026cd5c	%s:%d condition(h != NULL) failed!
+0026cdec	%s:%d condition(h != NULL) failed!
+0026ce10	%s:%d condition(f != NULL) failed!
+0026d008	%s:%d condition(l != NULL) failed!
+0026d050	%s:%d condition(c != NULL) failed!
+0026d1b8	%s:%d condition(b != NULL) failed!
+0026d2fc	%s:%d condition(q != NULL) failed!
+0026d368	%s:%d condition(f != NULL) failed!
+0026d38c	%s:%d condition(size > 0) failed!
+00270b70	%s:%d condition(w > 0) failed!
+00271170	%s:%d %s -- assertion failed

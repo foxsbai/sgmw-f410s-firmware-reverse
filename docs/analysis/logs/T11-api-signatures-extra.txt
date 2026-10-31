@@ -1,0 +1,31 @@
+# T11 非 condition 的 AWTK 断言/格式串
+# 说明：块内偏移（+0x40000 = 文件偏移，+0x20000000 = vaddr）
+
+## A. 非 condition 的断言/表达式串
+# 偏移	原文
+00255184	org != NULL && replace != NULL && replace_with != NULL not satisfied.
+0025e5e0	args->args[0].type == VALUE_TYPE_STRING not satisfied.
+0026254c	org != NULL && target != NULL not satisfied.
+0026f6b0	args->size > 0 not satisfied.
+0026f6d0	args->size == 1 not satisfied.
+0026f6f0	args->size >= 1 not satisfied.
+0026f710	args->size >= 2 not satisfied.
+0026f730	args->size > 1 not satisfied.
+0026f750	args->size == 2 not satisfied.
+0026f770	format != NULL not satisfied.
+0026f790	args->size == 3 not satisfied.
+00271170	%s:%d %s -- assertion failed
+00274228	strs != NULL not satisfied.
+00274244	name != NULL not satisfied.
+00274260	assert failed at: (%d %d)
+0027427c	org != NULL not satisfied.
+
+## B. AWTK 相关格式串（含 % 或 tk_sscanf/[warn]）
+# 偏移	原文
+0024f1ac	[warn] asset name max length is %d , so old name : "%s" format to new name : "%s" ! 
+00253f84	tk_sscanf(region, "grid(%d,%d,%d,%d)", &rows, &cols, &row, &col) == 4
+0025b3b0	tk_sscanf(region, "xywh(%d,%d,%d,%d)", &x, &y, &w, &h) == 4
+00263f40	!!!Asset [name=%s type=%s] not exist!!!
+00271f7c	ERR: %s, Invalid lcd(NULL)
+00277058	ERR: %s, lcd == NULL
+00278dc8	invalid bsvg asset: %s

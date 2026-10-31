@@ -1,0 +1,52 @@
+# rel_path	category	offset	引入/存在版本[推测]	置信度	说明
+3rd/gpinyin/src/dicttrie.cpp	awtk_3rd	0024a338	1.5+（输入法集成）	中	AWTK 捆绑的 Google 拼音
+3rd/gpinyin/src/lpicache.cpp	awtk_3rd	0024a3cc	1.5+（输入法集成）	中	同上
+3rd/gpinyin/src/matrixsearch.cpp	awtk_3rd	00249c34	1.5+（输入法集成）	中	同上
+3rd/gpinyin/src/spellingtrie.cpp	awtk_3rd	00249ccc	1.5+（输入法集成）	中	同上
+3rd/libunibreak/linebreak.c	awtk_3rd	0024a210	1.5/1.6+（换行算法）	中	同上
+3rd/libunibreak/unibreakdef.c	awtk_3rd	00249dfc	1.5/1.6+（换行算法）	中	libunibreak 集成
+3rd/libunibreak/wordbreak.c	awtk_3rd	0024a2a4	1.5/1.6+（换行算法）	中	同上
+3rd/xm/src/vgcanvas_nanovg_vg.c	awtk_3rd	0024980c	非上游文件	高	AWTK 3rd/xm 厂商后端（nanovg 字体 + Vivante OpenVG），不能用于对上游定版
+nanovg/fontstash.h	nanovg	00230260	随 nanovg 打包	高	字体图集头，同上
+nanovg/stb_truetype.h	nanovg	00230084	随 nanovg 打包	高	字体光栅化头，版本随 nanovg 而非 AWTK
+src/awtk_global.c	awtk_core	0024a850	1.0+	高	全局初始化/主循环入口，1.0 起就有
+src/base/asset_loader_default.c	awtk_core	002498a4	1.5+（asset_loader 抽象引入后）	中	asset_loader_* 抽象是 1.5 时代重构
+src/base/assets_manager.c	awtk_core	00249fc0	1.0+（1.5 后按 theme/ratio/subpath 重构）	中	文件本身很早，但断言里的 build_asset_filename 为重构后形态
+src/base/bitmap.c	awtk_core	0024ab0c	1.0+	高	位图，1.0 起
+src/base/canvas.c	awtk_core	0024aa80	1.0+	高	画布基类，1.0 起
+src/base/canvas_offline.inc	awtk_core	0024a17c	1.5/1.6（离线画布）	低	canvas_offline 实现片段
+src/base/system_info.c	awtk_core	0024a580	1.5+	低	设备/系统信息
+src/base/text_edit.c	awtk_core	0024ad3c	1.4/1.5 从 edit 拆出	低	文本编辑逻辑拆分
+src/base/widget.c	awtk_core	0024a968	1.0+	高	控件基类，1.0 起
+src/base/window_manager.c	awtk_core	0024a054	1.0+	中	文件本身很早，后期与 default 实现拆分
+src/blend/image_g2d.c	awtk_core	0024a610	1.7/1.8	低	G2D 硬件加速 blend
+src/ext_widgets/file_browser/file_browser.c	awtk_core	002464d0	1.5+	中	文件浏览器控件
+src/ext_widgets/keyboard/candidates.c	awtk_core	00246938	1.5+	中	输入法候选词，和 gpinyin 一起出现
+src/ext_widgets/mledit/mledit.c	awtk_core	0024993c	1.4+	中	多行编辑控件，较早期的 ext_widgets
+src/ext_widgets/scroll_view/children_layouter_list_view.c	awtk_core	00246020	1.6+	中	list_view 专用 children layouter
+src/ext_widgets/scroll_view/scroll_bar.c	awtk_core	00247798	1.2 前后	低	滚动条，早期 ext_widgets
+src/layouters/children_layouter_default.c	awtk_core	00246574	1.0+（目录后重组）	中	早期在 src/base，layouters/ 目录为后期重构
+src/layouters/self_layouter_default.c	awtk_core	00248058	1.0+	高	默认 self layouter
+src/layouters/self_layouter_menu.c	awtk_core	00249770	1.2 前后	低	菜单弹出定位 layouter，早期文件
+src/svg/bsvg_draw.c	awtk_core	0024acb0	1.7+（bsvg 二进制 SVG）	中	SVG/bsvg 渲染
+src/svg/svg_path.c	awtk_core	0024adc8	1.7+	中	SVG 子系统
+src/svg/svg_shape.c	awtk_core	0024ae54	1.7+	中	SVG 子系统
+src/tkc/fscript.c	awtk_core	0024a9f4	1.6+	高	FScript 脚本引擎，1.6 引入
+src/tkc/general_factory.h	awtk_core	002496d4	1.7/1.8（通用工厂重构）	低	general_factory 模板
+src/tkc/mem_allocator_composite.h	awtk_core	00246388	1.7/1.8（内存分配器重构）	中	同上
+src/tkc/mem_allocator_lock.h	awtk_core	00249638	1.7/1.8（内存分配器重构）	中	mem_allocator 多实现体系
+src/tkc/mem_pool.h	awtk_core	0024a0e8	1.0+	中	内存池
+src/tkc/tck_utils.c	awtk_core	0024a8dc	1.6+（tkc/ 目录拆分）	中	文件名拼写固定为 tck_utils，是 tkc 重构产物
+src/tkc/utf8.c	awtk_core	0024b100	1.0+（1.6 前后移入 tkc/）	中	UTF-8 工具
+src/tkc/value.c	awtk_core	0024aee0	1.0+（1.6 前后移入 tkc/）	中	值类型
+src/ui_loader/ui_loader_xml.c	awtk_core	00249b9c	1.0+	高	XML UI 加载器，最早期就有
+src/widgets/button.c	awtk_core	0024ab98	1.0+	高	button 控件，1.0 起
+src/widgets/edit.c	awtk_core	0024ac24	1.0+	高	edit 控件，1.0 起
+src/window_animators/window_animator_common.c	awtk_core	002462e0	1.6/1.7（窗口动画重构）	中	把各动画公共逻辑抽出的新文件
+src/window_manager/window_manager_default.c	awtk_core	0024642c	1.6/1.7（WM 抽象拆分）	中	window_manager.c + default 实现拆分
+
+# ===== 汇总 =====
+# 下限：[推测] fscript.c + tkc/ + children_layouter_list_view + asset_loader_default + canvas_offline ⇒ 不早于 1.5/1.6
+# 高版本特征：[推测] svg/(bsvg) + image_g2d + window_manager_default + window_animator_common + mem_allocator_composite/lock + general_factory
+# 结论：1.7.x–1.8.x，主候选 1.8.x（置信度 中；离线知识，未联网核对 tag）
+# 不确定性：若上述重构在 1.6.x 已存在则 1.6.x 不能排除；厂商私有 3rd/xm 无法对上游定版

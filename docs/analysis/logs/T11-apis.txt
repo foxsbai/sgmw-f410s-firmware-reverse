@@ -1,0 +1,1368 @@
+# T11: 特定 AWTK API 的存在性与调用约定
+# 对象: extracted/instrument/v1_09/update.bin 主固件块 @0x40000, 2671335 B; vaddr = 0x20000000 + 块内偏移
+# 工具: scripts/t11_apis.py + capstone 5.0.7 (ARM/A32); 全程本地静态分析, 未联网
+# 标注: [实测]=二进制/字符串直接可见; [推测]=由模式推断, 需版本比对确认
+
+==============================================================================
+## 0. 结论摘要
+==============================================================================
+
+### 0.1 存在性 (实测)
+本固件 AWTK 断言宏使用 __FUNCTION__ (不是 __FILE__) 作为 "%s:%d" 的 %s 实参,
+因此常量区里的裸函数名就是"函数是否被编译进来"的直接证据。逐项结论:
+
+[存在] theme_set_theme_data     入口 0x2017b17c  2 参数 (theme, data)
+[存在] theme_find_style         入口 0x2017af90  4 参数 (theme, widget_type, name, state)
+                               返回 style_t* (非 ret_t), 见 §6
+[存在] widget_get_window_theme  入口 0x2014f390  3 参数 (widget, win_theme*, default_theme*)
+                               该函数体无断言故无裸名; 3 处调用点实测 3 实参;
+                               内部属性名为 "theme_obj"/"default_theme_obj" (见 §9 P10)
+[存在] assets_manager_build_asset_filename 入口 0x200a6308  8 参数
+       (am, path, size, theme, ratio, subpath, name, extname)
+[存在] assets_manager_set_theme 入口 0x200a729c  2 参数 (am, theme)  [实测: 调用点 r0/r1]
+[存在] tk_init                  入口 0x2016654c  5 参数
+       (w, h, app_type, app_name, app_root)  [实测: r0-r3 + 第5参数在 [sp,#0x18]]
+[不存在] widget_set_theme        零字符串、零断言引用;
+       但全局 setter 存在: theme_set(theme_default_create(NULL)) (1 参数),
+       theme_default_create(data) (1 参数) —— 见 §4.1
+[不存在] assets_manager_set_res_root  零字符串 (但 assets_manager_get_res_root 存在, 1 参数)
+[不存在] image_manager_set_theme      零字符串; 全局 setter 存在:
+       image_manager_set(image_manager_create()) (1 参数) (见 §4.1)
+       image_manager_set_assets_manager (存在)
+[不存在] ui_loader_bin           零字符串; 同名"二进制 UI 加载"改由
+       ui_loader_load_default (存在) / ui_loader_load (存在) 承担;
+       实测 "magic == UI_DATA_MAGIC" 断言所在函数就是 ui_loader_load_default
+       (vaddr 0x201c2bb8), 即 .bin 魔数 0x11221212 由该函数校验 (见 §7)
+[不存在] ui_loader_json          零字符串、无 ui_loader_json.c 源路径 ->
+       本镜像未链接 JSON 加载器 (源码里是否还有该文件需版本比对)
+[仅文件] ui_loader_xml           函数名不存在; 但源路径 ...\ui_loader_xml.c 存在,
+       函数 ui_loader_load_xml 存在 -> XML 加载器编译进去了, 只是不叫 ui_loader_xml
+[不存在] tk_run                  零字符串; 但 main_loop_init / main_loop_run 存在 (见 §7)
+
+注意: 本镜像是链接产物。若构建使用 --gc-sections, 未被引用的函数会被整段丢弃,
+      此时"字符串不存在"只能证明"未链接进本镜像", 不能单独证明"源码中不存在"。
+      对本任务最硬的一条是 ui_loader_bin: 既然本机确实加载 .bin UI, 而镜像里
+      承担该职责的是 ui_loader_load_default(含 magic==UI_DATA_MAGIC 断言),
+      可判定本版本中"二进制加载器"不叫 ui_loader_bin。其余"不存在"项按 [推测] 处理。
+
+### 0.2 通配组 (widget_animator_* / window_animator_* / locale_info_*)
+前缀组成员均在 §2/§3 逐条列出地址与参数。要点 [实测]:
+  widget_animator_init(animator, widget, duration, delay, easing)  = 5 参数 (源码断言原文)
+  widget_animator_create(widget, params)                           = 2 参数 (源码断言原文)
+  window_animator_factory_create()                                 = 0 参数 (源码断言原文)
+  widget_animator_manager_create()                                 = 0 参数 (源码断言原文)
+  locale_info_create(NULL, NULL)                                   = 2 参数 (源码断言原文)
+  locale_info_set(locale_info_create(NULL, NULL))                  = 1 参数 (源码断言原文)
+  window_animator_factory_set(window_animator_factory_create())    = set 1 参数 / create 0 参数
+  widget_animator_manager_set(widget_animator_manager_create())    = set 1 参数 / create 0 参数
+  (以上 set 函数本身无断言裸名, 但断言消息串原文可见其 1 实参调用)
+
+
+==============================================================================
+## 1. 方法与证据链
+==============================================================================
+A. 裸名 -> 函数入口:
+   常量区字符串 "foo" 的 vaddr V=0x20000000+off; 在镜像中找 4 字节字面量槽 == V;
+   找读取该槽的 `ldr r1,[pc,#imm]` (断言宏的 __FUNCTION__ 实参); 自该处向前
+   找最近的 `push {..,lr}` 即函数入口。§2 列出完整 xref 链。
+B. 断言消息串 -> 条件调用:
+   断言宏消息串 `%s:%d condition(f(a,b) == RET_OK) failed!` 的地址被
+   `ldr r0,[pc,#imm]` 装载; 代码形态为 `bl f; cmp r0,#0; bCC; bl log_get_level;
+   ...; ldr r1,=__FUNCTION__; ldr r0,=消息串; blx log_impl`。
+   因此从消息串 ldr 往前找 `bl + cmp r0,#0` 即可定位 f 的真实地址 (§4.1)。
+   (仅当调用紧邻条件判断时采信; 复杂表达式不采信, 以裸名地址为准)
+C. 参数个数:
+   - 源级: 断言消息串里的实参文本 (最可信);
+   - 序言: 函数入口 r0-r3 "读前写" + `ldr rX,[sp,#>=frame]` 的栈参数;
+   - 调用点: 直接 BL 前后 r0-r3 与 [sp,#k] 装载。
+   本库为优化构建(寄存器分配 + 内联), 无断言的函数只能靠序言/调用点推断, 置信度标 [推测];
+   但被调用点的显式寄存器装载通常可靠。
+
+
+==============================================================================
+## 2. 存在性总表（名字 / 裸名 / 断言中出现 / 判定）
+==============================================================================
+名字	裸__FUNCTION__串	断言消息中出现	判定
+theme_set_theme_data	0x2795a8	0	存在(有断言)
+theme_find_style	0x27eeb4	0	存在(有断言)
+widget_get_window_theme	-	2	存在(无断言/仅被调用)
+widget_set_theme	-	0	不存在
+assets_manager_build_asset_filename	0x26b478	2	存在(有断言)
+assets_manager_set_theme	0x272708	0	存在(有断言)
+assets_manager_set_res_root	-	0	不存在
+image_manager_set_theme	-	0	不存在
+ui_loader_bin	-	0	不存在
+ui_loader_xml	-	1	仅出现在文本/路径
+ui_loader_json	-	0	不存在
+tk_init	0x288694	0	存在(有断言)
+tk_run	-	0	不存在
+widget_animator_create	0x279e00	1	存在(有断言)
+widget_animator_destroy	0x27a898	0	存在(有断言)
+widget_animator_init	0x27a820	3	存在(有断言)
+widget_animator_manager_add	0x2743e8	0	存在(有断言)
+widget_animator_manager_create	0x26f8f0	1	存在(有断言)
+widget_animator_manager_deinit	0x26f930	0	存在(有断言)
+widget_animator_manager_destroy	0x26f950	0	存在(有断言)
+widget_animator_manager_exec	0x26f990	0	存在(有断言)
+widget_animator_manager_find	0x26f9b0	0	存在(有断言)
+widget_animator_manager_init	0x26f910	0	存在(有断言)
+widget_animator_manager_remove	0x26f970	0	存在(有断言)
+widget_animator_manager_remove_all	0x26c2f4	0	存在(有断言)
+widget_animator_manager_time_elapse	0x26c2d0	0	存在(有断言)
+widget_animator_on	0x27fc88	0	存在(有断言)
+widget_animator_pause	0x27a868	0	存在(有断言)
+widget_animator_prop2_create	0x270e10	0	存在(有断言)
+widget_animator_prop2_set_params	0x26d14c	0	存在(有断言)
+widget_animator_prop2_update	0x270df0	0	存在(有断言)
+widget_animator_prop_create	0x275204	0	存在(有断言)
+widget_animator_prop_set_params	0x270750	0	存在(有断言)
+widget_animator_prop_update	0x2751e8	0	存在(有断言)
+widget_animator_scroll_create	0x270730	0	存在(有断言)
+widget_animator_scroll_set_params	0x26cbf4	0	存在(有断言)
+widget_animator_scroll_update	0x270710	0	存在(有断言)
+widget_animator_set_destroy_when_done	0x269c94	0	存在(有断言)
+widget_animator_set_name	0x2751b0	0	存在(有断言)
+widget_animator_set_repeat	0x2751cc	0	存在(有断言)
+widget_animator_set_time_scale	0x2706f0	0	存在(有断言)
+widget_animator_set_yoyo	0x275194	0	存在(有断言)
+widget_animator_start	0x27a838	0	存在(有断言)
+widget_animator_stop	0x27a850	0	存在(有断言)
+widget_animator_time_elapse	0x275178	0	存在(有断言)
+widget_animator_update	0x27a880	0	存在(有断言)
+window_animator_begin_frame	0x275894	1	存在(有断言)
+window_animator_create	0x27af40	0	存在(有断言)
+window_animator_create_for_close	0x26c33c	0	存在(有断言)
+window_animator_create_for_open	0x26fa50	0	存在(有断言)
+window_animator_create_impl	0x274404	0	存在(有断言)
+window_animator_destroy	0x27af10	0	存在(有断言)
+window_animator_draw_curr_window	0x26d0e0	1	存在(有断言)
+window_animator_draw_prev_window	0x26d0bc	1	存在(有断言)
+window_animator_end_frame	0x2758b0	1	存在(有断言)
+window_animator_factory_create	0x26f9d0	1	存在(有断言)
+window_animator_factory_create_animator	0x2690dc	0	存在(有断言)
+window_animator_factory_deinit	0x26fa10	0	存在(有断言)
+window_animator_factory_destroy	0x26fa30	0	存在(有断言)
+window_animator_factory_init	0x26f9f0	0	存在(有断言)
+window_animator_factory_register	0x26c318	0	存在(有断言)
+window_animator_fade_create	0x2758cc	0	存在(有断言)
+window_animator_init	0x27af28	0	存在(有断言)
+window_animator_slide_create	0x2710b0	0	存在(有断言)
+window_animator_update	0x27aef8	0	存在(有断言)
+window_animator_update_percent	0x270c50	1	存在(有断言)
+locale_info_change	0x27dd98	0	存在(有断言)
+locale_info_create	0x27dd70	1	存在(有断言)
+locale_info_deinit	0x27ddac	0	存在(有断言)
+locale_info_destroy	0x27ddc0	0	存在(有断言)
+locale_info_get_assets_manager	0x26ea70	0	存在(有断言)
+locale_info_init	0x27dd84	0	存在(有断言)
+locale_info_off	0x282820	0	存在(有断言)
+locale_info_on	0x282810	0	存在(有断言)
+locale_info_tr	0x282800	0	存在(有断言)
+locale_info_set	-	1	存在(无断言/仅被调用)
+system_info_init	0x27d12c	1	存在(有断言)
+tk_init_internal	0x27d1cc	1	存在(有断言)
+tk_mem_init_stage2	0x27d960	1	存在(有断言)
+platform_prepare	-	1	存在(无断言/仅被调用)
+theme_set	-	1	存在(无断言/仅被调用)
+image_manager_set	-	1	存在(无断言/仅被调用)
+theme_default_create	0x2795c0	1	存在(有断言)
+ui_loader_load	0x283ef0	0	存在(有断言)
+ui_loader_load_default	0x27b1b0	0	存在(有断言)
+ui_loader_load_xml	0x280480	0	存在(有断言)
+ui_loader_load_widget_with_parent	0x26c9b4	0	存在(有断言)
+theme_get_style_type	0x279590	0	存在(有断言)
+theme_destroy	0x283890	0	存在(有断言)
+assets_manager_get_res_root	0x2726b4	0	存在(有断言)
+image_manager_set_assets_manager	0x26b844	0	存在(有断言)
+main_loop_run	0x283840	0	存在(有断言)
+main_loop_init	0x283880	0	存在(有断言)
+
+==============================================================================
+## 3. 裸名 -> 字面量槽 -> ldr 用户 -> 函数入口（实测 xref 链）
+==============================================================================
+名字	名字串	槽	ldr用户(vaddr)	入口(vaddr)	入口前4B	直接BL调用点数
+theme_set_theme_data	0x2795a8	0x17b2e4	0x2017b198	0x2017b17c	0280bde8	1
+theme_set_theme_data	0x2795a8	0x17b2e4	0x2017b1dc	0x2017b17c	0280bde8	1
+theme_find_style	0x27eeb4	0x17b2cc	0x2017afbc	0x2017af90	1080bde8	6
+theme_find_style	0x27eeb4	0x17b2cc	0x2017b024	0x2017af90	1080bde8	6
+assets_manager_build_asset_filename	0x26b478	0x0a71f0	0x200a634c	0x200a6308	58510a20	2
+assets_manager_set_theme	0x272708	0x0a7a80	0x200a72bc	0x200a729c	00000000	2
+tk_init	0x288694	0x1668e4	0x20166580	0x2016654c	1080bde8	1
+tk_init	0x288694	0x1668e4	0x201665b0	0x2016654c	1080bde8	1
+tk_init	0x288694	0x1668e4	0x20166610	0x2016654c	1080bde8	1
+tk_init	0x288694	0x1668e4	0x20166648	0x2016654c	1080bde8	1
+widget_animator_create	0x279e00	0x17bd70	0x2017ba78	0x2017ba34	746f0000	1
+widget_animator_create	0x279e00	0x17bd70	0x2017bb24	0x2017ba34	746f0000	1
+widget_animator_create	0x279e00	0x17bd70	0x2017bbe0	0x2017ba34	746f0000	1
+widget_animator_create	0x279e00	0x17bd70	0x2017bc60	0x2017ba34	746f0000	1
+widget_animator_destroy	0x27a898	0x1a795c	0x201a78b4	0x201a7888	0280bde8	10
+widget_animator_init	0x27a820	0x1a791c	0x201a7008	0x201a6fdc	0280bde8	3
+widget_animator_manager_add	0x2743e8	0x17c47c	0x2017bfec	0x2017bfcc	1080bde8	1
+widget_animator_manager_add	0x2743e8	0x17c47c	0x2017c018	0x2017bfcc	1080bde8	1
+widget_animator_manager_create	0x26f8f0	0x17c46c	0x2017be80	0x2017be78	1eff2fe1	1
+widget_animator_manager_deinit	0x26f930	0x17c474	0x2017bf58	0x2017bf3c	1080bde8	1
+widget_animator_manager_destroy	0x26f950	0x17c478	0x2017bf9c	0x2017bf7c	0280bde8	1
+widget_animator_manager_exec	0x26f990	0x17c490	0x2017c2d8	0x2017c2a4	f087bde8	3
+widget_animator_manager_find	0x26f9b0	0x17c494	0x2017c410	0x2017c3e0	0280bde8	2
+widget_animator_manager_init	0x26f910	0x17c470	0x2017bf04	0x2017bee4	3280bde8	1
+widget_animator_manager_remove	0x26f970	0x17c484	0x2017c088	0x2017c060	0280bde8	1
+widget_animator_manager_remove	0x26f970	0x17c484	0x2017c0b4	0x2017c060	0280bde8	1
+widget_animator_manager_remove	0x26f970	0x17c484	0x2017c0e4	0x2017c060	0280bde8	1
+widget_animator_manager_remove_all	0x26c2f4	0x17c48c	0x2017c208	0x2017c1d0	0280bde8	1
+widget_animator_manager_time_elapse	0x26c2d0	0x17c460	0x2017bdf4	0x2017bdcc	1eff2fe1	1
+widget_animator_on	0x27fc88	0x1a7950	0x201a77ac	0x201a7784	0280bde8	11
+widget_animator_pause	0x27a868	0x1a7934	0x201a750c	0x201a74c8	1080bde8	1
+widget_animator_prop2_create	0x270e10	0x1a6da8	0x201a6c74	0x201a6c1c	3280bde8	2
+widget_animator_prop2_create	0x270e10	0x1a6da8	0x201a6c88	0x201a6c1c	3280bde8	2
+widget_animator_prop2_set_params	0x26d14c	0x1a6db8	0x201a6d74	0x201a6d54	f28fbde8	2
+widget_animator_prop2_update	0x270df0	0x1a6da0	0x201a6b70	0x201a6b40	4c2b2620	0
+widget_animator_prop_create	0x275204	0x1a6fa8	0x201a6e84	0x201a6e38	3080bde8	5
+widget_animator_prop_create	0x275204	0x1a6fa8	0x201a6e98	0x201a6e38	3080bde8	5
+widget_animator_prop_set_params	0x270750	0x1a6fb0	0x201a6f74	0x201a6f54	f687bde8	5
+widget_animator_prop_update	0x2751e8	0x1a6fa0	0x201a6de8	0x201a6dbc	4cd12620	0
+widget_animator_scroll_create	0x270730	0x1fc740	0x201fc650	0x201fc618	3280bde8	7
+widget_animator_scroll_create	0x270730	0x1fc740	0x201fc664	0x201fc618	3280bde8	7
+widget_animator_scroll_set_params	0x26cbf4	0x1fc74c	0x201fc700	0x201fc6e0	f283bde8	7
+widget_animator_scroll_update	0x270710	0x1fc730	0x201fc53c	0x201fc4fc	90452820	0
+widget_animator_set_destroy_when_done	0x269c94	0x1a7958	0x201a77ec	0x201a77d0	0280bde8	2
+widget_animator_set_name	0x2751b0	0x1a7944	0x201a7688	0x201a7668	0280bde8	3
+widget_animator_set_repeat	0x2751cc	0x1a7948	0x201a76d8	0x201a76b0	1080bde8	1
+widget_animator_set_time_scale	0x2706f0	0x1a794c	0x201a7764	0x201a773c	0280bde8	1
+widget_animator_set_yoyo	0x275194	0x1a7940	0x201a7604	0x201a75dc	3280bde8	1
+widget_animator_start	0x27a838	0x1a792c	0x201a738c	0x201a7348	7080bde8	13
+widget_animator_stop	0x27a850	0x1a7930	0x201a7460	0x201a741c	1080bde8	1
+widget_animator_time_elapse	0x275178	0x1a7924	0x201a70d8	0x201a70a0	7080bde8	1
+widget_animator_update	0x27a880	0x1a7938	0x201a758c	0x201a7554	1080bde8	3
+window_animator_begin_frame	0x275894	0x1b5764	0x201b55e4	0x201b55b8	7080bde8	1
+window_animator_create	0x27af40	0x1b5744	0x201b52c4	0x201b5290	f280bde8	7
+window_animator_create	0x27af40	0x1b5744	0x201b52d8	0x201b5290	f280bde8	7
+window_animator_create_for_close	0x26c33c	0x184918	0x2018489c	0x20184868	f280bde8	1
+window_animator_create_for_open	0x26fa50	0x184914	0x20184838	0x20184804	7080bde8	1
+window_animator_create_impl	0x274404	0x184900	0x20184738	0x201846b8	1080bde8	2
+window_animator_create_impl	0x274404	0x184900	0x2018477c	0x201846b8	1080bde8	2
+window_animator_destroy	0x27af10	0x1b5730	0x201b511c	0x201b5100	1080bde8	2
+window_animator_draw_curr_window	0x26d0e0	0x1b575c	0x201b5500	0x201b54c8	0280bde8	1
+window_animator_draw_prev_window	0x26d0bc	0x1b5754	0x201b5488	0x201b5450	1080bde8	1
+window_animator_end_frame	0x2758b0	0x1b5770	0x201b56a8	0x201b567c	1080bde8	1
+window_animator_factory_create	0x26f9d0	0x1848d0	0x20184428	0x20184424	1eff2fe1	1
+window_animator_factory_create_animator	0x2690dc	0x1848ec	0x201845b8	0x20184588	f081bde8	1
+window_animator_factory_create_animator	0x2690dc	0x1848ec	0x201845f0	0x20184588	f081bde8	1
+window_animator_factory_deinit	0x26fa10	0x1848f8	0x20184648	0x2018462c	1eff2fe1	1
+window_animator_factory_destroy	0x26fa30	0x1848fc	0x20184688	0x20184668	0280bde8	1
+window_animator_factory_init	0x26f9f0	0x1848d8	0x20184494	0x20184474	1080bde8	1
+window_animator_factory_register	0x26c318	0x1848e0	0x20184504	0x201844c4	1080bde8	12
+window_animator_factory_register	0x26c318	0x1848e0	0x20184518	0x201844c4	1080bde8	12
+window_animator_fade_create	0x2758cc	0x24487c	0x20244850	0x20244824	f080bde8	0
+window_animator_init	0x27af28	0x1b573c	0x201b51cc	0x201b51a0	3280bde8	1
+window_animator_slide_create	0x2710b0	0x241f1c	0x20241e78	0x20241e44	3280bde8	4
+window_animator_update	0x27aef8	0x1b5718	0x201b4ff8	0x201b4fd8	1080bde8	1
+window_animator_update_percent	0x270c50	0x1b574c	0x201b53cc	0x201b539c	1080bde8	1
+locale_info_change	0x27dd98	0x10803c	0x20107d30	0x20107d04	3080bde8	1
+locale_info_create	0x27dd70	0x10801c	0x20107b00	0x20107af0	1eff2fe1	1
+locale_info_deinit	0x27ddac	0x10804c	0x20107e9c	0x20107e70	0280bde8	1
+locale_info_destroy	0x27ddc0	0x108050	0x20107f10	0x20107ef0	3280bde8	1
+locale_info_get_assets_manager	0x26ea70	0x108034	0x20107c38	0x20107c1c	1080bde8	2
+locale_info_init	0x27dd84	0x108020	0x20107b48	0x20107b20	3280bde8	1
+locale_info_off	0x282820	0x108048	0x20107e50	0x20107e34	0280bde8	2
+locale_info_on	0x282810	0x108040	0x20107e0c	0x20107de4	7080bde8	2
+locale_info_tr	0x282800	0x108028	0x20107bac	0x20107b7c	7080bde8	14
+locale_info_tr	0x282800	0x108028	0x20107bdc	0x20107b7c	7080bde8	14
+system_info_init	0x27d12c	0x0a40d4	0x200a380c	0x200a37bc	72657300	1
+tk_init_internal	0x27d1cc	0x166890	0x20166164	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166198	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201661cc	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166204	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x2016623c	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166270	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201662a4	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201662e0	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166318	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166358	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x2016638c	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201663c0	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201663f8	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x2016642c	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166460	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x2016649c	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x201664d0	0x201660b8	3080bde8	1
+tk_init_internal	0x27d1cc	0x166890	0x20166508	0x201660b8	3080bde8	1
+tk_mem_init_stage2	0x27d960	0x04fdb8	0x2004fb60	0x2004fb3c	0280bde8	1
+theme_default_create	0x2795c0	0x17b2f0	0x2017b220	0x2017b218	1eff2fe1	2
+ui_loader_load	0x283ef0	0x1c12fc	0x201c11a4	0x201c117c	48592420	1
+ui_loader_load	0x283ef0	0x1c12fc	0x201c11d8	0x201c117c	48592420	1
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2bf8	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2c2c	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2c64	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2c98	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2d18	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2d3c	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2da8	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2dcc	0x201c2bb8	e0f32520	0
+ui_loader_load_default	0x27b1b0	0x1c2ea0	0x201c2e1c	0x201c2bb8	e0f32520	0
+ui_loader_load_xml	0x280480	0x1c3888	0x201c37d8	0x201c3798	7080bde8	0
+ui_loader_load_widget_with_parent	0x26c9b4	0x1c1308	0x201c1258	0x201c1208	0280bde8	1
+theme_get_style_type	0x279590	0x17b2dc	0x2017b148	0x2017b12c	f087bde8	1
+theme_destroy	0x283890	0x17b2f4	0x2017b288	0x2017b26c	3280bde8	2
+assets_manager_get_res_root	0x2726b4	0x0a69a4	0x200a5e70	0x200a5e54	0280bde8	1
+image_manager_set_assets_manager	0x26b844	0x0aaec8	0x200aac4c	0x200aac30	f083bde8	1
+main_loop_run	0x283840	0x0b4b70	0x200b4898	0x200b4870	0080bde8	2
+main_loop_init	0x283880	0x189360	0x201892f8	0x201892c4	0280bde8	1
+main_loop_init	0x283880	0x189360	0x20189338	0x201892c4	0280bde8	1
+
+注: 入口前 4B 为 00000000 / pop{..pc} / bx lr / 函数外数据 时入口边界可信;
+    直接 BL 调用点数为 0 的函数可能是回调/虚表函数 (经函数指针调用)。
+
+==============================================================================
+## 4. 断言证据
+==============================================================================
+### 4.1 断言消息串中的调用表达式（源级实参个数，直接可读）
+函数	消息串	实参个数	参数原文	嵌套深度	所在函数
+assets_manager_build_asset_filename	0x24b318	8	(am, path, MAX_PATH, theme, ratio, subpath, name, extname)	0	try_load_image
+assets_manager_build_asset_filename	0x24b39c	8	(am, path, MAX_PATH, theme, FALSE, subpath, name, extname)	0	try_load_assets
+widget_animator_init	0x24c630	5	(animator, widget, duration, delay, easing_get(easing))	0	widget_animator_scroll_create
+widget_animator_init	0x24c6a0	5	(animator, widget, duration, delay, easing_get(easing))	0	widget_animator_prop_create
+widget_animator_init	0x24c710	5	(animator, widget, duration, delay, easing_get(easing))	0	widget_animator_prop2_create
+window_animator_factory_create	0x24d630	0	()	1	tk_init_internal
+widget_animator_manager_create	0x24d694	0	()	1	tk_init_internal
+widget_get_window_theme	0x24ddf0	3	(widget, &win_theme, &default_theme)	0	widget_is_style_exist
+widget_get_window_theme	0x24e630	3	(widget, &win_theme, &default_theme)	0	widget_get_const_style_data_for_state_impl
+locale_info_set	0x24fae8	1	(locale_info_create(NULL, NULL))	0	tk_init_internal
+locale_info_create	0x24fae8	2	(NULL, NULL)	1	tk_init_internal
+image_manager_set	0x25101c	1	(image_manager_create())	0	tk_init_internal
+theme_set	0x2524fc	1	(theme_default_create(NULL))	0	tk_init_internal
+theme_default_create	0x2524fc	1	(NULL)	1	tk_init_internal
+widget_animator_create	0x252594	2	(widget, params)	0	widget_create_animator
+tk_mem_init_stage2	0x25b2fc	0	()	0	tk_init
+platform_prepare	0x25d7e0	0	()	0	tk_init
+tk_init_internal	0x25d818	0	()	0	tk_init
+
+### 4.2 条件调用的真实地址（`bl f; cmp r0,#0` 紧邻模式，实测）
+函数	消息串	调用点BL(vaddr)	被调函数地址(vaddr)	被调入口(vaddr)	断言所在函数	采信
+assets_manager_build_asset_filename	0x24b318	0x200a64e8	0x200a6308	0x200a6308	try_load_image	采信
+assets_manager_build_asset_filename	0x24b39c	0x200a667c	0x200a6308	0x200a6308	try_load_assets	采信
+widget_animator_init	0x24c630	0x201fc6a0	0x201a6fdc	0x201a6fdc	widget_animator_scroll_create	采信
+widget_animator_init	0x24c6a0	0x201a6f00	0x201a6fdc	0x201a6fdc	widget_animator_prop_create	采信
+widget_animator_init	0x24c710	0x201a6cf0	0x201a6fdc	0x201a6fdc	widget_animator_prop2_create	采信
+widget_get_window_theme	0x24ddf0	0x2014f4bc	0x2014f390	0x2014f390	widget_is_style_exist	采信
+widget_get_window_theme	0x24e630	0x201a7a0c	0x2014f390	0x2014f390	widget_get_const_style_data_for_state_impl	采信
+locale_info_set	0x24fae8	0x201662c4	0x20107ae0	0x20107ae0	tk_init_internal	采信
+image_manager_set	0x25101c	0x20166370	0x200aa3f4	0x200aa3f4	tk_init_internal	采信
+theme_set	0x2524fc	0x201661e8	0x2017b208	0x2017b208	tk_init_internal	采信
+widget_animator_create	0x252594	0x2014fdd4	0x20050664	0x20050664	widget_create_animator	不采信(与裸名入口不符, 可能命中了中间的BL)
+tk_mem_init_stage2	0x25b2fc	0x20166594	0x2004fb3c	0x2004fb3c	tk_init	采信
+platform_prepare	0x25d7e0	0x20166564	0x20062010	0x20062010	tk_init	采信
+tk_init_internal	0x25d818	0x201665f4	0x201660b8	0x201660b8	tk_init	采信
+
+注: 若 f 的返回被存入变量再判断，此模式可能命中的是更早的 BL，故上表只作佐证；
+    最终参数个数以 §3 裸名入口 + §5 序言/调用点为准。
+
+==============================================================================
+## 5. 函数入口与参数推断（序言实测: r0-r3 读前写 + 栈参数）
+==============================================================================
+函数	入口(vaddr)	保存寄存器	帧基	寄存器参数	栈参数索引	序言下界	直接BL数	确认参数数(证据)
+assets_manager_build_asset_filename	0x200a6308	r0,r4,r5,r6,r7,r8,sb,sl,fp,lr	0x40	r1,r2,r3	[4, 5, 6, 7]	7	2	8 (断言原文 8 实参 + 调用点 4 reg + 4 stack)
+assets_manager_get_res_root	0x200a5e54	ip,lr	0x8	r0	-	1	1	-
+assets_manager_set_theme	0x200a729c	r4,lr	0x8	r0	-	1	2	2 (§6.1 调用点 r0=am, r1=theme)
+image_manager_set	0x200aa3f4	-	0x0	r0	-	1	2	1 (断言原文 image_manager_set(image_manager_create()))
+image_manager_set_assets_manager	0x200aac30	ip,lr	0x8	r0	-	1	1	-
+locale_info_change	0x20107d04	r4,r5,r6,lr	0x40	r0,r1,r2	-	3	1	-
+locale_info_create	0x20107af0	r3,r4,r5,lr	0x10	r0,r1	-	2	1	2 (断言原文 locale_info_create(NULL, NULL))
+locale_info_deinit	0x20107e70	r3,r4,r5,lr	0x10	r0	-	1	1	-
+locale_info_destroy	0x20107ef0	r4,lr	0x8	r0	-	1	1	-
+locale_info_get_assets_manager	0x20107c1c	ip,lr	0x8	r0	-	1	2	-
+locale_info_init	0x20107b20	r4,r5,r6,lr	0x10	r0,r1,r2	-	3	1	-
+locale_info_off	0x20107e34	ip,lr	0x8	r0	-	1	2	-
+locale_info_on	0x20107de4	ip,lr	0x8	r0,r2	-	2	2	-
+locale_info_set	0x20107ae0	-	0x0	r0	-	1	2	1 (断言原文 1 实参; 叶函数 0x20107ae0)
+locale_info_tr	0x20107b7c	r4,lr	0x8	r0,r1	-	2	14	-
+main_loop_init	0x201892c4	r3,r4,r5,lr	0x10	r0,r1	-	2	1	-
+main_loop_run	0x200b4870	ip,lr	0x8	r0	-	1	2	-
+platform_prepare	0x20062010	ip,lr	0x8	-	-	0	1	0 (断言原文 platform_prepare())
+system_info_init	0x200a37bc	r4,lr	0x8	r0,r2	-	2	1	-
+theme_default_create	0x2017b218	r3,r4,r5,lr	0x10	r0	-	1	2	1 (断言原文 theme_default_create(NULL))
+theme_destroy	0x2017b26c	ip,lr	0x8	r0	-	1	2	-
+theme_find_style	0x2017af90	r4,r5,r6,r7,r8,sb,sl,lr	0x20	r0,r1,r2,r3	-	4	6	4 (序言 r0-r3 全用 + 6 处调用点 4 实参 + 返回 style_t*)
+theme_get_style_type	0x2017b12c	ip,lr	0x8	r0	-	1	1	-
+theme_set	0x2017b208	-	0x0	r0	-	1	2	1 (断言原文 theme_set(theme_default_create(NULL)))
+theme_set_theme_data	0x2017b17c	ip,lr	0x8	r0	-	1	1	2 (序言 + §6.1 调用点 r0/r1)
+tk_init	0x2016654c	r3,r4,r5,r6,r7,lr	0x18	r0,r1,r2,r3	[4]	5	1	5 (序言 r0-r3 + 栈参1, §6.1 调用点一致)
+tk_init_internal	0x201660b8	r4,lr	0x8	r1	-	1	1	0 (断言原文 tk_init_internal())
+tk_mem_init_stage2	0x2004fb3c	r4,lr	0x8	-	-	0	1	0 (断言原文 tk_mem_init_stage2())
+ui_loader_load	0x201c117c	ip,lr	0x8	r0,r3	-	2	1	-
+ui_loader_load_default	0x201c2bb8	r4,r5,lr	0x58	r0,r1,r3	-	3	0	-
+ui_loader_load_widget_with_parent	0x201c1208	r3,r4,r5,r6,r7,lr	0x98	r0,r1	-	2	1	-
+ui_loader_load_xml	0x201c3798	r3,r4,r5,r6,r7,lr	0x88	r0,r1,r2,r3	-	4	0	-
+widget_animator_create	0x2017ba34	r3,r4,r5,r6,r7,r8,lr	0xc0	r0,r1	-	2	1	2 (断言原文 2 实参)
+widget_animator_destroy	0x201a7888	r4,lr	0x8	r0	-	1	10	-
+widget_animator_init	0x201a6fdc	r4,r5,r6,lr	0x10	r0,r1,r3	[4]	4	3	5 (断言原文 5 实参)
+widget_animator_manager_add	0x2017bfcc	ip,lr	0x8	r0	-	1	1	-
+widget_animator_manager_create	0x2017be78	ip,lr	0x8	-	-	0	1	0 (断言原文 0 实参)
+widget_animator_manager_deinit	0x2017bf3c	ip,lr	0x8	r0	-	1	1	-
+widget_animator_manager_destroy	0x2017bf7c	r4,lr	0x8	r0	-	1	1	-
+widget_animator_manager_exec	0x2017c2a4	r4,r5,r6,r7,r8,lr	0x18	r0,r1,r2,r3	-	4	3	-
+widget_animator_manager_find	0x2017c3e0	r4,r5,r6,lr	0x10	r0,r1,r2	-	3	2	-
+widget_animator_manager_init	0x2017bee4	r4,lr	0x8	r0	-	1	1	-
+widget_animator_manager_remove	0x2017c060	r4,lr	0x8	r0	-	1	1	-
+widget_animator_manager_remove_all	0x2017c1d0	r4,r5,r6,r7,r8,sb,sl,lr	0x20	r0,r1,r2	-	3	1	-
+widget_animator_manager_time_elapse	0x2017bdcc	r4,lr	0x8	r0	-	1	1	-
+widget_animator_on	0x201a7784	ip,lr	0x8	r0,r2	-	2	11	-
+widget_animator_pause	0x201a74c8	r4,lr	0x38	r0	-	1	1	-
+widget_animator_prop2_create	0x201a6c1c	r3,r4,r5,r6,r7,r8,sb,sl,fp,lr	0x28	r0,r1,r2,r3	[4, 5]	6	2	-
+widget_animator_prop2_set_params	0x201a6d54	ip,lr	0x8	r0	-	1	2	-
+widget_animator_prop2_update	0x201a6b40	r3,r4,r5,lr	0x20	r0	-	1	0	-
+widget_animator_prop_create	0x201a6e38	r2,r3,r4,r5,r6,r7,r8,sb,sl,lr	0x28	r0,r1,r2,r3	[4]	5	5	-
+widget_animator_prop_set_params	0x201a6f54	ip,lr	0x8	r0	-	1	5	-
+widget_animator_prop_update	0x201a6dbc	r3,r4,r5,lr	0x20	r0	-	1	0	-
+widget_animator_scroll_create	0x201fc618	r3,r4,r5,r6,r7,r8,sb,lr	0x20	r0,r1,r2,r3	-	4	7	-
+widget_animator_scroll_set_params	0x201fc6e0	ip,lr	0x8	r0,r3	[4]	3	7	-
+widget_animator_scroll_update	0x201fc4fc	r3,r4,r5,lr	0x20	r0	-	1	0	-
+widget_animator_set_destroy_when_done	0x201a77d0	ip,lr	0x8	r0	-	1	2	-
+widget_animator_set_name	0x201a7668	r4,lr	0x8	r0	-	1	3	-
+widget_animator_set_repeat	0x201a76b0	ip,lr	0x8	r0	-	1	1	-
+widget_animator_set_time_scale	0x201a773c	ip,lr	0x8	r0	-	1	1	-
+widget_animator_set_yoyo	0x201a75dc	ip,lr	0x8	r0	-	1	1	-
+widget_animator_start	0x201a7348	r4,lr	0x38	r0	-	1	13	-
+widget_animator_stop	0x201a741c	r4,lr	0x38	r0	-	1	1	-
+widget_animator_time_elapse	0x201a70a0	r4,r5,r6,lr	0x70	r0	-	1	1	-
+widget_animator_update	0x201a7554	r3,r4,r5,lr	0x10	r0	-	1	3	-
+widget_get_window_theme	0x2014f390	r0,r1,r2,r3,r4,r5,r6,lr	0x20	r0,r1,r2	-	3	3	3 (3 处调用点 r0/r1/r2 + 断言原文 3 实参)
+window_animator_begin_frame	0x201b55b8	r4,lr	0x8	r0	-	1	1	-
+window_animator_create	0x201b5290	r3,r4,r5,r6,r7,lr	0x18	r0,r1	-	2	7	-
+window_animator_create_for_close	0x20184868	r3,r4,r5,r6,r7,lr	0x18	r0,r1,r2,r3	-	4	1	-
+window_animator_create_for_open	0x20184804	r3,r4,r5,r6,r7,lr	0x18	r0,r1,r2,r3	-	4	1	-
+window_animator_create_impl	0x201846b8	r0,r1,r2,r3,r4,r5,r6,lr	0x20	r0,r1	-	2	2	-
+window_animator_destroy	0x201b5100	ip,lr	0x8	r0	-	1	2	-
+window_animator_draw_curr_window	0x201b54c8	ip,lr	0x8	r0	-	1	1	-
+window_animator_draw_prev_window	0x201b5450	ip,lr	0x8	r0	-	1	1	-
+window_animator_end_frame	0x201b567c	r4,lr	0x8	r0	-	1	1	-
+window_animator_factory_create	0x20184424	r4,lr	0x8	-	-	0	1	0 (断言原文 0 实参)
+window_animator_factory_create_animator	0x20184588	r3,r4,r5,lr	0x10	r0,r1,r2	-	3	1	-
+window_animator_factory_deinit	0x2018462c	ip,lr	0x8	r0	-	1	1	-
+window_animator_factory_destroy	0x20184668	r4,lr	0x8	r0	-	1	1	-
+window_animator_factory_init	0x20184474	r4,lr	0x8	r0	-	1	1	-
+window_animator_factory_register	0x201844c4	r4,r5,r6,r7,r8,lr	0x18	r0,r1,r2	-	3	12	-
+window_animator_fade_create	0x20244824	r4,lr	0x8	r0	-	1	0	-
+window_animator_init	0x201b51a0	ip,lr	0x8	r0	-	1	1	-
+window_animator_slide_create	0x20241e44	r0,r1,r2,r3,r4,r5,r6,lr	0x20	r0,r1,r2	-	3	4	-
+window_animator_update	0x201b4fd8	r4,lr	0x8	r0,r3	-	2	1	-
+window_animator_update_percent	0x201b539c	r4,lr	0x8	r0	-	1	1	-
+
+说明: "序言下界" = 读前写寄存器参数量 + 最大栈参索引跨度; 优化构建下只是下界。
+      "确认参数数" 来自源码断言原文和/或调用点实测, 是本任务的最终结论。
+
+==============================================================================
+## 6. 关键函数反汇编节选（实测）
+==============================================================================
+--- theme_set_theme_data  vaddr 0x2017b17c
+    2017b17c: 00502de9 push     {ip, lr}
+    2017b180: 000050e3 cmp      r0, #0
+    2017b184: 0800001a bne      #0x2017b1ac
+    2017b188: 1653fbeb bl       #0x2004fde8
+    2017b18c: 030050e3 cmp      r0, #3
+    2017b190: 030000aa bge      #0x2017b1a4
+    2017b194: 9720a0e3 mov      r2, #0x97
+    2017b198: 44119fe5 ldr      r1, [pc, #0x144]   ; 'theme_set_theme_data'
+    2017b19c: 2c019fe5 ldr      r0, [pc, #0x12c]
+    2017b1a0: 1453fbfa blx      #0x2004fdf8
+    2017b1a4: 1000a0e3 mov      r0, #0x10
+    2017b1a8: 120000ea b        #0x2017b1f8
+    2017b1ac: 0c2090e5 ldr      r2, [r0, #0xc]
+    2017b1b0: 000052e3 cmp      r2, #0
+    2017b1b4: 0200000a beq      #0x2017b1c4
+    2017b1b8: 0c2090e5 ldr      r2, [r0, #0xc]
+    2017b1bc: 32ff2fe1 blx      r2
+    2017b1c0: 0c0000ea b        #0x2017b1f8
+    2017b1c4: 000051e3 cmp      r1, #0
+    2017b1c8: 0800001a bne      #0x2017b1f0
+    2017b1cc: 0553fbeb bl       #0x2004fde8
+    2017b1d0: 030050e3 cmp      r0, #3
+    2017b1d4: 030000aa bge      #0x2017b1e8
+    2017b1d8: 9b20a0e3 mov      r2, #0x9b
+    2017b1dc: 00119fe5 ldr      r1, [pc, #0x100]   ; 'theme_set_theme_data'
+    2017b1e0: 00019fe5 ldr      r0, [pc, #0x100]
+    2017b1e4: 0353fbfa blx      #0x2004fdf8
+    2017b1e8: 1000a0e3 mov      r0, #0x10
+    2017b1ec: 010000ea b        #0x2017b1f8
+    2017b1f0: 001080e5 str      r1, [r0]
+    2017b1f4: 0000a0e3 mov      r0, #0
+    2017b1f8: 0280bde8 pop      {r1, pc}
+    2017b1fc: e8009fe5 ldr      r0, [pc, #0xe8]
+    2017b200: 000090e5 ldr      r0, [r0]
+    2017b204: 1eff2fe1 bx       lr
+    2017b208: dc109fe5 ldr      r1, [pc, #0xdc]
+
+--- theme_find_style  vaddr 0x2017af90
+    2017af90: f0472de9 push     {r4, r5, r6, r7, r8, sb, sl, lr}
+    2017af94: 0040b0e1 movs     r4, r0
+    2017af98: 0150b0e1 movs     r5, r1
+    2017af9c: 0260b0e1 movs     r6, r2
+    2017afa0: 0370b0e1 movs     r7, r3
+    2017afa4: 000054e3 cmp      r4, #0
+    2017afa8: 0800001a bne      #0x2017afd0
+    2017afac: 8d53fbeb bl       #0x2004fde8
+    2017afb0: 030050e3 cmp      r0, #3
+    2017afb4: 030000aa bge      #0x2017afc8
+    2017afb8: 7220a0e3 mov      r2, #0x72
+    2017afbc: 08139fe5 ldr      r1, [pc, #0x308]   ; 'theme_find_style'
+    2017afc0: 08039fe5 ldr      r0, [pc, #0x308]
+    2017afc4: 8b53fbfa blx      #0x2004fdf8
+    2017afc8: 0000a0e3 mov      r0, #0
+    2017afcc: 550000ea b        #0x2017b128
+    2017afd0: 040094e5 ldr      r0, [r4, #4]
+    2017afd4: 000050e3 cmp      r0, #0
+    2017afd8: 0600000a beq      #0x2017aff8
+    2017afdc: 0730b0e1 movs     r3, r7
+    2017afe0: 0620b0e1 movs     r2, r6
+    2017afe4: 0510b0e1 movs     r1, r5
+    2017afe8: 0400b0e1 movs     r0, r4
+    2017afec: 04c094e5 ldr      ip, [r4, #4]
+    2017aff0: 3cff2fe1 blx      ip
+    2017aff4: 4b0000ea b        #0x2017b128
+    2017aff8: 0010a0e3 mov      r1, #0
+    2017affc: 0100b0e1 movs     r0, r1
+    2017b000: 0100b0e1 movs     r0, r1
+    2017b004: 0100b0e1 movs     r0, r1
+    2017b008: 000094e5 ldr      r0, [r4]
+    2017b00c: 000050e3 cmp      r0, #0
+    2017b010: 0800001a bne      #0x2017b038
+    2017b014: 7353fbeb bl       #0x2004fde8
+    2017b018: 030050e3 cmp      r0, #3
+    2017b01c: 030000aa bge      #0x2017b030
+    2017b020: 7920a0e3 mov      r2, #0x79
+    2017b024: a0129fe5 ldr      r1, [pc, #0x2a0]   ; 'theme_find_style'
+    2017b028: a4029fe5 ldr      r0, [pc, #0x2a4]
+    2017b02c: 7153fbfa blx      #0x2004fdf8
+    2017b030: 0000a0e3 mov      r0, #0
+    2017b034: 3b0000ea b        #0x2017b128
+    2017b038: 008094e5 ldr      r8, [r4]
+    2017b03c: 000056e3 cmp      r6, #0
+
+--- widget_get_window_theme  vaddr 0x2014f390
+    2014f390: 7f402de9 push     {r0, r1, r2, r3, r4, r5, r6, lr}
+    2014f394: 0140b0e1 movs     r4, r1
+    2014f398: 0250b0e1 movs     r5, r2
+    2014f39c: 041f00eb bl       #0x20156fb4
+    2014f3a0: 0060b0e1 movs     r6, r0
+    2014f3a4: 000056e3 cmp      r6, #0
+    2014f3a8: 1100000a beq      #0x2014f3f4
+    2014f3ac: 0d20b0e1 movs     r2, sp
+    2014f3b0: 8c1b9fe5 ldr      r1, [pc, #0xb8c]   ; 'theme_obj'
+    2014f3b4: 0600b0e1 movs     r0, r6
+    2014f3b8: 921200eb bl       #0x20153e08
+    2014f3bc: 000050e3 cmp      r0, #0
+    2014f3c0: 0200001a bne      #0x2014f3d0
+    2014f3c4: 0d00b0e1 movs     r0, sp
+    2014f3c8: afdcfeeb bl       #0x2010668c
+    2014f3cc: 000084e5 str      r0, [r4]
+    2014f3d0: 0d20b0e1 movs     r2, sp
+    2014f3d4: b41b9fe5 ldr      r1, [pc, #0xbb4]   ; 'default_theme_obj'
+    2014f3d8: 0600b0e1 movs     r0, r6
+    2014f3dc: 891200eb bl       #0x20153e08
+    2014f3e0: 000050e3 cmp      r0, #0
+    2014f3e4: 0200001a bne      #0x2014f3f4
+    2014f3e8: 0d00b0e1 movs     r0, sp
+    2014f3ec: a6dcfeeb bl       #0x2010668c
+    2014f3f0: 000085e5 str      r0, [r5]
+    2014f3f4: 0000a0e3 mov      r0, #0
+    2014f3f8: 10d08de2 add      sp, sp, #0x10
+    2014f3fc: 7080bde8 pop      {r4, r5, r6, pc}
+
+--- assets_manager_build_asset_filename  vaddr 0x200a6308
+    200a6308: f14f2de9 push     {r0, r4, r5, r6, r7, r8, sb, sl, fp, lr}
+    200a630c: 18d04de2 sub      sp, sp, #0x18
+    200a6310: 0190b0e1 movs     sb, r1
+    200a6314: 0240b0e1 movs     r4, r2
+    200a6318: 0350b0e1 movs     r5, r3
+    200a631c: 0000a0e3 mov      r0, #0
+    200a6320: 18009de5 ldr      r0, [sp, #0x18]
+    200a6324: cafeffeb bl       #0x200a5e54
+    200a6328: 0060b0e1 movs     r6, r0
+    200a632c: 18009de5 ldr      r0, [sp, #0x18]
+    200a6330: b4feffeb bl       #0x200a5e08
+    200a6334: 000050e3 cmp      r0, #0
+    200a6338: 0800001a bne      #0x200a6360
+    200a633c: a9a6feeb bl       #0x2004fde8
+    200a6340: 030050e3 cmp      r0, #3
+    200a6344: 030000aa bge      #0x200a6358
+    200a6348: bf20a0e3 mov      r2, #0xbf
+    200a634c: 9c1e9fe5 ldr      r1, [pc, #0xe9c]   ; 'assets_manager_build_asset_filename'
+    200a6350: 340f9fe5 ldr      r0, [pc, #0xf34]
+    200a6354: a7a6fefa blx      #0x2004fdf8
+    200a6358: 1000a0e3 mov      r0, #0x10
+    200a635c: 390000ea b        #0x200a6448
+    200a6360: 4070dde5 ldrb     r7, [sp, #0x40]
+    200a6364: 0c0a90ed vldr     s0, [r0, #0x30]
+    200a6368: d3ffffeb bl       #0x200a62bc
+    200a636c: 0080b0e1 movs     r8, r0
+    200a6370: 10908de5 str      sb, [sp, #0x10]
+    200a6374: 44909de5 ldr      sb, [sp, #0x44]
+    200a6378: 48a09de5 ldr      sl, [sp, #0x48]
+    200a637c: 4cb09de5 ldr      fp, [sp, #0x4c]
+    200a6380: 7770efe6 uxtb     r7, r7
+    200a6384: 000057e3 cmp      r7, #0
+    200a6388: 1600000a beq      #0x200a63e8
+    200a638c: 0cb08de5 str      fp, [sp, #0xc]
+    200a6390: 08a08de5 str      sl, [sp, #8]
+    200a6394: 04908de5 str      sb, [sp, #4]
+
+--- assets_manager_set_theme  vaddr 0x200a729c
+    200a729c: 10402de9 push     {r4, lr}
+    200a72a0: 0040b0e1 movs     r4, r0
+    200a72a4: 000054e3 cmp      r4, #0
+    200a72a8: 0800001a bne      #0x200a72d0
+    200a72ac: cda2feeb bl       #0x2004fde8
+    200a72b0: 030050e3 cmp      r0, #3
+    200a72b4: 030000aa bge      #0x200a72c8
+    200a72b8: 572200e3 movw     r2, #0x257
+    200a72bc: bc179fe5 ldr      r1, [pc, #0x7bc]   ; 'assets_manager_set_theme'
+    200a72c0: ac079fe5 ldr      r0, [pc, #0x7ac]
+    200a72c4: cba2fefa blx      #0x2004fdf8
+    200a72c8: 1000a0e3 mov      r0, #0x10
+    200a72cc: 0c0000ea b        #0x200a7304
+    200a72d0: 280094e5 ldr      r0, [r4, #0x28]
+    200a72d4: 41a6feeb bl       #0x20050be0
+    200a72d8: 280084e5 str      r0, [r4, #0x28]
+    200a72dc: 0410a0e3 mov      r1, #4
+    200a72e0: 0400b0e1 movs     r0, r4
+    200a72e4: 640100eb bl       #0x200a787c
+    200a72e8: 0310a0e3 mov      r1, #3
+    200a72ec: 0400b0e1 movs     r0, r4
+    200a72f0: 610100eb bl       #0x200a787c
+    200a72f4: 0110a0e3 mov      r1, #1
+    200a72f8: 0400b0e1 movs     r0, r4
+    200a72fc: 5e0100eb bl       #0x200a787c
+    200a7300: 0000a0e3 mov      r0, #0
+    200a7304: 1080bde8 pop      {r4, pc}
+    200a7308: 5c852820 eorhs    r8, r8, ip, asr r5
+
+--- tk_init  vaddr 0x2016654c
+    2016654c: f8402de9 push     {r3, r4, r5, r6, r7, lr}
+    20166550: 0040b0e1 movs     r4, r0
+    20166554: 0150b0e1 movs     r5, r1
+    20166558: 0260b0e1 movs     r6, r2
+    2016655c: 0370b0e1 movs     r7, r3
+    20166560: 0000a0e3 mov      r0, #0
+    20166564: a9eefbeb bl       #0x20062010
+    20166568: 000050e3 cmp      r0, #0
+    2016656c: 0800000a beq      #0x20166594
+    20166570: 1ca6fbeb bl       #0x2004fde8
+    20166574: 030050e3 cmp      r0, #3
+    20166578: 030000aa bge      #0x2016658c
+    2016657c: 2a2100e3 movw     r2, #0x12a
+    20166580: 5c139fe5 ldr      r1, [pc, #0x35c]   ; 'tk_init'
+    20166584: 5c039fe5 ldr      r0, [pc, #0x35c]
+    20166588: 1aa6fbfa blx      #0x2004fdf8
+    2016658c: 0200a0e3 mov      r0, #2
+    20166590: 320000ea b        #0x20166660
+    20166594: 68a5fbeb bl       #0x2004fb3c
+    20166598: 000050e3 cmp      r0, #0
+    2016659c: 0800000a beq      #0x201665c4
+    201665a0: 10a6fbeb bl       #0x2004fde8
+    201665a4: 030050e3 cmp      r0, #3
+    201665a8: 030000aa bge      #0x201665bc
+    201665ac: 2b2100e3 movw     r2, #0x12b
+    201665b0: 2c139fe5 ldr      r1, [pc, #0x32c]   ; 'tk_init'
+    201665b4: 30039fe5 ldr      r0, [pc, #0x330]
+    201665b8: 0ea6fbfa blx      #0x2004fdf8
+    201665bc: 0200a0e3 mov      r0, #2
+    201665c0: 260000ea b        #0x20166660
+    201665c4: 18209de5 ldr      r2, [sp, #0x18]
+    201665c8: 0710b0e1 movs     r1, r7
+
+--- locale_info_create  vaddr 0x20107af0
+    20107af0: 38402de9 push     {r3, r4, r5, lr}
+    20107af4: 0040b0e1 movs     r4, r0
+    20107af8: 0150b0e1 movs     r5, r1
+    20107afc: 2b30a0e3 mov      r3, #0x2b
+    20107b00: 14259fe5 ldr      r2, [pc, #0x514]   ; 'locale_info_create'
+    20107b04: 1410a0e3 mov      r1, #0x14
+    20107b08: 0100a0e3 mov      r0, #1
+    20107b0c: 2620fdeb bl       #0x2004fbac
+    20107b10: 0520b0e1 movs     r2, r5
+    20107b14: 0410b0e1 movs     r1, r4
+    20107b18: 000000eb bl       #0x20107b20
+    20107b1c: 3280bde8 pop      {r1, r4, r5, pc}
+    20107b20: 70402de9 push     {r4, r5, r6, lr}
+    20107b24: 0040b0e1 movs     r4, r0
+    20107b28: 0150b0e1 movs     r5, r1
+    20107b2c: 0260b0e1 movs     r6, r2
+
+--- locale_info_set  vaddr 0x20107ae0
+    20107ae0: 30159fe5 ldr      r1, [pc, #0x530]
+    20107ae4: 000081e5 str      r0, [r1]
+    20107ae8: 0000a0e3 mov      r0, #0
+    20107aec: 1eff2fe1 bx       lr
+    20107af0: 38402de9 push     {r3, r4, r5, lr}
+    20107af4: 0040b0e1 movs     r4, r0
+    20107af8: 0150b0e1 movs     r5, r1
+    20107afc: 2b30a0e3 mov      r3, #0x2b
+
+--- ui_loader_load_default  vaddr 0x201c2bb8
+    201c2bb8: 30402de9 push     {r4, r5, lr}
+    201c2bbc: 4cd04de2 sub      sp, sp, #0x4c
+    201c2bc0: 0350b0e1 movs     r5, r3
+    201c2bc4: 0040a0e3 mov      r4, #0
+    201c2bc8: 18408de5 str      r4, [sp, #0x18]
+    201c2bcc: 0040cde5 strb     r4, [sp]
+    201c2bd0: 000050e3 cmp      r0, #0
+    201c2bd4: 0300000a beq      #0x201c2be8
+    201c2bd8: 000051e3 cmp      r1, #0
+    201c2bdc: 0100000a beq      #0x201c2be8
+    201c2be0: 000055e3 cmp      r5, #0
+    201c2be4: 0800001a bne      #0x201c2c0c
+    201c2be8: 7e34faeb bl       #0x2004fde8
+    201c2bec: 030050e3 cmp      r0, #3
+    201c2bf0: 030000aa bge      #0x201c2c04
+    201c2bf4: 2120a0e3 mov      r2, #0x21
+    201c2bf8: a0129fe5 ldr      r1, [pc, #0x2a0]   ; 'ui_loader_load_default'
+    201c2bfc: a0029fe5 ldr      r0, [pc, #0x2a0]
+    201c2c00: 7c34fafa blx      #0x2004fdf8
+    201c2c04: 1000a0e3 mov      r0, #0x10
+    201c2c08: a00000ea b        #0x201c2e90
+    201c2c0c: 08008de2 add      r0, sp, #8
+    201c2c10: 3162feeb bl       #0x2015b4dc
+    201c2c14: 000050e3 cmp      r0, #0
+
+--- ui_loader_load_xml  vaddr 0x201c3798
+    201c3798: f8402de9 push     {r3, r4, r5, r6, r7, lr}
+    201c379c: 70d04de2 sub      sp, sp, #0x70
+    201c37a0: 0140b0e1 movs     r4, r1
+    201c37a4: 0250b0e1 movs     r5, r2
+    201c37a8: 0360b0e1 movs     r6, r3
+    201c37ac: 0010a0e3 mov      r1, #0
+    201c37b0: 000050e3 cmp      r0, #0
+    201c37b4: 0300000a beq      #0x201c37c8
+    201c37b8: 000054e3 cmp      r4, #0
+    201c37bc: 0100000a beq      #0x201c37c8
+    201c37c0: 000056e3 cmp      r6, #0
+    201c37c4: 0800001a bne      #0x201c37ec
+    201c37c8: 8631faeb bl       #0x2004fde8
+    201c37cc: 030050e3 cmp      r0, #3
+    201c37d0: 030000aa bge      #0x201c37e4
+    201c37d4: 432100e3 movw     r2, #0x143
+    201c37d8: a8109fe5 ldr      r1, [pc, #0xa8]   ; 'ui_loader_load_xml'
+    201c37dc: a8009fe5 ldr      r0, [pc, #0xa8]
+    201c37e0: 8431fafa blx      #0x2004fdf8
+    201c37e4: 1000a0e3 mov      r0, #0x10
+    201c37e8: 140000ea b        #0x201c3840
+    201c37ec: 7a0d00eb bl       #0x201c6ddc
+    201c37f0: 0070b0e1 movs     r7, r0
+    201c37f4: 0610b0e1 movs     r1, r6
+
+--- ui_loader_load  vaddr 0x201c117c
+    201c117c: 00502de9 push     {ip, lr}
+    201c1180: 000050e3 cmp      r0, #0
+    201c1184: 0200000a beq      #0x201c1194
+    201c1188: 00c090e5 ldr      ip, [r0]
+    201c118c: 00005ce3 cmp      ip, #0
+    201c1190: 0800001a bne      #0x201c11b8
+    201c1194: 133bfaeb bl       #0x2004fde8
+    201c1198: 030050e3 cmp      r0, #3
+    201c119c: 030000aa bge      #0x201c11b0
+    201c11a0: 1e20a0e3 mov      r2, #0x1e
+    201c11a4: 50119fe5 ldr      r1, [pc, #0x150]   ; 'ui_loader_load'
+    201c11a8: 50019fe5 ldr      r0, [pc, #0x150]
+    201c11ac: 113bfafa blx      #0x2004fdf8
+    201c11b0: 1000a0e3 mov      r0, #0x10
+    201c11b4: 0e0000ea b        #0x201c11f4
+    201c11b8: 000051e3 cmp      r1, #0
+    201c11bc: 0100000a beq      #0x201c11c8
+    201c11c0: 000053e3 cmp      r3, #0
+    201c11c4: 0800001a bne      #0x201c11ec
+    201c11c8: 063bfaeb bl       #0x2004fde8
+    201c11cc: 030050e3 cmp      r0, #3
+    201c11d0: 030000aa bge      #0x201c11e4
+    201c11d4: 1f20a0e3 mov      r2, #0x1f
+    201c11d8: 1c119fe5 ldr      r1, [pc, #0x11c]   ; 'ui_loader_load'
+
+### 6.1 关键 API 的调用点实参装载（实测；只用于交叉验证参数个数）
+规则: 打印每个 BL 前最多 12 条指令; 统计"显式写入 r0-r3"与"写入 [sp,#k] 的栈实参字"。
+注意: 值可能沿用更早的寄存器而不显式重写, 故显式集合是下界; 以源码/序言为准。
+
+--- theme_set_theme_data @0x2017b17c: 1 个直接调用点
+  BL @0x20165eb8  显式寄存器=['r0', 'r1']  栈字偏移=-
+      20165e88: 170000ea b        #0x20165eec
+      20165e8c: da5400eb bl       #0x2017b1fc
+      20165e90: 000090e5 ldr      r0, [r0]
+      20165e94: 000050e3 cmp      r0, #0
+      20165e98: 0700001a bne      #0x20165ebc
+      20165e9c: b0199fe5 ldr      r1, [pc, #0x9b0]   ; 'default'
+      20165ea0: 0c0097e2 adds     r0, r7, #0xc
+      20165ea4: e79cfbeb bl       #0x2004d248
+      20165ea8: 000050e3 cmp      r0, #0
+      20165eac: 0200001a bne      #0x20165ebc
+      20165eb0: d15400eb bl       #0x2017b1fc
+      20165eb4: 2c1097e2 adds     r1, r7, #0x2c
+
+--- theme_find_style @0x2017af90: 6 个直接调用点
+  BL @0x2014f508  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      2014f4d8: b41a9fe5 ldr      r1, [pc, #0xab4]   ; 'widget_is_style_exist'
+      2014f4dc: c00a9fe5 ldr      r0, [pc, #0xac0]
+      2014f4e0: 4402fcfa blx      #0x2004fdf8
+      2014f4e4: 0000a0e3 mov      r0, #0
+      2014f4e8: 190000ea b        #0x2014f554
+      2014f4ec: 04009de5 ldr      r0, [sp, #4]
+      2014f4f0: 000050e3 cmp      r0, #0
+      2014f4f4: 0500000a beq      #0x2014f510
+      2014f4f8: 0930b0e1 movs     r3, sb
+      2014f4fc: 0a20b0e1 movs     r2, sl
+      2014f500: 0710b0e1 movs     r1, r7
+      2014f504: 04009de5 ldr      r0, [sp, #4]
+  BL @0x2014f534  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      2014f504: 04009de5 ldr      r0, [sp, #4]
+      2014f508: a0ae00eb bl       #0x2017af90
+      2014f50c: 0050b0e1 movs     r5, r0
+      2014f510: 000055e3 cmp      r5, #0
+      2014f514: 0800001a bne      #0x2014f53c
+      2014f518: 00009de5 ldr      r0, [sp]
+      2014f51c: 000050e3 cmp      r0, #0
+      2014f520: 0500000a beq      #0x2014f53c
+      2014f524: 0930b0e1 movs     r3, sb
+      2014f528: 0a20b0e1 movs     r2, sl
+      2014f52c: 0710b0e1 movs     r1, r7
+      2014f530: 00009de5 ldr      r0, [sp]
+  BL @0x201a79f8  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      201a79c8: 0000d8e5 ldrb     r0, [r8]
+      201a79cc: 0020d1e5 ldrb     r2, [r1]
+      201a79d0: 020050e1 cmp      r0, r2
+      201a79d4: 0900001a bne      #0x201a7a00
+      201a79d8: 0800b0e1 movs     r0, r8
+      201a79dc: 1996faeb bl       #0x2004d248
+      201a79e0: 000050e3 cmp      r0, #0
+      201a79e4: 0500001a bne      #0x201a7a00
+      201a79e8: 034effeb bl       #0x2017b1fc
+      201a79ec: 0530b0e1 movs     r3, r5
+      201a79f0: 0420b0e1 movs     r2, r4
+      201a79f4: 0810b0e1 movs     r1, r8
+
+--- widget_get_window_theme @0x2014f390: 3 个直接调用点
+  BL @0x2014f4bc  显式寄存器=['r0', 'r1', 'r2']  栈字偏移=-
+      2014f48c: 09a0b0e1 movs     sl, sb
+      2014f490: 000058e3 cmp      r8, #0
+      2014f494: 0200000a beq      #0x2014f4a4
+      2014f498: 0000d8e5 ldrb     r0, [r8]
+      2014f49c: 000050e3 cmp      r0, #0
+      2014f4a0: 0100001a bne      #0x2014f4ac
+      2014f4a4: f49a9fe5 ldr      sb, [pc, #0xaf4]   ; 'normal'
+      2014f4a8: 000000ea b        #0x2014f4b0
+      2014f4ac: 0890b0e1 movs     sb, r8
+      2014f4b0: 0d20b0e1 movs     r2, sp
+      2014f4b4: 04108de2 add      r1, sp, #4
+      2014f4b8: 0400b0e1 movs     r0, r4
+  BL @0x201506d4  显式寄存器=['r0', 'r1', 'r2']  栈字偏移=[0, 4]
+      201506a4: 581094e5 ldr      r1, [r4, #0x58]
+      201506a8: 000081e5 str      r0, [r1]
+      201506ac: 0000a0e3 mov      r0, #0
+      201506b0: f081bde8 pop      {r4, r5, r6, r7, r8, pc}
+      201506b4: 1c402de9 push     {r2, r3, r4, lr}
+      201506b8: 0010a0e3 mov      r1, #0
+      201506bc: 04108de5 str      r1, [sp, #4]
+      201506c0: 0010a0e3 mov      r1, #0
+      201506c4: 00108de5 str      r1, [sp]
+      201506c8: 644e9fe5 ldr      r4, [pc, #0xe64]   ; 'style_const'
+      201506cc: 0d20b0e1 movs     r2, sp
+      201506d0: 04108de2 add      r1, sp, #4
+  BL @0x201a7a0c  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      201a79dc: 1996faeb bl       #0x2004d248
+      201a79e0: 000050e3 cmp      r0, #0
+      201a79e4: 0500001a bne      #0x201a7a00
+      201a79e8: 034effeb bl       #0x2017b1fc
+      201a79ec: 0530b0e1 movs     r3, r5
+      201a79f0: 0420b0e1 movs     r2, r4
+      201a79f4: 0810b0e1 movs     r1, r8
+      201a79f8: 644dffeb bl       #0x2017af90
+      201a79fc: 200000ea b        #0x201a7a84
+      201a7a00: 04208de2 add      r2, sp, #4
+      201a7a04: 0d10b0e1 movs     r1, sp
+      201a7a08: 0600b0e1 movs     r0, r6
+
+--- assets_manager_build_asset_filename @0x200a6308: 2 个直接调用点
+  BL @0x200a64e8  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0, 4, 8, 12]
+      200a64b8: 483e9fe5 ldr      r3, [pc, #0xe48]   ; '.jpg'
+      200a64bc: 0250b0e1 movs     r5, r2
+      200a64c0: 0060b0e1 movs     r6, r0
+      200a64c4: 0c308de5 str      r3, [sp, #0xc]
+      200a64c8: 08508de5 str      r5, [sp, #8]
+      200a64cc: 04e08de5 str      lr, [sp, #4]
+      200a64d0: 7cc0efe6 uxtb     ip, ip
+      200a64d4: 00c08de5 str      ip, [sp]
+      200a64d8: 0130b0e1 movs     r3, r1
+      200a64dc: ff20a0e3 mov      r2, #0xff
+      200a64e0: 10108de2 add      r1, sp, #0x10
+      200a64e4: 0600b0e1 movs     r0, r6
+  BL @0x200a667c  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0, 4, 8, 12]
+      200a664c: 221e181a bne      #0x206adedc
+      200a6650: 24000000 andeq    r0, r0, r4, lsr #32
+      200a6654: 2c0d9fe5 ldr      r0, [pc, #0xd2c]   ; 'fonts'
+      200a6658: 0c308de5 str      r3, [sp, #0xc]
+      200a665c: 08508de5 str      r5, [sp, #8]
+      200a6660: 04008de5 str      r0, [sp, #4]
+      200a6664: 0000a0e3 mov      r0, #0
+      200a6668: 00008de5 str      r0, [sp]
+      200a666c: 0130b0e1 movs     r3, r1
+      200a6670: ff20a0e3 mov      r2, #0xff
+      200a6674: 10108de2 add      r1, sp, #0x10
+      200a6678: 0400b0e1 movs     r0, r4
+
+--- assets_manager_set_theme @0x200a729c: 2 个直接调用点
+  BL @0x200a7278  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      200a7248: 372200e3 movw     r2, #0x237
+      200a724c: 1c189fe5 ldr      r1, [pc, #0x81c]   ; 'assets_manager_init'
+      200a7250: 1c089fe5 ldr      r0, [pc, #0x81c]
+      200a7254: e7a2fefa blx      #0x2004fdf8
+      200a7258: 0000a0e3 mov      r0, #0
+      200a725c: 090000ea b        #0x200a7288
+      200a7260: 10389fe5 ldr      r3, [pc, #0x810]
+      200a7264: 10289fe5 ldr      r2, [pc, #0x810]
+      200a7268: 140094e2 adds     r0, r4, #0x14
+      200a726c: 94b201eb bl       #0x20113cc4
+      200a7270: e4179fe5 ldr      r1, [pc, #0x7e4]   ; 'default'
+      200a7274: 0400b0e1 movs     r0, r4
+  BL @0x20131d78  显式寄存器=-  栈字偏移=-
+
+--- tk_init @0x2016654c: 1 个直接调用点
+  BL @0x20131dd4  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0]
+      20131da4: 0280bde8 pop      {r1, pc}
+      20131da8: f8402de9 push     {r3, r4, r5, r6, r7, lr}
+      20131dac: 0040b0e1 movs     r4, r0
+      20131db0: 0150b0e1 movs     r5, r1
+      20131db4: 0260b0e1 movs     r6, r2
+      20131db8: 0070a0e3 mov      r7, #0
+      20131dbc: 0700b0e1 movs     r0, r7
+      20131dc0: 00608de5 str      r6, [sp]
+      20131dc4: 80309fe5 ldr      r3, [pc, #0x80]   ; 'awtk'
+      20131dc8: 0020a0e3 mov      r2, #0
+      20131dcc: 0510b0e1 movs     r1, r5
+      20131dd0: 0400b0e1 movs     r0, r4
+
+--- locale_info_tr @0x20107b7c: 14 个直接调用点
+  BL @0x2014fa38  显式寄存器=['r0', 'r1']  栈字偏移=-
+      2014fa08: 0400b0e1 movs     r0, r4
+      2014fa0c: 14d08de2 add      sp, sp, #0x14
+      2014fa10: 3080bde8 pop      {r4, r5, pc}
+      2014fa14: c48f2520 eorhs    r8, r5, r4, asr #31
+      2014fa18: 10402de9 push     {r4, lr}
+      2014fa1c: 0040b0e1 movs     r4, r0
+      2014fa20: 180094e5 ldr      r0, [r4, #0x18]
+      2014fa24: 000050e3 cmp      r0, #0
+      2014fa28: 0700000a beq      #0x2014fa4c
+      2014fa2c: 0400b0e1 movs     r0, r4
+      2014fa30: 4effffeb bl       #0x2014f770
+      2014fa34: 181094e5 ldr      r1, [r4, #0x18]
+  BL @0x2014fad0  显式寄存器=['r0', 'r1']  栈字偏移=-
+      2014faa0: d400fcfa blx      #0x2004fdf8
+      2014faa4: 0000a0e3 mov      r0, #0
+      2014faa8: 1b0000ea b        #0x2014fb1c
+      2014faac: 0510b0e1 movs     r1, r5
+      2014fab0: 180094e5 ldr      r0, [r4, #0x18]
+      2014fab4: 4904fceb bl       #0x20050be0
+      2014fab8: 180084e5 str      r0, [r4, #0x18]
+      2014fabc: 000056e3 cmp      r6, #0
+      2014fac0: 0b00000a beq      #0x2014faf4
+      2014fac4: 0400b0e1 movs     r0, r4
+      2014fac8: 28ffffeb bl       #0x2014f770
+      2014facc: 0510b0e1 movs     r1, r5
+  BL @0x2014fb68  显式寄存器=['r0', 'r1']  栈字偏移=-
+      2014fb38: 000050e3 cmp      r0, #0
+      2014fb3c: 0300000a beq      #0x2014fb50
+      2014fb40: 0400b0e1 movs     r0, r4
+      2014fb44: 701094e5 ldr      r1, [r4, #0x70]
+      2014fb48: 541091e5 ldr      r1, [r1, #0x54]
+      2014fb4c: 31ff2fe1 blx      r1
+      2014fb50: 180094e5 ldr      r0, [r4, #0x18]
+      2014fb54: 000050e3 cmp      r0, #0
+      2014fb58: 0d00000a beq      #0x2014fb94
+      2014fb5c: 0400b0e1 movs     r0, r4
+      2014fb60: 02ffffeb bl       #0x2014f770
+      2014fb64: 181094e5 ldr      r1, [r4, #0x18]
+
+--- locale_info_change @0x20107d04: 1 个直接调用点
+  BL @0x20107b70  显式寄存器=['r0', 'r1', 'r2']  栈字偏移=-
+      20107b40: 030000aa bge      #0x20107b54
+      20107b44: 3220a0e3 mov      r2, #0x32
+      20107b48: d0149fe5 ldr      r1, [pc, #0x4d0]   ; 'locale_info_init'
+      20107b4c: d0049fe5 ldr      r0, [pc, #0x4d0]
+      20107b50: a820fdfa blx      #0x2004fdf8
+      20107b54: 0000a0e3 mov      r0, #0
+      20107b58: 060000ea b        #0x20107b78
+      20107b5c: d77ffeeb bl       #0x200a7ac0
+      20107b60: 100084e5 str      r0, [r4, #0x10]
+      20107b64: 0620b0e1 movs     r2, r6
+      20107b68: 0510b0e1 movs     r1, r5
+      20107b6c: 0400b0e1 movs     r0, r4
+
+--- locale_info_init @0x20107b20: 1 个直接调用点
+  BL @0x20107b18  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      20107ae8: 0000a0e3 mov      r0, #0
+      20107aec: 1eff2fe1 bx       lr
+      20107af0: 38402de9 push     {r3, r4, r5, lr}
+      20107af4: 0040b0e1 movs     r4, r0
+      20107af8: 0150b0e1 movs     r5, r1
+      20107afc: 2b30a0e3 mov      r3, #0x2b
+      20107b00: 14259fe5 ldr      r2, [pc, #0x514]   ; 'locale_info_create'
+      20107b04: 1410a0e3 mov      r1, #0x14
+      20107b08: 0100a0e3 mov      r0, #1
+      20107b0c: 2620fdeb bl       #0x2004fbac
+      20107b10: 0520b0e1 movs     r2, r5
+      20107b14: 0410b0e1 movs     r1, r4
+
+--- locale_info_get_assets_manager @0x20107c1c: 2 个直接调用点
+  BL @0x20107c78  显式寄存器=['r0', 'r1']  栈字偏移=-
+      20107c48: 050000ea b        #0x20107c64
+      20107c4c: 081090e5 ldr      r1, [r0, #8]
+      20107c50: 000051e3 cmp      r1, #0
+      20107c54: 0100000a beq      #0x20107c60
+      20107c58: 080090e5 ldr      r0, [r0, #8]
+      20107c5c: 000000ea b        #0x20107c64
+      20107c60: 2d7dfeeb bl       #0x200a711c
+      20107c64: 0280bde8 pop      {r1, pc}
+      20107c68: 30402de9 push     {r4, r5, lr}
+      20107c6c: 14d04de2 sub      sp, sp, #0x14
+      20107c70: 0040b0e1 movs     r4, r0
+      20107c74: 0400b0e1 movs     r0, r4
+  BL @0x20107e7c  显式寄存器=['r0', 'r1', 'r2']  栈字偏移=-
+      20107e4c: 8820a0e3 mov      r2, #0x88
+      20107e50: f0119fe5 ldr      r1, [pc, #0x1f0]   ; 'locale_info_off'
+      20107e54: c8019fe5 ldr      r0, [pc, #0x1c8]
+      20107e58: e61ffdfa blx      #0x2004fdf8
+      20107e5c: 1000a0e3 mov      r0, #0x10
+      20107e60: 010000ea b        #0x20107e6c
+      20107e64: 100090e5 ldr      r0, [r0, #0x10]
+      20107e68: 9580feeb bl       #0x200a80c4
+      20107e6c: 0280bde8 pop      {r1, pc}
+      20107e70: 38402de9 push     {r3, r4, r5, lr}
+      20107e74: 0040b0e1 movs     r4, r0
+      20107e78: 0400b0e1 movs     r0, r4
+
+--- window_animator_create @0x201b5290: 7 个直接调用点
+  BL @0x202411bc  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      2024118c: 8b68f8eb bl       #0x2005b3c0
+      20241190: 0020b0e1 movs     r2, r0
+      20241194: 0d30b0e1 movs     r3, sp
+      20241198: 601094e2 adds     r1, r4, #0x60
+      2024119c: 280095e5 ldr      r0, [r5, #0x28]
+      202411a0: d32cfceb bl       #0x2014c4f4
+      202411a4: 20d08de2 add      sp, sp, #0x20
+      202411a8: 028bbdec vpop     {d8}
+      202411ac: 7080bde8 pop      {r4, r5, r6, pc}
+      202411b0: 00502de9 push     {ip, lr}
+      202411b4: 10109fe5 ldr      r1, [pc, #0x10]
+      202411b8: 7000efe6 uxtb     r0, r0
+  BL @0x2024141c  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=-
+      202413ec: f367f8eb bl       #0x2005b3c0
+      202413f0: 0020b0e1 movs     r2, r0
+      202413f4: 0d30b0e1 movs     r3, sp
+      202413f8: 601094e2 adds     r1, r4, #0x60
+      202413fc: 280095e5 ldr      r0, [r5, #0x28]
+      20241400: 3b2cfceb bl       #0x2014c4f4
+      20241404: 20d08de2 add      sp, sp, #0x20
+      20241408: 028bbdec vpop     {d8}
+      2024140c: 7080bde8 pop      {r4, r5, r6, pc}
+      20241410: 00502de9 push     {ip, lr}
+      20241414: 10109fe5 ldr      r1, [pc, #0x10]
+      20241418: 7000efe6 uxtb     r0, r0
+  BL @0x20241ae8  显式寄存器=['r0', 'r1']  栈字偏移=-
+      20241ab8: 0050b0e1 movs     r5, r0
+      20241abc: ff10a0e3 mov      r1, #0xff
+      20241ac0: 280094e5 ldr      r0, [r4, #0x28]
+      20241ac4: aa29fceb bl       #0x2014c174
+      20241ac8: 0500b0e1 movs     r0, r5
+      20241acc: 7000efe6 uxtb     r0, r0
+      20241ad0: 20d08de2 add      sp, sp, #0x20
+      20241ad4: 028bbdec vpop     {d8}
+      20241ad8: 7080bde8 pop      {r4, r5, r6, pc}
+      20241adc: 00502de9 push     {ip, lr}
+      20241ae0: 08109fe5 ldr      r1, [pc, #8]
+      20241ae4: 7000efe6 uxtb     r0, r0
+
+--- window_animator_init @0x201b51a0: 1 个直接调用点
+  BL @0x201b5258  显式寄存器=['r0']  栈字偏移=-
+      201b5228: 186084e5 str      r6, [r4, #0x18]
+      201b522c: 280091e5 ldr      r0, [r1, #0x28]
+      201b5230: 360a90ed vldr     s0, [r0, #0xd8]
+      201b5234: 2a0a84ed vstr     s0, [r4, #0xa8]
+      201b5238: 000094e5 ldr      r0, [r4]
+      201b523c: 000050e3 cmp      r0, #0
+      201b5240: 0100000a beq      #0x201b524c
+      201b5244: 000094e5 ldr      r0, [r4]
+      201b5248: 000000ea b        #0x201b5250
+      201b524c: 7d0fa0e3 mov      r0, #0x1f4
+      201b5250: 000084e5 str      r0, [r4]
+      201b5254: 0400b0e1 movs     r0, r4
+
+--- widget_animator_init @0x201a6fdc: 3 个直接调用点
+  BL @0x201a6cf0  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0]
+      201a6cc0: e8009fe5 ldr      r0, [pc, #0xe8]
+      201a6cc4: 4ba4fafa blx      #0x2004fdf8
+      201a6cc8: 0000a0e3 mov      r0, #0
+      201a6ccc: 1f0000ea b        #0x201a6d50
+      201a6cd0: 0b00b0e1 movs     r0, fp
+      201a6cd4: 7000efe6 uxtb     r0, r0
+      201a6cd8: 653700eb bl       #0x201b4a74
+      201a6cdc: 00008de5 str      r0, [sp]
+      201a6ce0: 0530b0e1 movs     r3, r5
+      201a6ce4: 0620b0e1 movs     r2, r6
+      201a6ce8: 0410b0e1 movs     r1, r4
+      201a6cec: 0a00b0e1 movs     r0, sl
+  BL @0x201a6f00  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0]
+      201a6ed0: d4009fe5 ldr      r0, [pc, #0xd4]
+      201a6ed4: c7a3fafa blx      #0x2004fdf8
+      201a6ed8: 0000a0e3 mov      r0, #0
+      201a6edc: 1b0000ea b        #0x201a6f50
+      201a6ee0: 0700b0e1 movs     r0, r7
+      201a6ee4: 7000efe6 uxtb     r0, r0
+      201a6ee8: e13600eb bl       #0x201b4a74
+      201a6eec: 00008de5 str      r0, [sp]
+      201a6ef0: 0630b0e1 movs     r3, r6
+      201a6ef4: 0520b0e1 movs     r2, r5
+      201a6ef8: 0410b0e1 movs     r1, r4
+      201a6efc: 0900b0e1 movs     r0, sb
+  BL @0x201fc6a0  显式寄存器=['r0', 'r1', 'r2', 'r3']  栈字偏移=[0]
+      201fc670: 7810a0e3 mov      r1, #0x78
+      201fc674: 0100a0e3 mov      r0, #1
+      201fc678: 4b4df9eb bl       #0x2004fbac
+      201fc67c: 0080b0e1 movs     r8, r0
+      201fc680: 0700b0e1 movs     r0, r7
+      201fc684: 7000efe6 uxtb     r0, r0
+      201fc688: f9e0feeb bl       #0x201b4a74
+      201fc68c: 00008de5 str      r0, [sp]
+      201fc690: 0630b0e1 movs     r3, r6
+      201fc694: 0520b0e1 movs     r2, r5
+      201fc698: 0410b0e1 movs     r1, r4
+      201fc69c: 0800b0e1 movs     r0, r8
+
+--- widget_animator_create @0x2017ba34: 1 个直接调用点
+  BL @0x2014fd50  显式寄存器=['r0', 'r1', 'r2']  栈字偏移=-
+      2014fd20: 1000001a bne      #0x2014fd68
+      2014fd24: 2f00fceb bl       #0x2004fde8
+      2014fd28: 030050e3 cmp      r0, #3
+      2014fd2c: 030000aa bge      #0x2014fd40
+      2014fd30: 8a2200e3 movw     r2, #0x28a
+      2014fd34: 641d9fe5 ldr      r1, [pc, #0xd64]   ; 'widget_create_animator'
+      2014fd38: 5c0d9fe5 ldr      r0, [pc, #0xd5c]
+      2014fd3c: 2d00fcfa blx      #0x2004fdf8
+      2014fd40: 1000a0e3 mov      r0, #0x10
+      2014fd44: 340000ea b        #0x2014fe1c
+      2014fd48: 0d10b0e1 movs     r1, sp
+      2014fd4c: 0400b0e1 movs     r0, r4
+
+--- widget_animator_manager_exec @0x2017c2a4: 3 个直接调用点
+  BL @0x2017c370  显式寄存器=['r0', 'r3']  栈字偏移=-
+      2017c340: 0300003a blo      #0x2017c354
+      2017c344: eaffffea b        #0x2017c2f4
+      2017c348: 0800b0e1 movs     r0, r8
+      2017c34c: fdab00eb bl       #0x201a7348
+      2017c350: eaffffea b        #0x2017c300
+      2017c354: 0800b0e1 movs     r0, r8
+      2017c358: 2fac00eb bl       #0x201a741c
+      2017c35c: e7ffffea b        #0x2017c300
+      2017c360: 0400b0e1 movs     r0, r4
+      2017c364: f081bde8 pop      {r4, r5, r6, r7, r8, pc}
+      2017c368: 00502de9 push     {ip, lr}
+      2017c36c: 0130a0e3 mov      r3, #1
+  BL @0x2017c398  显式寄存器=['r0', 'r3']  栈字偏移=-
+      2017c368: 00502de9 push     {ip, lr}
+      2017c36c: 0130a0e3 mov      r3, #1
+      2017c370: cbffffeb bl       #0x2017c2a4
+      2017c374: 000050e3 cmp      r0, #0
+      2017c378: 0100000a beq      #0x2017c384
+      2017c37c: 0000a0e3 mov      r0, #0
+      2017c380: 000000ea b        #0x2017c388
+      2017c384: 0900a0e3 mov      r0, #9
+      2017c388: 7000efe6 uxtb     r0, r0
+      2017c38c: 0280bde8 pop      {r1, pc}
+      2017c390: 00502de9 push     {ip, lr}
+      2017c394: 0230a0e3 mov      r3, #2
+  BL @0x2017c3c0  显式寄存器=['r0', 'r3']  栈字偏移=-
+      2017c390: 00502de9 push     {ip, lr}
+      2017c394: 0230a0e3 mov      r3, #2
+      2017c398: c1ffffeb bl       #0x2017c2a4
+      2017c39c: 000050e3 cmp      r0, #0
+      2017c3a0: 0100000a beq      #0x2017c3ac
+      2017c3a4: 0000a0e3 mov      r0, #0
+      2017c3a8: 000000ea b        #0x2017c3b0
+      2017c3ac: 0900a0e3 mov      r0, #9
+      2017c3b0: 7000efe6 uxtb     r0, r0
+      2017c3b4: 0280bde8 pop      {r1, pc}
+      2017c3b8: 00502de9 push     {ip, lr}
+      2017c3bc: 0030a0e3 mov      r3, #0
+
+==============================================================================
+## 7. 缺失项与相关符号（实测字符串/调用证据）
+==============================================================================
+名字	存在?	出现次数	位置/命中
+ui_loader_load	存在	1	0x283ef0
+ui_loader_load_default	存在	1	0x27b1b0
+ui_loader_load_xml	存在	1	0x280480
+ui_loader_load_widget_with_parent	存在	1	0x26c9b4
+theme_default_create	存在	2	0x2524fc,0x2795c0
+theme_get_style_type	存在	1	0x279590
+theme_destroy	存在	1	0x283890
+assets_manager_get_res_root	存在	1	0x2726b4
+image_manager_set_assets_manager	存在	1	0x26b844
+image_manager_set	存在	1	0x25101c
+theme_set	存在	1	0x2524fc
+locale_info_set	存在	1	0x24fae8
+locale_info_tr	存在	1	0x282800
+tk_init_internal	存在	2	0x25d818,0x27d1cc
+main_loop_run	存在	1	0x283840
+main_loop_init	存在	1	0x283880
+widget_set_theme	不存在	0	-
+widget_get_theme	不存在	0	-
+theme_set_theme	不存在	0	-
+assets_manager_set_res_root	不存在	0	-
+ui_loader_bin	不存在	0	-
+ui_loader_json	不存在	0	-
+ui_loader_xml	仅源路径	1	0x249b9c
+tk_run	不存在	0	-
+UI_DATA_MAGIC	存在	1	0x261090
+window_animator_set	不存在	0	-
+widget_animator_manager_set	存在	1	0x24d694
+
+==============================================================================
+## 8. AWTK 源文件路径（__FILE__ 证据，可用于版本比对）
+==============================================================================
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\kernel\hwCommand.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\kernel\kernel_hwHardware.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwContext.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwHardware.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwPipe.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwQuery.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwVg.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwVgSwTesselator.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\api\apiGraphicsVDK.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglContext.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglImage.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglInit.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglSurface.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglSwap.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\libEGL.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgArc.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgContext.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgFormat.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgImage.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMask.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMatrix.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMemoryManager.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgObject.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPaint.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPath.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathImport.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathPointAlong.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathStorage.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathWalker.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgState.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgStroke.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgText.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcCommand.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcInterrupt.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcMmu.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcVidMem.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\kernel_gcHeap.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\kernel_gcKernel.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Device.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Driver.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Os.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\lnxKernel.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\user\XM_Os.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBrush.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBrushCache.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBuffer.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcDump.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcHal.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcHeap.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcMem.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcQuery.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcSurface.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcVG.c
+E:\proj\HMI\SW\HMI_AWTK_SDK\nanovg\fontstash.h
+E:\proj\HMI\SW\HMI_AWTK_SDK\nanovg\stb_truetype.h
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\gpinyin\src\dicttrie.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\gpinyin\src\lpicache.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\gpinyin\src\matrixsearch.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\gpinyin\src\spellingtrie.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\libunibreak\linebreak.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\libunibreak\unibreakdef.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\libunibreak\wordbreak.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\3rd\xm\src\vgcanvas_nanovg_vg.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\awtk_global.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\asset_loader_default.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\assets_manager.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\bitmap.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\canvas.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\system_info.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\text_edit.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\widget.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\base\window_manager.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\blend\image_g2d.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ext_widgets\file_browser\file_browser.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ext_widgets\keyboard\candidates.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ext_widgets\mledit\mledit.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ext_widgets\scroll_view\children_layouter_list_view.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ext_widgets\scroll_view\scroll_bar.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\layouters\children_layouter_default.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\layouters\self_layouter_default.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\layouters\self_layouter_menu.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\svg\bsvg_draw.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\svg\svg_path.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\svg\svg_shape.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\tkc\fscript.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\tkc\tck_utils.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\tkc\utf8.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\tkc\value.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\ui_loader\ui_loader_xml.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\widgets\button.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\widgets\edit.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\window_animators\window_animator_common.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\lib\awtk\awtk\src\window_manager\window_manager_default.c
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\proj\..\lib\awtk\awtk\src\tkc/general_factory.h
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\proj\..\lib\awtk\awtk\src\tkc/mem_allocator_composite.h
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\proj\..\lib\awtk\awtk\src\tkc/mem_allocator_lock.h
+F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\amt630hV100-sdk-beta\amt630hv100-freertos_F710C_8.8\proj\..\lib\awtk\awtk\src\tkc/mem_pool.h
+
+==============================================================================
+## 9. 待与 AWTK 各 tag 比对的可判定项（交给有网络侧）
+==============================================================================
+以下每一项都是"某版本改过就会变"的硬特征, 按可判定强度排序:
+
+P1. theme_find_style 的返回值/参数:
+    本固件 = 4 参数, 返回 style_t* (函数尾部返回 data+offset 指针, 见 §6)。
+    旧版 AWTK 为 ret_t theme_find_style(theme, widget_type, name, state, style_t* style)
+    (5 参数, 出参)。若某 tag 中该函数是 5 参数/ret_t -> 版本早于本次改动。
+P2. tk_init 的参数:
+    本固件 = 5 参数 (w, h, app_type, app_name, app_root), 第 5 参数从栈取,
+    且调 system_info_init(app_type, app_name, app_root)。
+    若某 tag 的 tk_init 只有 (w,h) -> 不是该版本; 需要找 tk_init 带这 5 参的 tag。
+P3. assets_manager_build_asset_filename = 8 参数
+    (am, path, size, theme, ratio, subpath, name, extname), 4 个栈参数。
+P4. widget_get_window_theme(widget, win_theme*, default_theme*) = 3 参数。
+P5. locale_info_set(locale_info_t*) 为 1 参数全局 setter; locale_info_create(name,locale)=2 参数。
+P6. 默认二进制 UI 加载器不叫 ui_loader_bin, 而是 ui_loader_load_default +
+    ui_loader_load (public) + ui_loader_load_widget_with_parent; XML 为 ui_loader_load_xml。
+P7. 无 image_manager_set_theme / assets_manager_set_res_root / widget_set_theme /
+    ui_loader_json / tk_run 这些名字; 取而代之存在全局 setter:
+    theme_set(theme_t*) = 1 参数, image_manager_set(image_manager_t*) = 1 参数
+    (tk_init_internal 里 theme_set(theme_default_create(NULL))、
+     image_manager_set(image_manager_create()) 的断言原文可读)。
+P8. 源文件路径存在性 (§8) 与 widgets/ext_widgets 目录划分。
+P9. ui_loader_load_default 内含 "magic == UI_DATA_MAGIC" 断言 (vaddr 0x201c2bb8),
+    即 .bin 二进制 UI 的解析入口; 旧版本若叫 ui_loader_bin 则不符。
+P10. 窗口主题属性名: widget_get_window_theme (0x2014f390) 内部用
+     widget_get_prop(widget, "theme_obj") 与 "default_theme_obj"
+     (两串位于 0x27d334/0x27d33c, 另在 0x285d00/0x285f64 各出现一次)。
+     旧版 AWTK 若用 "theme"/"default_theme" 属性名 -> 不是该版本。
+
+
+==============================================================================
+## 10. 限制与不确定性
+==============================================================================
+1. 本库为优化构建 (+ 内联), 无断言函数的参数个数只能从序言/调用点推断, 已标 [推测];
+2. 断言消息串是"源码表达式原文", 它证明的是"该版本源码里这个调用有 N 个实参",
+   不等于"该函数声明有 N 个形参" (但 AWTK 内部调用几乎总是按声明传参数);
+3. 未联网, 未与任何 AWTK tag 源码比对; §9 是需要网络侧完成的比对清单;
+4. 存在性判定基于字符串 + 调用证据; "不存在"只说明未链接进本镜像:
+   若构建使用 --gc-sections, 未被引用的函数会被丢弃, 不能据此断言源码中没有该函数;
+   本报告中"不存在"的强证据仅限 ui_loader_bin (职责由 ui_loader_load_default 承担),
+   其余按 [推测] 处理;
+5. 本方向可判定的参数个数已全部给出; 无法确定形参个数的函数已在 §5 标 "-"。
+

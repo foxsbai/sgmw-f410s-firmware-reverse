@@ -28,7 +28,7 @@ awtk_style2tree.py —— 把 AWTK 二进制样式表(.bin)还原成可读文本
   数据区 records[record_count]，每条:
     u32 prop_count
     prop_count × {
-        u8  type          (本文件恒为 0x07)
+        u8  type          (实测三种: 0x06=int, 0x07=uint32/color, 0x0E=string)
         u8  key_len       (含结尾 NUL)
         u16 value_len
         key[key_len]      含结尾 NUL

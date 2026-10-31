@@ -1,0 +1,169 @@
+T11 AWTK 版本比对检查点（由本地静态分析生成，未联网）
+========================================================================
+块内偏移 r <-> 文件偏移 0x40000+r <-> vaddr 0x20000000+r
+对象: extracted/instrument/v1_09/update.bin 主固件块
+
+## 1. 断言 (__FUNCTION__@__LINE__) 指纹
+# 说明: 断言宏 = mov r2,#LINE; ldr r1,<__FUNCTION__>; ldr r0,<模板>; blx func_assert(0x4fdf8)
+# 已还原 2599 个断言点（约 80% 的 func_assert 调用；其余为无行号的宏变体）
+# 函数名	断言条数	行号
+assets_manager_build_asset_filename	1	191
+try_load_image	2	250,254
+try_load_assets	1	306
+build_asset_filename_custom	4	153,154,155,156
+build_asset_filename_default	1	169
+line_parser_init	4	75,76
+label_paint_text	2	85,88
+label_auto_adjust_size_impl	2	64,252
+label_get_text_line_max_w	1	124
+widget_get_children_for_layout	1	188
+children_layouter_default_layout	5	250,260,296,342,374
+widget_is_style_exist	2	96,399
+widget_get_const_style_data_for_state_impl	1	44
+native_window_get_info	2	108,109
+theme_set_theme_data	2	151,155
+theme_destroy	1	181
+event_source_manager_prepare	1	46
+general_factory_register_table	1	138
+mem_allocator_composite_init_va	1	195
+tk_mem_init_stage2	1	113
+asset_info_get_formatted_name	1	28
+assets_manager_load_ex	1	541
+assets_manager_ref_ex	1	698
+font_manager_set_assets_manager	1	86
+widget_exec_code	1	1867
+
+## 2. 版本区分性 API 签名（实参个数）
+# 函数名	实参个数	出现次数	模板偏移
+line_parser_init	8	3	00249a6c
+native_window_get_info	2	3	0024f4c4
+widget_animator_init	5	3	0024c630
+assets_manager_build_asset_filename	8	2	0024b318
+widget_get_children_for_layout	4	2	0024a6a0
+widget_get_window_theme	3	2	0024ddf0
+widget_load_image	3	2	0024ebb0
+build_asset_dir_one_theme	6	1	0024c9a0
+build_asset_filename_one_theme	8	1	0024b5a8
+clip_board_get_data	4	1	0024ed20
+custom_build_asset_dir	6	1	0024b294
+darray_init	4	1	0025110c
+font_manager_set_assets_manager	2	1	0024ce28
+image_manager_get_bitmap	3	1	0024d9b4
+path_build	5	1	002507b4
+path_build	8	1	0024c550
+path_build	9	1	0024bca0
+theme_default_create	1	1	002524fc
+
+## 3. 关键符号存在性（字符串/符号名出现即存在）
+有	event_source_manager_prepare
+有	event_source_manager_default_create
+有	general_factory_register_table
+有	native_window_get_info
+有	native_window_create
+有	mem_allocator_composite_init_va
+有	mem_allocator_lock_init
+有	tk_mem_init_stage2
+有	style_const_create
+有	style_mutable_create
+有	theme_set_theme_data
+有	theme_default_create
+有	assets_manager_load_ex
+有	assets_manager_ref_ex
+有	asset_info_get_formatted_name
+有	assets_manager_build_asset_filename
+有	font_manager_set_assets_manager
+有	widget_exec_code
+有	widget_get_children_for_layout
+有	fscript_exec_func
+有	bsvg_init
+有	gradient_init
+有	vgcanvas_asset_manager_create
+有	widget_ensure_style_mutable
+
+## 4. AWTK 源文件路径（__FILE__ 字符串，43 条）
+...\lib\awtk\awtk\3rd\gpinyin\src\dicttrie.c
+...\lib\awtk\awtk\3rd\gpinyin\src\lpicache.c
+...\lib\awtk\awtk\3rd\gpinyin\src\matrixsearch.c
+...\lib\awtk\awtk\3rd\gpinyin\src\spellingtrie.c
+...\lib\awtk\awtk\3rd\libunibreak\linebreak.c
+...\lib\awtk\awtk\3rd\libunibreak\unibreakdef.c
+...\lib\awtk\awtk\3rd\libunibreak\wordbreak.c
+...\lib\awtk\awtk\3rd\xm\src\vgcanvas_nanovg_vg.c
+...\lib\awtk\awtk\src\awtk_global.c
+...\lib\awtk\awtk\src\base\asset_loader_default.c
+...\lib\awtk\awtk\src\base\assets_manager.c
+...\lib\awtk\awtk\src\base\bitmap.c
+...\lib\awtk\awtk\src\base\canvas.c
+...\lib\awtk\awtk\src\base\canvas_offline.inc
+...\lib\awtk\awtk\src\base\system_info.c
+...\lib\awtk\awtk\src\base\text_edit.c
+...\lib\awtk\awtk\src\base\widget.c
+...\lib\awtk\awtk\src\base\window_manager.c
+...\lib\awtk\awtk\src\blend\image_g2d.c
+...\lib\awtk\awtk\src\ext_widgets\file_browser\file_browser.c
+...\lib\awtk\awtk\src\ext_widgets\keyboard\candidates.c
+...\lib\awtk\awtk\src\ext_widgets\mledit\mledit.c
+...\lib\awtk\awtk\src\ext_widgets\scroll_view\children_layouter_list_view.c
+...\lib\awtk\awtk\src\ext_widgets\scroll_view\scroll_bar.c
+...\lib\awtk\awtk\src\layouters\children_layouter_default.c
+...\lib\awtk\awtk\src\layouters\self_layouter_default.c
+...\lib\awtk\awtk\src\layouters\self_layouter_menu.c
+...\lib\awtk\awtk\src\svg\bsvg_draw.c
+...\lib\awtk\awtk\src\svg\svg_path.c
+...\lib\awtk\awtk\src\svg\svg_shape.c
+...\lib\awtk\awtk\src\tkc\fscript.c
+...\lib\awtk\awtk\src\tkc\tck_utils.c
+...\lib\awtk\awtk\src\tkc\utf8.c
+...\lib\awtk\awtk\src\tkc\value.c
+...\lib\awtk\awtk\src\ui_loader\ui_loader_xml.c
+...\lib\awtk\awtk\src\widgets\button.c
+...\lib\awtk\awtk\src\widgets\edit.c
+...\lib\awtk\awtk\src\window_animators\window_animator_common.c
+...\lib\awtk\awtk\src\window_manager\window_manager_default.c
+...\proj\..\lib\awtk\awtk\src\tkc/general_factory.h
+...\proj\..\lib\awtk\awtk\src\tkc/mem_allocator_composite.h
+...\proj\..\lib\awtk\awtk\src\tkc/mem_allocator_lock.h
+...\proj\..\lib\awtk\awtk\src\tkc/mem_pool.h
+
+## 5. 上游 tag 比对方（建议顺序）
+T1 在 awtk/tags 取每个候选 tag（1.7.x、1.8.x、2.0.x），逐项执行：
+  (a) 对 src/base/assets_manager.c、src/base/line_parser.c、src/base/widget.c、
+      src/base/native_window.c、src/base/event_source_manager.c、src/base/style_const.c、
+      src/tkc/fscript.c 搜上面第 1 节的 函数@行号（__LINE__ 迁移可快速判定区间）。
+  (b) 对第 2 节签名做 grep，确认参数个数完全一致（尤其 assets_manager_build_asset_filename 8、
+      line_parser_init 8、widget_get_children_for_layout 4、widget_get_window_theme 3）。
+  (c) 对第 3 节符号做 nm/grep；若某符号在 1.8 不存在而在 2.0 存在，即锁定 2.0 线。
+  (d) diff src/ 目录树文件清单（svg/、tkc/fscript.c、blend/image_g2d.c、3rd/xm/...）。
+
+## 6. 往返测试设计（版本确认后）
+R1 用候选 tag 编译 bin2xml/xml_to_bin（linux 版），对 home_window.bin/upgrade_window.bin：
+   bin2xml -> xml -> xml_to_bin -> 字节 cmp 原文件，要求完全一致。
+R2 若 R1 不一致，逐 tag 重试；同时用 T11-api-signatures 的签名做二次校验。
+R3 只在往返一致后，才允许改 XML 重打包（否则会静默丢属性）。
+
+## 7. 非 condition 断言（fscript/表达式引擎）
+00255184	org != NULL && replace != NULL && replace_with != NULL not satisfied.
+0025e5e0	args->args[0].type == VALUE_TYPE_STRING not satisfied.
+0026254c	org != NULL && target != NULL not satisfied.
+0026f6b0	args->size > 0 not satisfied.
+0026f6d0	args->size == 1 not satisfied.
+0026f6f0	args->size >= 1 not satisfied.
+0026f710	args->size >= 2 not satisfied.
+0026f730	args->size > 1 not satisfied.
+0026f750	args->size == 2 not satisfied.
+0026f770	format != NULL not satisfied.
+0026f790	args->size == 3 not satisfied.
+00271170	%s:%d %s -- assertion failed
+00274228	strs != NULL not satisfied.
+00274244	name != NULL not satisfied.
+00274260	assert failed at: (%d %d)
+0027427c	org != NULL not satisfied.
+
+
+## 8. v1_06 / v1_09 交叉验证
+v1_06 主固件块同样含 43 条 lib\\awtk\\awtk 源路径，前缀为
+  F:\\AllProject\\F410S\\20221102_BSP_AMT630HV100_emmc_HS\\...\\amt630hv100-freertos_F410S_8.8\\lib\\awtk\\awtk\\src\\...
+v1_09 为 F710C 同日期同 SDK 8.8。两者断言模板集合 1128/约1132 完全一致
+（其余差异只是提取时前导噪声字节），且 event_source_manager/general_factory/
+native_window/line_parser_init 等标记两边都有。
+=> 两个仪表盘包使用同一 AWTK 快照/同一版本线（实测）。

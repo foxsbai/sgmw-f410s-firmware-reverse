@@ -1,0 +1,655 @@
+==============================================================================
+T11 资源/序列化格式特征（AWTK 版本指纹）
+==============================================================================
+
+## 1. UI .bin 魔数与头部布局
+
+[v1_06] ui/*.bin 共 4 个
+文件      : extracted/instrument/v1_06/roma/assets/default/raw/ui/IgOff_page.bin
+大小      : 10046 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 49 67 4f 66 66 5f 70
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 10046 / 10046 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 60（含根）
+控件类名计数: image×35, label×20, progress_bar×1, view×3, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（20 种）: draw_type×35, enable×2, floating×1, image×35, name×60, opacity×18, style:normal:bg_color×3, style:normal:border_color×1, style:normal:fg_color×1, style:normal:fg_image×1, style:normal:fg_image_draw_type×1, style:normal:font_name×21, style:normal:font_size×20, style:normal:round_radius×2, style:normal:round_radius_top_left×1, style:normal:text_align_h×18, style:normal:text_color×21, text×20, value×1, visible×49
+内联样式键（11 种）: style:normal:bg_color, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:fg_image_draw_type, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:round_radius_top_left, style:normal:text_align_h, style:normal:text_color
+空属性值条数: 0
+关键属性取值: draw_type=['default']; visible=['false', 'true']
+
+文件      : extracted/instrument/v1_06/roma/assets/default/raw/ui/driving_page.bin
+大小      : 47700 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 64 72 69 76 69 6e 67
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 47700 / 47700 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 304（含根）
+控件类名计数: image×165, image_animation×6, label×104, progress_bar×5, view×23, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（34 种）: auto_adjust_size×2, auto_play×6, draw_type×165, enable×5, end_index×6, feedback×2, floating×5, focusable×3, format×6, image×171, interval×6, max×2, name×304, opacity×71, reverse×3, show_text×2, start_index×6, style:normal:bg_color×12, style:normal:bg_image×3, style:normal:bg_image_draw_type×3, style:normal:border_color×5, style:normal:fg_color×5, style:normal:fg_image×5, style:normal:fg_image_draw_type×5, style:normal:font_name×92, style:normal:font_size×106, style:normal:round_radius×7, style:normal:text_align_h×67, style:normal:text_color×108, text×104, value×5, vertical×2, visible×227, with_focus_state×2
+内联样式键（12 种）: style:normal:bg_color, style:normal:bg_image, style:normal:bg_image_draw_type, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:fg_image_draw_type, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_align_h, style:normal:text_color
+空属性值条数: 1
+关键属性取值: auto_adjust_size=['false']; draw_type=['default']; feedback=['false']; format=['%s%d']; show_text=['false']; vertical=['true']; visible=['false', 'true']; with_focus_state=['false']
+
+文件      : extracted/instrument/v1_06/roma/assets/default/raw/ui/home_page.bin
+大小      : 99 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 68 6f 6d 65 5f 70 61
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 99 / 99 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 1（含根）
+控件类名计数: window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（2 种）: name×1, style:normal:bg_color×1
+内联样式键（1 种）: style:normal:bg_color
+空属性值条数: 0
+关键属性取值: 
+
+文件      : extracted/instrument/v1_06/roma/assets/default/raw/ui/upgrade_page.bin
+大小      : 2077 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 75 70 67 72 61 64 65
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 2077 / 2077 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 14（含根）
+控件类名计数: image×3, label×6, progress_bar×1, view×3, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（16 种）: draw_type×3, image×3, name×14, opacity×2, style:normal:bg_color×1, style:normal:bg_image×1, style:normal:border_color×1, style:normal:fg_color×1, style:normal:fg_image×1, style:normal:font_name×7, style:normal:font_size×6, style:normal:round_radius×1, style:normal:text_color×7, text×6, value×1, visible×3
+内联样式键（9 种）: style:normal:bg_color, style:normal:bg_image, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_color
+空属性值条数: 1
+关键属性取值: draw_type=['default']; visible=['false', 'true']
+
+[v1_09] ui/*.bin 共 2 个
+文件      : extracted/instrument/v1_09/roma/assets/default/raw/ui/home_window.bin
+大小      : 61106 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 68 6f 6d 65 5f 77 69
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 61106 / 61106 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 386（含根）
+控件类名计数: image×222, image_animation×6, label×120, pages×2, progress_bar×4, view×31, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（31 种）: auto_play×6, draw_type×222, enable×9, end_index×6, floating×5, focusable×1, format×6, image×228, interval×6, name×386, opacity×87, reverse×2, self_layout×4, sensitive×7, start_index×6, style:normal:bg_color×7, style:normal:bg_image×2, style:normal:bg_image_draw_type×2, style:normal:border_color×6, style:normal:fg_color×4, style:normal:fg_image×4, style:normal:fg_image_draw_type×2, style:normal:font_name×120, style:normal:font_size×121, style:normal:round_radius×5, style:normal:text_align_h×108, style:normal:text_align_v×1, style:normal:text_color×126, text×120, value×6, visible×369
+内联样式键（13 种）: style:normal:bg_color, style:normal:bg_image, style:normal:bg_image_draw_type, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:fg_image_draw_type, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_align_h, style:normal:text_align_v, style:normal:text_color
+空属性值条数: 0
+关键属性取值: draw_type=['default']; format=['%s%d']; self_layout=['default(x=0,y=0,w=100%,h=100%)']; visible=['false', 'true']
+
+文件      : extracted/instrument/v1_09/roma/assets/default/raw/ui/upgrade_window.bin
+大小      : 2192 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 75 70 67 72 61 64 65
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 2192 / 2192 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 14（含根）
+控件类名计数: image×3, label×6, progress_bar×1, view×3, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（17 种）: draw_type×3, image×3, name×14, opacity×2, style:normal:bg_color×2, style:normal:bg_image×1, style:normal:border_color×1, style:normal:fg_color×1, style:normal:fg_image×1, style:normal:font_name×7, style:normal:font_size×6, style:normal:round_radius×1, style:normal:text_align_h×2, style:normal:text_color×7, text×6, value×1, visible×3
+内联样式键（10 种）: style:normal:bg_color, style:normal:bg_image, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_align_h, style:normal:text_color
+空属性值条数: 0
+关键属性取值: draw_type=['default']; visible=['false', 'true']
+
+[v3_0_14] ui/*.bin 共 4 个
+文件      : extracted/instrument/v3_0_14/roma/assets/default/raw/ui/IgOff_page.bin
+大小      : 10046 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 49 67 4f 66 66 5f 70
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 10046 / 10046 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 60（含根）
+控件类名计数: image×35, label×20, progress_bar×1, view×3, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（20 种）: draw_type×35, enable×2, floating×1, image×35, name×60, opacity×18, style:normal:bg_color×3, style:normal:border_color×1, style:normal:fg_color×1, style:normal:fg_image×1, style:normal:fg_image_draw_type×1, style:normal:font_name×21, style:normal:font_size×20, style:normal:round_radius×2, style:normal:round_radius_top_left×1, style:normal:text_align_h×18, style:normal:text_color×21, text×20, value×1, visible×49
+内联样式键（11 种）: style:normal:bg_color, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:fg_image_draw_type, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:round_radius_top_left, style:normal:text_align_h, style:normal:text_color
+空属性值条数: 0
+关键属性取值: draw_type=['default']; visible=['false', 'true']
+
+文件      : extracted/instrument/v3_0_14/roma/assets/default/raw/ui/driving_page.bin
+大小      : 47700 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 64 72 69 76 69 6e 67
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 47700 / 47700 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 304（含根）
+控件类名计数: image×165, image_animation×6, label×104, progress_bar×5, view×23, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（34 种）: auto_adjust_size×2, auto_play×6, draw_type×165, enable×5, end_index×6, feedback×2, floating×5, focusable×3, format×6, image×171, interval×6, max×2, name×304, opacity×71, reverse×3, show_text×2, start_index×6, style:normal:bg_color×12, style:normal:bg_image×3, style:normal:bg_image_draw_type×3, style:normal:border_color×5, style:normal:fg_color×5, style:normal:fg_image×5, style:normal:fg_image_draw_type×5, style:normal:font_name×92, style:normal:font_size×106, style:normal:round_radius×7, style:normal:text_align_h×67, style:normal:text_color×108, text×104, value×5, vertical×2, visible×227, with_focus_state×2
+内联样式键（12 种）: style:normal:bg_color, style:normal:bg_image, style:normal:bg_image_draw_type, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:fg_image_draw_type, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_align_h, style:normal:text_color
+空属性值条数: 1
+关键属性取值: auto_adjust_size=['false']; draw_type=['default']; feedback=['false']; format=['%s%d']; show_text=['false']; vertical=['true']; visible=['false', 'true']; with_focus_state=['false']
+
+文件      : extracted/instrument/v3_0_14/roma/assets/default/raw/ui/home_page.bin
+大小      : 99 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 68 6f 6d 65 5f 70 61
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 99 / 99 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 1（含根）
+控件类名计数: window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（2 种）: name×1, style:normal:bg_color×1
+内联样式键（1 种）: style:normal:bg_color
+空属性值条数: 0
+关键属性取值: 
+
+文件      : extracted/instrument/v3_0_14/roma/assets/default/raw/ui/upgrade_page.bin
+大小      : 2077 B
+头 64B    : 12 12 22 11 77 69 6e 64 6f 77 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 6e 61 6d 65 00 75 70 67 72 61 64 65
+magic     : 0x11221212 (== 0x11221212)
+magic 后  : 直接是控件类型槽（无额外头字段）: 'window'
+解析消耗  : 2077 / 2077 (恰好到文件尾（结构自洽）)
+根控件    : 1 个 -> ['window']
+控件总数  : 14（含根）
+控件类名计数: image×3, label×6, progress_bar×1, view×3, window×1
+几何字段   : 首控件 x,y,w,h=(0, 0, 0, 0)；全树均为 4×s32 LE，无其他头字段
+属性键集合（16 种）: draw_type×3, image×3, name×14, opacity×2, style:normal:bg_color×1, style:normal:bg_image×1, style:normal:border_color×1, style:normal:fg_color×1, style:normal:fg_image×1, style:normal:font_name×7, style:normal:font_size×6, style:normal:round_radius×1, style:normal:text_color×7, text×6, value×1, visible×3
+内联样式键（9 种）: style:normal:bg_color, style:normal:bg_image, style:normal:border_color, style:normal:fg_color, style:normal:fg_image, style:normal:font_name, style:normal:font_size, style:normal:round_radius, style:normal:text_color
+空属性值条数: 1
+关键属性取值: draw_type=['default']; visible=['false', 'true']
+
+全部 UI .bin 出现过的控件类名（合并）: ['image', 'image_animation', 'label', 'pages', 'progress_bar', 'view', 'window']
+
+UI .bin 跨版本 md5:
+  v1_06    0b25a483eeb2aaba80184e0de7c6af8e  IgOff_page.bin
+  v1_06    db1856aafc4280d10f6af8e8806fb6d4  driving_page.bin
+  v1_06    413ed1a87e385662bdb6f2d77eb03261  home_page.bin
+  v1_06    036c5b5d15ec252d523d688febbe2dca  upgrade_page.bin
+  v1_09    a20a0f679f5bf82a561a050efd63f9f9  home_window.bin
+  v1_09    bfd06c542c26546cd9d35fc6e07ce8ef  upgrade_window.bin
+  v3_0_14  0b25a483eeb2aaba80184e0de7c6af8e  IgOff_page.bin
+  v3_0_14  db1856aafc4280d10f6af8e8806fb6d4  driving_page.bin
+  v3_0_14  413ed1a87e385662bdb6f2d77eb03261  home_page.bin
+  v3_0_14  036c5b5d15ec252d523d688febbe2dca  upgrade_page.bin
+
+## 2. styles/default.bin 头部与记录结构
+
+[v1_06]
+文件      : extracted/instrument/v1_06/roma/assets/default/raw/styles/default.bin
+大小      : 32156 B  md5=a1f8ec57d78b6ae0fcaddb4be10a46ac
+头 16B    : fd fc fb fa 00 00 00 00 bc 00 00 00 7c 49 00 00
+magic     : 0xFAFBFCFD (== 0xFAFBFCFD)
++0x04     : 0 (0x00000000)
++0x08     : record_count = 188
++0x0C     : data_offset  = 0x497C (18812)
++0x10 槽  : 默认 state = 'normal'
++0x30 槽  : 默认 style = 'default'
+条目区    : 0x50 → 0x495C，187 条，每条 100 B (type 32 + off u32 + state 32 + style 32)
+条目后残留: 32 B，首字符串 = 'window'（无 offset 字段）
+条目偏移  : 全部 4 字节对齐 = False；最小 0x49CE 最大 0x7D87
+数据区    : 0x497C → 0x7D9C；解析出 188 条记录 (恰好到文件尾)
+记录头    : u32 prop_count（4B）
+属性条目  : u8 type + u8 key_len(含NUL) + u16 value_len + key + value
+type 值分布 : 0x06×75, 0x07×484, 0x0E×70
+key_len 分布: 5×64, 7×9, 8×30, 9×159, 10×9, 11×101, 12×34, 13×149, 18×40, 20×34
+value_len 分布: 4×559, 8×10, 10×14, 11×8, 13×20, 14×8, 16×10
+属性键数  : 18 种；样例: bg_color, bg_image, border, border_color, fg_color, fg_image, has_value, icon, icon_at, margin, margin_left, mask_color, round_radius, selected_bg_color, selected_fg_color, selected_text_color, text_align_h, text_color
+每条记录属性数: min=1 max=7 平均=3.3
+条目未引用记录: ['0x497c']
+  [001] type=button state=disable style=default off=0x49CE props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [002] type=button state=focused style=default off=0x4A20 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [003] type=button state=over style=default off=0x4A72 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [004] type=button state=pressed style=default off=0x4AC4 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [005] type=button state=normal style=combobox_down off=0x4B16 props=['bg_color', 'border_color', 'icon']
+  [006] type=button state=disable style=combobox_down off=0x4B56 props=['bg_color', 'border_color', 'icon']
+  [007] type=button state=over style=combobox_down off=0x4B96 props=['bg_color', 'border_color', 'icon']
+  [008] type=button state=pressed style=combobox_down off=0x4BD6 props=['bg_color', 'border_color', 'icon']
+控件类型全集（50 种）: button×41, calibration_win×1, candidates×1, check_button×10, color_component×1, color_picker×1, color_tile×3, combo_box×7, combo_box_ex×7, combo_box_item×10, dialog×1, digit_clock×1, dragger×7, edit×7, gif×1, group_box×1, hscroll_label×2, image×1, keyboard×1, label×2, line_number×2, list_item×4, list_view×2, list_view_h×2, mledit×6, overlay×1, pages×1, popup×1, progress_bar×2, progress_circle×2, radio_button×10, rich_text×1, scroll_bar_d×4, scroll_bar_m×2, scroll_view×1, slide_indicator×2, slide_indicator_arc×2, slide_menu×1, slide_view×1, slider×8, spin_box×7, svg×1, switch×2, system_bar×1, system_bar_bottom×1, tab_button×8, tab_button_group×2, tab_control×1, text_selector×2, view×1
+状态全集（19 种）: disable, disable_of_active, disable_of_checked, empty, empty_focus, empty_over, error, focused, focused_of_checked, has_value, normal, normal_of_active, normal_of_checked, over, over_of_active, over_of_checked, pressed, pressed_of_active, pressed_of_checked
+样式名全集（13 种）: combobox_down, default, img, scroll_bar, scroll_down, scroll_left, scroll_right, scroll_up, scrollable, spinbox_down, spinbox_left, spinbox_right, spinbox_up
+属性键 -> (type,value_len) 交叉表:
+  bg_color               type=0x07/len=4×133
+  bg_image               type=0x0E/len=10×3
+  border                 type=0x06/len=4×7
+  border_color           type=0x07/len=4×97
+  fg_color               type=0x07/len=4×20
+  fg_image               type=0x0E/len=10×3
+  has_value              type=0x07/len=4×9
+  icon                   type=0x0E/len=8×10, type=0x0E/len=10×8, type=0x0E/len=11×8, type=0x0E/len=13×20, type=0x0E/len=14×8, type=0x0E/len=16×10
+  icon_at                type=0x06/len=4×30
+  margin                 type=0x07/len=4×2
+  margin_left            type=0x07/len=4×34
+  mask_color             type=0x07/len=4×2
+  round_radius           type=0x07/len=4×14
+  selected_bg_color      type=0x07/len=4×36
+  selected_fg_color      type=0x07/len=4×4
+  selected_text_color    type=0x07/len=4×34
+  text_align_h           type=0x06/len=4×38
+  text_color             type=0x07/len=4×99
+
+[v1_09]
+文件      : extracted/instrument/v1_09/roma/assets/default/raw/styles/default.bin
+大小      : 32156 B  md5=a1f8ec57d78b6ae0fcaddb4be10a46ac
+头 16B    : fd fc fb fa 00 00 00 00 bc 00 00 00 7c 49 00 00
+magic     : 0xFAFBFCFD (== 0xFAFBFCFD)
++0x04     : 0 (0x00000000)
++0x08     : record_count = 188
++0x0C     : data_offset  = 0x497C (18812)
++0x10 槽  : 默认 state = 'normal'
++0x30 槽  : 默认 style = 'default'
+条目区    : 0x50 → 0x495C，187 条，每条 100 B (type 32 + off u32 + state 32 + style 32)
+条目后残留: 32 B，首字符串 = 'window'（无 offset 字段）
+条目偏移  : 全部 4 字节对齐 = False；最小 0x49CE 最大 0x7D87
+数据区    : 0x497C → 0x7D9C；解析出 188 条记录 (恰好到文件尾)
+记录头    : u32 prop_count（4B）
+属性条目  : u8 type + u8 key_len(含NUL) + u16 value_len + key + value
+type 值分布 : 0x06×75, 0x07×484, 0x0E×70
+key_len 分布: 5×64, 7×9, 8×30, 9×159, 10×9, 11×101, 12×34, 13×149, 18×40, 20×34
+value_len 分布: 4×559, 8×10, 10×14, 11×8, 13×20, 14×8, 16×10
+属性键数  : 18 种；样例: bg_color, bg_image, border, border_color, fg_color, fg_image, has_value, icon, icon_at, margin, margin_left, mask_color, round_radius, selected_bg_color, selected_fg_color, selected_text_color, text_align_h, text_color
+每条记录属性数: min=1 max=7 平均=3.3
+条目未引用记录: ['0x497c']
+  [001] type=button state=disable style=default off=0x49CE props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [002] type=button state=focused style=default off=0x4A20 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [003] type=button state=over style=default off=0x4A72 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [004] type=button state=pressed style=default off=0x4AC4 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [005] type=button state=normal style=combobox_down off=0x4B16 props=['bg_color', 'border_color', 'icon']
+  [006] type=button state=disable style=combobox_down off=0x4B56 props=['bg_color', 'border_color', 'icon']
+  [007] type=button state=over style=combobox_down off=0x4B96 props=['bg_color', 'border_color', 'icon']
+  [008] type=button state=pressed style=combobox_down off=0x4BD6 props=['bg_color', 'border_color', 'icon']
+控件类型全集（50 种）: button×41, calibration_win×1, candidates×1, check_button×10, color_component×1, color_picker×1, color_tile×3, combo_box×7, combo_box_ex×7, combo_box_item×10, dialog×1, digit_clock×1, dragger×7, edit×7, gif×1, group_box×1, hscroll_label×2, image×1, keyboard×1, label×2, line_number×2, list_item×4, list_view×2, list_view_h×2, mledit×6, overlay×1, pages×1, popup×1, progress_bar×2, progress_circle×2, radio_button×10, rich_text×1, scroll_bar_d×4, scroll_bar_m×2, scroll_view×1, slide_indicator×2, slide_indicator_arc×2, slide_menu×1, slide_view×1, slider×8, spin_box×7, svg×1, switch×2, system_bar×1, system_bar_bottom×1, tab_button×8, tab_button_group×2, tab_control×1, text_selector×2, view×1
+状态全集（19 种）: disable, disable_of_active, disable_of_checked, empty, empty_focus, empty_over, error, focused, focused_of_checked, has_value, normal, normal_of_active, normal_of_checked, over, over_of_active, over_of_checked, pressed, pressed_of_active, pressed_of_checked
+样式名全集（13 种）: combobox_down, default, img, scroll_bar, scroll_down, scroll_left, scroll_right, scroll_up, scrollable, spinbox_down, spinbox_left, spinbox_right, spinbox_up
+属性键 -> (type,value_len) 交叉表:
+  bg_color               type=0x07/len=4×133
+  bg_image               type=0x0E/len=10×3
+  border                 type=0x06/len=4×7
+  border_color           type=0x07/len=4×97
+  fg_color               type=0x07/len=4×20
+  fg_image               type=0x0E/len=10×3
+  has_value              type=0x07/len=4×9
+  icon                   type=0x0E/len=8×10, type=0x0E/len=10×8, type=0x0E/len=11×8, type=0x0E/len=13×20, type=0x0E/len=14×8, type=0x0E/len=16×10
+  icon_at                type=0x06/len=4×30
+  margin                 type=0x07/len=4×2
+  margin_left            type=0x07/len=4×34
+  mask_color             type=0x07/len=4×2
+  round_radius           type=0x07/len=4×14
+  selected_bg_color      type=0x07/len=4×36
+  selected_fg_color      type=0x07/len=4×4
+  selected_text_color    type=0x07/len=4×34
+  text_align_h           type=0x06/len=4×38
+  text_color             type=0x07/len=4×99
+
+[v3_0_14]
+文件      : extracted/instrument/v3_0_14/roma/assets/default/raw/styles/default.bin
+大小      : 32156 B  md5=a1f8ec57d78b6ae0fcaddb4be10a46ac
+头 16B    : fd fc fb fa 00 00 00 00 bc 00 00 00 7c 49 00 00
+magic     : 0xFAFBFCFD (== 0xFAFBFCFD)
++0x04     : 0 (0x00000000)
++0x08     : record_count = 188
++0x0C     : data_offset  = 0x497C (18812)
++0x10 槽  : 默认 state = 'normal'
++0x30 槽  : 默认 style = 'default'
+条目区    : 0x50 → 0x495C，187 条，每条 100 B (type 32 + off u32 + state 32 + style 32)
+条目后残留: 32 B，首字符串 = 'window'（无 offset 字段）
+条目偏移  : 全部 4 字节对齐 = False；最小 0x49CE 最大 0x7D87
+数据区    : 0x497C → 0x7D9C；解析出 188 条记录 (恰好到文件尾)
+记录头    : u32 prop_count（4B）
+属性条目  : u8 type + u8 key_len(含NUL) + u16 value_len + key + value
+type 值分布 : 0x06×75, 0x07×484, 0x0E×70
+key_len 分布: 5×64, 7×9, 8×30, 9×159, 10×9, 11×101, 12×34, 13×149, 18×40, 20×34
+value_len 分布: 4×559, 8×10, 10×14, 11×8, 13×20, 14×8, 16×10
+属性键数  : 18 种；样例: bg_color, bg_image, border, border_color, fg_color, fg_image, has_value, icon, icon_at, margin, margin_left, mask_color, round_radius, selected_bg_color, selected_fg_color, selected_text_color, text_align_h, text_color
+每条记录属性数: min=1 max=7 平均=3.3
+条目未引用记录: ['0x497c']
+  [001] type=button state=disable style=default off=0x49CE props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [002] type=button state=focused style=default off=0x4A20 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [003] type=button state=over style=default off=0x4A72 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [004] type=button state=pressed style=default off=0x4AC4 props=['bg_color', 'border_color', 'round_radius', 'text_color']
+  [005] type=button state=normal style=combobox_down off=0x4B16 props=['bg_color', 'border_color', 'icon']
+  [006] type=button state=disable style=combobox_down off=0x4B56 props=['bg_color', 'border_color', 'icon']
+  [007] type=button state=over style=combobox_down off=0x4B96 props=['bg_color', 'border_color', 'icon']
+  [008] type=button state=pressed style=combobox_down off=0x4BD6 props=['bg_color', 'border_color', 'icon']
+控件类型全集（50 种）: button×41, calibration_win×1, candidates×1, check_button×10, color_component×1, color_picker×1, color_tile×3, combo_box×7, combo_box_ex×7, combo_box_item×10, dialog×1, digit_clock×1, dragger×7, edit×7, gif×1, group_box×1, hscroll_label×2, image×1, keyboard×1, label×2, line_number×2, list_item×4, list_view×2, list_view_h×2, mledit×6, overlay×1, pages×1, popup×1, progress_bar×2, progress_circle×2, radio_button×10, rich_text×1, scroll_bar_d×4, scroll_bar_m×2, scroll_view×1, slide_indicator×2, slide_indicator_arc×2, slide_menu×1, slide_view×1, slider×8, spin_box×7, svg×1, switch×2, system_bar×1, system_bar_bottom×1, tab_button×8, tab_button_group×2, tab_control×1, text_selector×2, view×1
+状态全集（19 种）: disable, disable_of_active, disable_of_checked, empty, empty_focus, empty_over, error, focused, focused_of_checked, has_value, normal, normal_of_active, normal_of_checked, over, over_of_active, over_of_checked, pressed, pressed_of_active, pressed_of_checked
+样式名全集（13 种）: combobox_down, default, img, scroll_bar, scroll_down, scroll_left, scroll_right, scroll_up, scrollable, spinbox_down, spinbox_left, spinbox_right, spinbox_up
+属性键 -> (type,value_len) 交叉表:
+  bg_color               type=0x07/len=4×133
+  bg_image               type=0x0E/len=10×3
+  border                 type=0x06/len=4×7
+  border_color           type=0x07/len=4×97
+  fg_color               type=0x07/len=4×20
+  fg_image               type=0x0E/len=10×3
+  has_value              type=0x07/len=4×9
+  icon                   type=0x0E/len=8×10, type=0x0E/len=10×8, type=0x0E/len=11×8, type=0x0E/len=13×20, type=0x0E/len=14×8, type=0x0E/len=16×10
+  icon_at                type=0x06/len=4×30
+  margin                 type=0x07/len=4×2
+  margin_left            type=0x07/len=4×34
+  mask_color             type=0x07/len=4×2
+  round_radius           type=0x07/len=4×14
+  selected_bg_color      type=0x07/len=4×36
+  selected_fg_color      type=0x07/len=4×4
+  selected_text_color    type=0x07/len=4×34
+  text_align_h           type=0x06/len=4×38
+  text_color             type=0x07/len=4×99
+
+跨版本一致性: 三者字节完全相同
+
+## 3. __assets_default.inc 模板结构
+
+[v1_06]
+文件      : extracted/instrument/v1_06/roma/assets/__assets_default.inc
+原始大小  : 649 B  md5=6d8a7054bb3f085daeceaf42d27b52e9
+行尾      : CRLF×29 / LF×29  BOM=False  行数=29
+换行归一后: 620 B
+预处理行:
+  #include "awtk.h"
+  #include "base/assets_manager.h"
+  #ifndef WITH_FS_RES
+  #ifdef WITH_STB_IMAGE
+  #else
+  #endif /*WITH_STB_IMAGE*/
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_FS_RES*/
+  #ifdef WITH_FS_RES
+  #else
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif
+宏名      : WITH_FS_RES, WITH_STB_IMAGE, WITH_TRUETYPE_FONT, WITH_VGCANVAS
+函数/调用 : assets_init_default, assets_manager, assets_manager_preload, tk_init_assets
+全文:
+  01| #include "awtk.h"
+  02| #include "base/assets_manager.h"
+  03| #ifndef WITH_FS_RES
+  04| #ifdef WITH_STB_IMAGE
+  05| #else
+  06| #endif /*WITH_STB_IMAGE*/
+  07| #ifdef WITH_VGCANVAS
+  08| #endif /*WITH_VGCANVAS*/
+  09| #ifdef WITH_TRUETYPE_FONT
+  10| #else /*WITH_TRUETYPE_FONT*/
+  11| #endif /*WITH_TRUETYPE_FONT*/
+  12| #endif /*WITH_FS_RES*/
+  13| 
+  14| ret_t assets_init_default(void) {
+  15|   assets_manager_t* am = assets_manager();
+  16| 
+  17| #ifdef WITH_FS_RES
+  18|   assets_manager_preload(am, ASSET_TYPE_STYLE, "default");
+  19| #else
+  20| #ifdef WITH_VGCANVAS
+  21| #endif /*WITH_VGCANVAS*/
+  22| #ifdef WITH_TRUETYPE_FONT
+  23| #else /*WITH_TRUETYPE_FONT*/
+  24| #endif /*WITH_TRUETYPE_FONT*/
+  25| #endif
+  26| 
+  27|   tk_init_assets();
+  28|   return RET_OK;
+  29| }
+
+[v1_09]
+文件      : extracted/instrument/v1_09/roma/assets/__assets_default.inc
+原始大小  : 649 B  md5=6d8a7054bb3f085daeceaf42d27b52e9
+行尾      : CRLF×29 / LF×29  BOM=False  行数=29
+换行归一后: 620 B
+预处理行:
+  #include "awtk.h"
+  #include "base/assets_manager.h"
+  #ifndef WITH_FS_RES
+  #ifdef WITH_STB_IMAGE
+  #else
+  #endif /*WITH_STB_IMAGE*/
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_FS_RES*/
+  #ifdef WITH_FS_RES
+  #else
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif
+宏名      : WITH_FS_RES, WITH_STB_IMAGE, WITH_TRUETYPE_FONT, WITH_VGCANVAS
+函数/调用 : assets_init_default, assets_manager, assets_manager_preload, tk_init_assets
+全文:
+  01| #include "awtk.h"
+  02| #include "base/assets_manager.h"
+  03| #ifndef WITH_FS_RES
+  04| #ifdef WITH_STB_IMAGE
+  05| #else
+  06| #endif /*WITH_STB_IMAGE*/
+  07| #ifdef WITH_VGCANVAS
+  08| #endif /*WITH_VGCANVAS*/
+  09| #ifdef WITH_TRUETYPE_FONT
+  10| #else /*WITH_TRUETYPE_FONT*/
+  11| #endif /*WITH_TRUETYPE_FONT*/
+  12| #endif /*WITH_FS_RES*/
+  13| 
+  14| ret_t assets_init_default(void) {
+  15|   assets_manager_t* am = assets_manager();
+  16| 
+  17| #ifdef WITH_FS_RES
+  18|   assets_manager_preload(am, ASSET_TYPE_STYLE, "default");
+  19| #else
+  20| #ifdef WITH_VGCANVAS
+  21| #endif /*WITH_VGCANVAS*/
+  22| #ifdef WITH_TRUETYPE_FONT
+  23| #else /*WITH_TRUETYPE_FONT*/
+  24| #endif /*WITH_TRUETYPE_FONT*/
+  25| #endif
+  26| 
+  27|   tk_init_assets();
+  28|   return RET_OK;
+  29| }
+
+[v3_0_14]
+文件      : extracted/instrument/v3_0_14/roma/assets/__assets_default.inc
+原始大小  : 649 B  md5=6d8a7054bb3f085daeceaf42d27b52e9
+行尾      : CRLF×29 / LF×29  BOM=False  行数=29
+换行归一后: 620 B
+预处理行:
+  #include "awtk.h"
+  #include "base/assets_manager.h"
+  #ifndef WITH_FS_RES
+  #ifdef WITH_STB_IMAGE
+  #else
+  #endif /*WITH_STB_IMAGE*/
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_FS_RES*/
+  #ifdef WITH_FS_RES
+  #else
+  #ifdef WITH_VGCANVAS
+  #endif /*WITH_VGCANVAS*/
+  #ifdef WITH_TRUETYPE_FONT
+  #else /*WITH_TRUETYPE_FONT*/
+  #endif /*WITH_TRUETYPE_FONT*/
+  #endif
+宏名      : WITH_FS_RES, WITH_STB_IMAGE, WITH_TRUETYPE_FONT, WITH_VGCANVAS
+函数/调用 : assets_init_default, assets_manager, assets_manager_preload, tk_init_assets
+全文:
+  01| #include "awtk.h"
+  02| #include "base/assets_manager.h"
+  03| #ifndef WITH_FS_RES
+  04| #ifdef WITH_STB_IMAGE
+  05| #else
+  06| #endif /*WITH_STB_IMAGE*/
+  07| #ifdef WITH_VGCANVAS
+  08| #endif /*WITH_VGCANVAS*/
+  09| #ifdef WITH_TRUETYPE_FONT
+  10| #else /*WITH_TRUETYPE_FONT*/
+  11| #endif /*WITH_TRUETYPE_FONT*/
+  12| #endif /*WITH_FS_RES*/
+  13| 
+  14| ret_t assets_init_default(void) {
+  15|   assets_manager_t* am = assets_manager();
+  16| 
+  17| #ifdef WITH_FS_RES
+  18|   assets_manager_preload(am, ASSET_TYPE_STYLE, "default");
+  19| #else
+  20| #ifdef WITH_VGCANVAS
+  21| #endif /*WITH_VGCANVAS*/
+  22| #ifdef WITH_TRUETYPE_FONT
+  23| #else /*WITH_TRUETYPE_FONT*/
+  24| #endif /*WITH_TRUETYPE_FONT*/
+  25| #endif
+  26| 
+  27|   tk_init_assets();
+  28|   return RET_OK;
+  29| }
+
+跨版本一致性: 三者字节完全相同
+
+## 4. UI .bin 内控件类型名字符串
+
+说明: type 槽是 32 字节 NUL 填充的裸 ASCII 字符串，位于每个控件记录开头；
+      .bin 内没有单独的类名字符串表，类的注册名即 type 槽内容。
+实测出现的类名: image(2291), image_animation(78), label(1511), pages(7), progress_bar(64), view(272), window(10)
+
+## 5. 固件内 AWTK 源码路径（版本指纹）
+
+update.bin 中出现的 AWTK 源文件名（43 个）:
+  asset_loader_default.c
+  assets_manager.c
+  awtk_global.c
+  bitmap.c
+  bsvg_draw.c
+  button.c
+  candidates.c
+  canvas.c
+  canvas_offline.inc
+  children_layouter_default.c
+  children_layouter_list_view.c
+  dicttrie.cpp
+  edit.c
+  file_browser.c
+  fscript.c
+  general_factory.h
+  image_g2d.c
+  linebreak.c
+  lpicache.cpp
+  matrixsearch.cpp
+  mem_allocator_composite.h
+  mem_allocator_lock.h
+  mem_pool.h
+  mledit.c
+  scroll_bar.c
+  self_layouter_default.c
+  self_layouter_menu.c
+  spellingtrie.cpp
+  svg_path.c
+  svg_shape.c
+  system_info.c
+  tck_utils.c
+  text_edit.c
+  ui_loader_xml.c
+  unibreakdef.c
+  utf8.c
+  value.c
+  vgcanvas_nanovg_vg.c
+  widget.c
+  window_animator_common.c
+  window_manager.c
+  window_manager_default.c
+  wordbreak.c
+
+关键格式相关文件存在性（字符串计数）:
+  ui_loader_xml.c            1
+  ui_loader_bin              0
+  ui_loader_default.c        0
+  style_factory_bin          0
+  style_const                9
+  asset_loader_default.c     1
+  fscript.c                  1
+  canvas_offline.inc         1
+  svg_path.c                 1
+  bsvg_draw.c                1
+  image_g2d.c                1
+  file_browser.c             1
+  candidates.c               1
+  mledit.c                   1
+  theme_default.c            0
+  theme.c                    0
+  tk_init_assets             1
+
+说明: 上述路径来自 __FILE__ 字符串，只能证明文件被编译/其断言被引用；
+      未出现不等于未编译（无空白断言的 TU 不会留下文件名）。
+
+固件内的二进制 UI 加载器（实测）:
+  file 0x2A10A0 (main-block r=0x2610A0) vaddr 0x202610A0: magic == UI_DATA_MAGIC
+  file 0x28F9A4 (main-block r=0x24F9A4) vaddr 0x2024F9A4: rbuffer_read_binary(&rbuffer, &desc
+  file 0x2962BC (main-block r=0x2562BC) vaddr 0x202562BC: rbuffer_read_string(&rbuffer, &key)
+  file 0x293AB8 (main-block r=0x253AB8) vaddr 0x20253AB8: rbuffer_read_string(&rbuffer, &value)
+  file 0x290CB0 (main-block r=0x250CB0) vaddr 0x20250CB0: rbuffer_peek_uint8(&rbuffer, &widget_end_mark)
+  file 0x293A6C (main-block r=0x253A6C) vaddr 0x20253A6C: rbuffer_read_uint32(&rbuffer, &magic)
+  -> 证明存在按 rbuffer 读 type[32]+rect+key/value+单字节 widget_end_mark 的加载器
+  -> 但固件里找不到 ui_loader_bin.c / ui_loader_default.c 的 __FILE__ 路径
+     （字符串计数均为 0），无法仅凭字符串判定该 TU 的源文件名。
+
+## 6. 结论（格式特征 → 版本指向）
+
+实测:
+  * UI .bin：v1_09 只有 2 个 ui/*.bin，故扩样到 v1_06/v3_0_14 共 10 个，
+    10/10 magic=0x11221212；magic 后无版本/长度字段，直接是控件记录；
+    type[32]+4×s32(几何)+属性键值对+单字节 0x00 子表终止，顶层到文件尾。
+    v1_06 与 v3_0_14 的 4 个 ui/*.bin md5 完全相同；v1_09 是另一代 UI
+    （改名 *_window、home 由 304 控件增至 386）。
+  * UI 控件类型只有 7 种：window/view/image/image_animation/label/pages/progress_bar；
+    但属性键集合（style:normal:*、self_layout、draw_type、format、feedback、
+    with_focus_state、auto_adjust_size、show_text、vertical、max）是生成器格式指纹。
+  * styles/default.bin：三版字节相同 md5=a1f8ec57d78b6ae0fcaddb4be10a46ac；
+    16B 头 {magic 0xFAFBFCFD, 0, 188, 0x497C}，32B 槽，条目 100B，
+    记录 = u32 prop_count + {u8 type, u8 key_len, u16 value_len, key, value}；
+    type 实测三种 0x06(75)/0x07(484)/0x0E(70)，旧注释“恒为 0x07”有误。
+  * default.bin 条目覆盖 50 个控件类，含 rich_text/svg/overlay/hscroll_label/
+    slide_menu/slide_view/slide_indicator_arc/text_selector/line_number/mledit/
+    candidates/system_bar_bottom/combo_box_ex/dragger/calibration_win/
+    color_component/progress_circle/gif；19 个状态名、13 个样式名；
+    187 条 entry + 1 条未被引用的全局默认记录(@0x497C, normal/default,
+    色值 #F4F4F4/#444444) + 尾部 32B 'window' 类型槽。
+  * __assets_default.inc：649B/CRLF/29 行，宏仅 WITH_FS_RES/WITH_STB_IMAGE/
+    WITH_VGCANVAS/WITH_TRUETYPE_FONT；函数 assets_init_default/
+    assets_manager/assets_manager_preload/tk_init_assets；图片/字体分支为空
+    → FS 资源模式，只预载 STYLE。三版字节相同。
+  * 固件确实含二进制 UI 加载器（UI_DATA_MAGIC + rbuffer_read_binary(&desc)/
+    read_string(key/value)/peek_uint8(widget_end_mark)），与上面的解析格式吻合。
+  * 固件 AWTK 源文件名 43 个，含 asset_loader_default.c、fscript.c、svg_path.c、
+    bsvg_draw.c、image_g2d.c、canvas_offline.inc、file_browser.c、candidates.c、
+    mledit.c、children_layouter_list_view.c、self_layouter_menu.c、
+    vgcanvas_nanovg_vg.c、gpinyin/libunibreak、mem_allocator_*.h。
+
+推测 [推测]:
+  * type 字节语义对应 AWTK value_type_t：0x06=INT32、0x07=UINT32(color)、
+    0x0E=WSTRING（AWTK 的 wstr 内部为 UTF-8，故表现为 NUL 结尾 ASCII）。
+  * 上述特征整体落在 AWTK 1.7–2.0 段：asset_loader 抽象、fscript、svg/bsvg、
+    mutable_image、rich_text、file_browser、candidates、line_number 均已存在。
+    若 rich_text 确为 1.8 引入，则版本指向 1.8.x；格式本身无法排除 2.0。
+  * 三个仪表版本共用同一 AWTK 构建（default.bin 与 inc 三版字节相同），
+    版本只需定一次。
+
+待比对清单（交监督者按 tag 核对）:
+  1) src/ui_loader/ui_loader_bin.c 是否存在：UI_DATA_MAGIC 是否为 0x11221212，
+     desc 是否 48B(type[32]+4×int32)，子表终止是否为单字节 0x00。
+  2) 用各 tag 的 design/default/raw/styles/default.xml 生成 default.bin：
+     是否为 188 记录/187 entry/100B entry/50 类型/type 值 0x06,0x07,0x0E。
+  3) assets 生成器模板是否包含 tk_init_assets() 与上述四个宏、
+     assets_manager_preload(am, ASSET_TYPE_STYLE, "default")。
+  4) 是否存在 src/tkc/fscript.c、src/base/asset_loader_default.c、src/svg/、
+     3rd/xm/src/vgcanvas_nanovg_vg.c、src/base/canvas_offline.inc。
+  5) 往返测试：候选 tag 编译 bin2xml/xml_to_bin，对 home_window.bin 做
+     bin→xml→bin 字节比较 + 属性键集合比较；default.bin 与 style_gen 输出比对。

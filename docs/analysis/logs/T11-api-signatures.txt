@@ -1,0 +1,120 @@
+# T11 API 签名（来自 AWTK 断言模板 condition(...) 内调用）
+# 函数名	实参个数	固件原文(模板)	出现次数	首次块内偏移
+strlen	1	%s:%d condition(func_call_parser_init(&(parser.base), params, strlen(params)) != NULL) failed!	9	0024e690
+str_extend	2	%s:%d condition(str_extend(str, str->size + size + 1) == RET_OK) failed!	4	00252924
+wstr_extend	2	%s:%d condition(wstr_extend(str, str->size + nr + 1) == RET_OK) failed!	4	0025359c
+easing_get	1	%s:%d condition(widget_animator_init(animator, widget, duration, delay, easing_get(easing)) == RET_OK) failed!	3	0024c630
+line_parser_init	8	%s:%d condition(line_parser_init(&p, c, widget->text.str, widget->text.size, c->font_size, r.w, label->line_wrap, label->word_wrap) == RET_OK) failed!	3	00249a6c
+native_window_get_info	2	%s:%d condition(native_window_get_info(wm->native_window, &ainfo) == RET_OK) failed!	3	0024f4c4
+tk_str_append	3	%s:%d condition(tk_str_append(path, size, extname) == RET_OK) failed!	3	00253e64
+widget_animator_init	5	%s:%d condition(widget_animator_init(animator, widget, duration, delay, easing_get(easing)) == RET_OK) failed!	3	0024c630
+assets_manager_build_asset_filename	8	%s:%d condition(assets_manager_build_asset_filename(am, path, MAX_PATH, theme, ratio, subpath, name, extname) == RET_OK) failed!	2	0024b318
+fexpr_parse_term	2	%s:%d condition(fexpr_parse_term(parser, result) == RET_OK) failed!	2	002550ac
+fs_file_seek	2	%s:%d condition(fs_file_seek(file->file, offset) == RET_OK) failed!	2	00254f8c
+fscript_parser_expect_token	3	%s:%d condition(fscript_parser_expect_token(parser, TOKEN_LPAREN, "expect \"(\"") == RET_OK) failed!	2	0024d1d0
+func_call_parser_init	3	%s:%d condition(func_call_parser_init(&(parser.base), params, strlen(params)) != NULL) failed!	2	0024e690
+path_abs	3	%s:%d condition(path_abs(top_dir, abs_path, MAX_PATH) == RET_OK) failed!	2	00253764
+rbuffer_read_string	2	%s:%d condition(rbuffer_read_string(&rbuffer, &value) == RET_OK) failed!	2	00253aa8
+str_append	2	%s:%d condition(str_append(str, text) == RET_OK) failed!	2	0025b950
+tokenizer_has_more	1	%s:%d condition(tokenizer_has_more(tokenizer) == TRUE) failed!	2	0025a9c4
+tokenizer_skip_separator	1	%s:%d condition(tokenizer_skip_separator(tokenizer) == RET_OK && str != NULL) failed!	2	0024f784
+wbuffer_extend_capacity	2	%s:%d condition(wbuffer_extend_capacity(wbuffer->wbuffer, offset + size) == RET_OK) failed!	2	0024e030
+wbuffer_extend_delta	2	%s:%d condition(wbuffer_extend_delta(wbuffer, sizeof(value)) == RET_OK) failed!	2	002508b0
+widget_get_children_for_layout	4	%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, layout->keep_disable, layout->keep_invisible) == RET_OK) failed!	2	0024a6a0
+widget_get_window_theme	3	%s:%d condition(widget_get_window_theme(widget, &win_theme, &default_theme) == RET_OK) failed!	2	0024ddf0
+widget_is_window	1	%s:%d condition(widget_is_window(window)) failed!	2	002605cc
+widget_load_image	3	%s:%d condition(widget_load_image(widget, image_base->image, &bitmap) == RET_OK) failed!	2	0024ebb0
+wstr_from_value	2	%s:%d condition(wstr_from_value(&str, v) == RET_OK) failed!	2	00259884
+assets_manager	0	%s:%d condition(font_manager_set_assets_manager(font_manager(), assets_manager()) == RET_OK) failed!	1	0024ce28
+assets_manager_create	1	%s:%d condition(assets_manager_set(assets_manager_create(30)) == RET_OK) failed!	1	0024fa94
+assets_manager_set	1	%s:%d condition(assets_manager_set(assets_manager_create(30)) == RET_OK) failed!	1	0024fa94
+bitmap_check_rect	2	%s:%d condition(bitmap_check_rect(img, src_in)) failed!	1	0025c454
+bsvg_init	3	%s:%d condition(bsvg_init(&bsvg, (const uint32_t*)asset->data, asset->size) != NULL) failed!	1	0024dfd0
+build_asset_dir_one_theme	6	%s:%d condition(build_asset_dir_one_theme(path, size, res_root, theme, ratio, subpath) == RET_OK) failed!	1	0024c9a0
+build_asset_filename_one_theme	8	%s:%d condition(build_asset_filename_one_theme(path, size, res_root, theme, ratio, subpath, name, extname) == RET_OK) failed!	1	0024b5a8
+candidates_ensure_children	2	%s:%d condition(candidates_ensure_children(widget, nr + 1) == RET_OK) failed!	1	002514cc
+children_layouter_factory_create	0	%s:%d condition(children_layouter_factory_set(children_layouter_factory_create()) == RET_OK) failed!	1	0024cef8
+children_layouter_factory_set	1	%s:%d condition(children_layouter_factory_set(children_layouter_factory_create()) == RET_OK) failed!	1	0024cef8
+clip_board_create	0	%s:%d condition(clip_board_set(clip_board_create()) == RET_OK) failed!	1	00253eac
+clip_board_get_data	4	%s:%d condition(clip_board_get_data(s_clip_board, &type, &data, &size) == RET_OK) failed!	1	0024ed20
+clip_board_set	1	%s:%d condition(clip_board_set(clip_board_create()) == RET_OK) failed!	1	00253eac
+custom_build_asset_dir	6	%s:%d condition(am->custom_build_asset_dir(am->custom_build_asset_dir_ctx, path, size, theme, ratio, subpath) == RET_OK) failed!	1	0024b294
+darray_extend	1	%s:%d condition(darray_extend(darray)) failed!	1	00261e8c
+darray_init	4	%s:%d condition(darray_init(&all_focusable, 10, NULL, NULL) != NULL) failed!	1	0025110c
+darray_push	2	%s:%d condition(darray_push(matched, iter) == RET_OK) failed!	1	00259344
+dialog_highlighter_factory_create	0	%s:%d condition(dialog_highlighter_factory_set(dialog_highlighter_factory_create()) == RET_OK) failed!	1	0024ce90
+dialog_highlighter_factory_set	1	%s:%d condition(dialog_highlighter_factory_set(dialog_highlighter_factory_create()) == RET_OK) failed!	1	0024ce90
+end_frame	1	%s:%d condition(lcd->end_frame(lcd) == RET_OK) failed!	1	0025ea08
+event_source_manager_prepare	1	%s:%d condition(event_source_manager_prepare(manager) == RET_OK) failed!	1	00253894
+fexpr_parse	2	%s:%d condition(fexpr_parse(parser, &v) == RET_OK) failed!	1	0025c1c0
+fexpr_parse_compare	2	%s:%d condition(fexpr_parse_compare(parser, result) == RET_OK) failed!	1	0025513c
+fexpr_parse_logic	2	%s:%d condition(fexpr_parse_logic(parser, &v) == RET_OK) failed!	1	002579b4
+fexpr_parse_question	2	%s:%d condition(fexpr_parse_question(parser, result) == RET_OK) failed!	1	002530dc
+fexpr_parse_sum	2	%s:%d condition(fexpr_parse_sum(parser, result) == RET_OK) failed!	1	00257970
+fexpr_parse_unary	2	%s:%d condition(fexpr_parse_unary(parser, result) == RET_OK) failed!	1	002550f4
+font_manager	0	%s:%d condition(font_manager_set_assets_manager(font_manager(), assets_manager()) == RET_OK) failed!	1	0024ce28
+font_manager_create	1	%s:%d condition(font_manager_set(font_manager_create(font_loader)) == RET_OK) failed!	1	0024f04c
+font_manager_set	1	%s:%d condition(font_manager_set(font_manager_create(font_loader)) == RET_OK) failed!	1	0024f04c
+font_manager_set_assets_manager	2	%s:%d condition(font_manager_set_assets_manager(font_manager(), assets_manager()) == RET_OK) failed!	1	0024ce28
+fscript_exec_ext_func	3	%s:%d condition(fscript_exec_ext_func(fscript, iter, result) == RET_OK) failed!	1	0025007c
+fscript_exec_func	3	%s:%d condition(fscript_exec_func(fscript, iter, result) == RET_OK) failed!	1	00251a1c
+fsexpr_parse_product	2	%s:%d condition(fsexpr_parse_product(parser, result) == RET_OK) failed!	1	00253090
+func_args_extend	1	%s:%d condition(v != NULL && func_args_extend(args) == RET_OK) failed!	1	00255064
+gradient_init	1	%s:%d condition(gradient_init(gradient) != NULL) failed!	1	0025c508
+gradient_init_from_str	2	%s:%d condition(gradient_init_from_str(&g, value) != NULL) failed!	1	0025809c
+gradient_to_binary	2	%s:%d condition(gradient_to_binary(&g, &wb) == RET_OK) failed!	1	0025a444
+idle_manager_create	0	%s:%d condition(idle_manager_set(idle_manager_create()) == RET_OK) failed!	1	002524b0
+idle_manager_set	1	%s:%d condition(idle_manager_set(idle_manager_create()) == RET_OK) failed!	1	002524b0
+image_manager	0	%s:%d condition(image_manager_get_bitmap(image_manager(), wm->cursor, &bitmap) == RET_OK) failed!	1	0024d9b4
+image_manager_create	0	%s:%d condition(image_manager_set(image_manager_create()) == RET_OK) failed!	1	0025101c
+image_manager_get_bitmap	3	%s:%d condition(image_manager_get_bitmap(image_manager(), wm->cursor, &bitmap) == RET_OK) failed!	1	0024d9b4
+image_manager_set	1	%s:%d condition(image_manager_set(image_manager_create()) == RET_OK) failed!	1	0025101c
+input_engine_ensure_data	1	%s:%d condition(engine != NULL && input_engine_ensure_data(engine) == RET_OK) failed!	1	0024f8e4
+input_method_create	0	%s:%d condition(input_method_set(input_method_create()) == RET_OK) failed!	1	00252548
+input_method_set	1	%s:%d condition(input_method_set(input_method_create()) == RET_OK) failed!	1	00252548
+is_dialog_opened	1	%s:%d condition(is_dialog_opened(widget)) failed!	1	0025fd44
+locale_info_create	2	%s:%d condition(locale_info_set(locale_info_create(NULL, NULL)) == RET_OK) failed!	1	0024fae8
+locale_info_set	1	%s:%d condition(locale_info_set(locale_info_create(NULL, NULL)) == RET_OK) failed!	1	0024fae8
+main_loop_xm_init_canvas	2	%s:%d condition(main_loop_xm_init_canvas(w, h) == RET_OK) failed!	1	002579f8
+path_build	5	%s:%d condition(path_build(path, MAX_PATH, fb->cwd, dir, NULL) == RET_OK) failed!	1	002507b4
+path_build	8	%s:%d condition(path_build(path, size, res_root, ASSETS_DIR, theme, RAW_DIR, subpath, NULL) == RET_OK) failed!	1	0024c550
+path_build	9	%s:%d condition(path_build(path, size, res_root, ASSETS_DIR, theme, RAW_DIR, subpath, ratio, NULL) == RET_OK) failed!	1	0024bca0
+path_cwd	1	%s:%d condition(path_cwd(path) == RET_OK) failed!	1	0025fa04
+path_exe	1	%s:%d condition(path_exe(path) == RET_OK) failed!	1	0025fa38
+platform_prepare	0	%s:%d condition(platform_prepare() == RET_OK) failed!	1	0025d7e0
+prepare_image	2	%s:%d condition(mutable_image->prepare_image(ctx, image) == RET_OK) failed!	1	0025174c
+rbuffer_init	3	%s:%d condition(rbuffer_init(&rbuffer, data, size) != NULL) failed!	1	00256264
+rbuffer_peek_uint8	2	%s:%d condition(rbuffer_peek_uint8(&rbuffer, &widget_end_mark) == RET_OK) failed!	1	00250ca0
+rbuffer_read_binary	3	%s:%d condition(rbuffer_read_binary(&rbuffer, &desc, sizeof(desc)) == RET_OK) failed!	1	0024f994
+rbuffer_read_uint32	2	%s:%d condition(rbuffer_read_uint32(&rbuffer, &magic) == RET_OK) failed!	1	00253a5c
+scroll_bar_destop_get_dragger_size	2	%s:%d condition(scroll_bar_destop_get_dragger_size(widget, &r) == RET_OK) failed!	1	0024fe84
+scroll_bar_mobile_get_dragger_size	2	%s:%d condition(scroll_bar_mobile_get_dragger_size(widget, &r) == RET_OK) failed!	1	0024fe30
+self_layouter_factory_create	0	%s:%d condition(self_layouter_factory_set(self_layouter_factory_create()) == RET_OK) failed!	1	0024dd90
+self_layouter_factory_set	1	%s:%d condition(self_layouter_factory_set(self_layouter_factory_create()) == RET_OK) failed!	1	0024dd90
+sem_post	1	%s:%d condition(sem_post(semaphore->sem) == 0) failed!	1	0025d738
+slider_get_bar_rect	3	%s:%d condition(RET_OK == slider_get_bar_rect(widget, &br, &fr)) failed!	1	0025392c
+str_from_wstr_with_len	3	%s:%d condition(str_from_wstr_with_len(text, str, nr) == RET_OK) failed!	1	00253b40
+system_info	0	%s:%d condition(system_info() != NULL) failed!	1	00261bbc
+theme_default_create	1	%s:%d condition(theme_set(theme_default_create(NULL)) == RET_OK) failed!	1	002524fc
+theme_set	1	%s:%d condition(theme_set(theme_default_create(NULL)) == RET_OK) failed!	1	002524fc
+timer_manager	0	%s:%d condition(timer_manager() == NULL) failed!	1	00260530
+timer_prepare	1	%s:%d condition(timer_prepare(time_now_ms) == RET_OK) failed!	1	00258f04
+tk_init_internal	0	%s:%d condition(tk_init_internal() == RET_OK) failed!	1	0025d818
+tk_mem_init_impl	3	%s:%d condition(tk_mem_init_impl(allocator, buffer, size) == RET_OK) failed!	1	002511fc
+tk_mem_init_stage2	0	%s:%d condition(tk_mem_init_stage2() == RET_OK) failed!	1	0025b2fc
+vgcanvas_asset_manager_create	0	%s:%d condition(vgcanvas_asset_manager_set(vgcanvas_asset_manager_create()) == RET_OK) failed!	1	0024dd30
+vgcanvas_asset_manager_set	1	%s:%d condition(vgcanvas_asset_manager_set(vgcanvas_asset_manager_create()) == RET_OK) failed!	1	0024dd30
+widget_animator_create	2	%s:%d condition(widget_animator_create(widget, params) != NULL) failed!	1	00252594
+widget_animator_manager_create	0	%s:%d condition(widget_animator_manager_set(widget_animator_manager_create()) == RET_OK) failed!	1	0024d694
+widget_animator_manager_set	1	%s:%d condition(widget_animator_manager_set(widget_animator_manager_create()) == RET_OK) failed!	1	0024d694
+widget_ensure_style_mutable	1	%s:%d condition(widget_ensure_style_mutable(widget) == RET_OK) failed!	1	00254134
+widget_factory_create	0	%s:%d condition(widget_factory_set(widget_factory_create()) == RET_OK) failed!	1	00250fcc
+widget_factory_set	1	%s:%d condition(widget_factory_set(widget_factory_create()) == RET_OK) failed!	1	00250fcc
+window_animator_factory_create	0	%s:%d condition(window_animator_factory_set(window_animator_factory_create()) == RET_OK) failed!	1	0024d630
+window_animator_factory_set	1	%s:%d condition(window_animator_factory_set(window_animator_factory_create()) == RET_OK) failed!	1	0024d630
+window_is_opened	1	%s:%d condition(window_is_opened(window)) failed!	1	00260600
+window_manager_create	0	%s:%d condition(window_manager_set(window_manager_create()) == RET_OK) failed!	1	0025106c
+window_manager_open_window	2	%s:%d condition(window_manager_open_window(parent, widget) == RET_OK) failed!	1	0025124c
+window_manager_set	1	%s:%d condition(window_manager_set(window_manager_create()) == RET_OK) failed!	1	0025106c
+wstr_to_float	2	%s:%d condition(wstr_to_float(text, &v) == RET_OK) failed!	1	0025cb20
+wstr_to_int	2	%s:%d condition(wstr_to_int(text, &v) == RET_OK) failed!	1	0025cb5c
