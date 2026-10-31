@@ -47,6 +47,51 @@ def iter_docs():
                 yield os.path.join(base, f)
 
 
+
+# ---------------------------------------------------------------- 单点事实审计
+
+HEX_RX = re.compile(r'0x[0-9A-Fa-f]{4,}')
+
+
+def _hex_set(text):
+    return {m.group(0).upper() for m in HEX_RX.finditer(text)}
+
+
+def single_fact_audit(docs):
+    """找出「文档里只出现一次、且脚本/日志里也没有」的十六进制常量。
+
+    这类值没有交叉验证，也查不到支撑，最容易是手算/笔误（T18 的 0x20258400 就是）。
+    """
+    occ = collections.defaultdict(list)      # 值 -> [(relpath, lineno)]
+    for p in docs:
+        rel = os.path.relpath(p, ROOT)
+        for i, ln in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
+            for m in HEX_RX.finditer(ln):
+                occ[m.group(0).upper()].append((rel, i))
+
+    support = set()
+    for sub in ('scripts', 'docs/analysis/logs'):
+        base = os.path.join(ROOT, sub)
+        if not os.path.isdir(base):
+            continue
+        for root, _, files in os.walk(base):
+            for f in files:
+                try:
+                    support |= _hex_set(open(os.path.join(root, f), encoding='utf-8',
+                                             errors='replace').read())
+                except Exception:
+                    pass
+
+    singles = []
+    for val, places in occ.items():
+        files = {f for f, _ in places}
+        if len(places) == 1 and len(files) == 1 and val not in support:
+            singles.append((val, places[0][0], places[0][1]))
+    singles.sort()
+    return singles, len(occ), len(support)
+
+
+
 def main():
     docs = sorted(iter_docs())
     lines = []
@@ -110,6 +155,17 @@ def main():
     print('UNKNOWNS 定义条目:', len(defined), sorted(defined, key=lambda x: int(x[2:])))
     print('悬空 U-xx 引用:', dangling or '无')
     print('状态不一致:', status_bad or '无')
+    singles, nval, nsup = single_fact_audit(docs)
+    print('十六进制常量总数:', nval, ' 脚本/日志中出现的:', nsup)
+    print('单点且无脚本支撑的值:', len(singles))
+    for v, f, i in singles[:40]:
+        print(f'  {v}  {f}:{i}')
+    with open(os.path.join(ROOT, 'docs/analysis/logs/T18-single-facts.txt'), 'w',
+              encoding='utf-8') as fo:
+        fo.write('值\t文件:行\n')
+        for v, f, i in singles:
+            fo.write(f'{v}\t{f}:{i}\n')
+
     print('带更正类字样的文档:')
     for (f, w), c in sorted(marks.items(), key=lambda x: -x[1])[:15]:
         print(f'  {f}: {w}×{c}')
