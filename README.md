@@ -1,0 +1,73 @@
+# 车机固件逆向（SGMW F410S）
+
+对一套宝骏/五菱车机（SGMW F410S，MT8666P + Android 9）与独立仪表的
+固件包做**只读**静态分析：还原系统架构、分区与升级链、仪表 HMI 的
+资源格式，并评估二次开发/换肤的可行性。
+
+> 所有结论都来自命令输出或文件内容；没有实证的写 `[推测]`，
+> 解不开的集中在 [`docs/UNKNOWNS.md`](docs/UNKNOWNS.md)。
+
+## 核心结论（TL;DR）
+
+- **两个独立计算单元**：车机 = MT8666P/MT6771 + Android 9（A/B）；
+  仪表 = AMT630HV100 + FreeRTOS。
+- **仪表 HMI = AWTK C 应用 + ROMA 资源包**，不是 Android APK；
+  UI `.bin`、样式 `.bin`、PNG/WAV/TTF 都在 ROMA 容器里。
+- **仪表升级**：`instrument.zip` 内 `update.bin`（UPDF v3）+
+  `mcuapp.bin`；包内的版本号三处互相矛盾（已如实记录，未修正）。
+- **车机升级**：`TICE_*.zip` → `soc_vr_update.zip` → `payload.bin`
+  （CrAU v2，13 分区，全部镜像 SHA-256 校验通过）+ 整车 MCU `fsl_app.s19`
+  （S32K 类，UART `/dev/ttyS1` 刷写）。
+- **换肤可行性**：PNG 可直接替换；但 ROMA 头校验（U-03）与 UPDF 头校验
+  （U-01）未解，**当前无法产出被车机接受的仪表重打包固件**。
+  车机侧 RRO 主题（`/vendor/theme/{day,night}`）则是现成的换肤入口。
+
+## 目录导航
+
+```
+car-reverse/
+├── README.md            本文件
+├── PLAN.md              任务书（唯一任务来源）
+├── PROGRESS.md          阶段进度与结论摘要
+├── docs/
+│   ├── INDEX.md         文档地图（先看这个）
+│   ├── ARCHITECTURE.md  系统架构 + 二次开发可行性矩阵
+│   ├── FILESYSTEM.md    system/vendor 文件树
+│   ├── APPS.md          94 个 APK 清单
+│   ├── SERVICES.md      init 服务/属性/开机自启
+│   ├── UPDF-FORMAT.md   仪表 UPDF v3 容器
+│   ├── AWTK-UI.md       仪表 AWTK 控件树
+│   ├── MCU.md           仪表显示模组 MCU
+│   ├── OTA-FLOW.md      仪表/整车 OTA 流程
+│   ├── RESOURCE-*.md    资源清单与三包差异
+│   ├── PARTITIONS.md    payload 13 分区
+│   ├── ANDROID-MANIFEST.md  1095 个 repo project
+│   └── UNKNOWNS.md      未解问题 U-01…U-18
+├── scripts/             可复现的解析脚本（Python 3）
+├── logs/                命令原始输出（本地，gitignore）
+└── extracted/           解包产物（本地，gitignore，约 16 GB）
+```
+
+## 复现
+
+依赖：Python 3.9+、`lz4`、`protobuf`、`7zz`（详见
+[`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)）。不需要 sudo、不挂载镜像。
+
+```bash
+cd car-reverse
+python3 scripts/parse_updf.py     <update.bin> --json logs/updf.json
+python3 scripts/roma_extract.py   <update.bin> -o extracted/instrument/roma
+python3 scripts/awtk_bin2tree.py  <home_window.bin>
+python3 scripts/parse_payload.py  <payload.bin>
+python3 scripts/extract_payload.py <payload.bin> -o extracted/tice/images
+python3 scripts/apk_info.py       <apk> --csv logs/apks.csv
+```
+
+`extracted/` 与 `logs/` 不入库；原始固件包始终**只读**，未做任何修改。
+
+## 免责声明
+
+本项目仅用于**学习、研究与合法范围内的二次开发**。
+固件、镜像、APK、UI 资源及商标的版权归上汽通用五菱（SGMW）、
+博泰（PATEO）及相关供应商所有。请勿用于商业分发、规避授权或
+任何违法用途；刷写有变砖风险，后果自负。

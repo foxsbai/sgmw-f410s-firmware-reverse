@@ -80,3 +80,26 @@
   6. UNKNOWNS 更新：U-15 补充已查明项，新增 U-16（仪表物理链路）、
      U-17（三套 OTA 边界）、U-18（缺失 rc）。
 下一步: P4 README.md + docs/INDEX.md，最终 commit。
+
+## [P4] 2026-10-31 18:50  status=done
+产物:
+  README.md（一句话说明 + 核心结论 + 目录导航 + 复现命令 + 免责声明）
+  docs/INDEX.md（文档地图 + 一句话摘要 + 可信度 + 阅读顺序）
+阶段总产物:
+  scripts/: parse_updf.py, roma_extract.py, diff_roma.py, awtk_bin2tree.py,
+            awtk_style2tree.py, classify_roma.py, parse_manifest.py,
+            parse_payload.py, extract_payload.py, parse_s19.py, apk_info.py
+  docs/: ENVIRONMENT.md, UPDF-FORMAT.md, MCU.md, OTA-FLOW.md,
+         RESOURCE-DIFF.md, RESOURCE-INVENTORY.md, AWTK-UI.md,
+         ANDROID-MANIFEST.md, PARTITIONS.md, ARCHITECTURE.md,
+         FILESYSTEM.md, APPS.md, SERVICES.md, UNKNOWNS.md,
+         INDEX.md, manifest-projects.csv,
+         FINDINGS-roma.md, FINDINGS-awtk.md, FINDINGS-manifest.md
+  extracted/: instrument/{v1_06,v1_09,v3_0_14}/、tice/{update,socvr,payload,
+              images,mcu}/、tice/fs/（本地，gitignore）
+  logs/: P0–P4 各阶段命令原始输出（本地，gitignore）
+结论: 四阶段完成。项目已可交付：架构、分区、升级链、仪表资源格式均已还原；
+      🔴 未解项集中在 UPDF/BANI/ROMA 三处校验（U-01/U-02/U-03），
+      是仪表重打包的硬阻塞；车机侧主题换肤无此阻塞。
+状态: done
+
