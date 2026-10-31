@@ -1,0 +1,17 @@
+0006e078: f84f2de9  push     {r3, r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0006e07c: 0340b0e1  movs     r4, r3
+0006e080: 0030d1e5  ldrb     r3, [r1]
+0006e084: 0120d1e5  ldrb     r2, [r1, #1]
+0006e088: 0310d1e5  ldrb     r1, [r1, #3]
+0006e08c: 810053e3  cmp      r3, #0x81
+0006e090: 7c01001a  bne      #0x2006e688
+0006e094: d60052e3  cmp      r2, #0xd6
+0006e098: 7a01001a  bne      #0x2006e688
+0006e09c: 0070b0e1  movs     r7, r0
+0006e0a0: 050051e3  cmp      r1, #5
+0006e0a4: 7701008a  bhi      #0x2006e688
+0006e0a8: 8110a0e1  lsl      r1, r1, #1
+0006e0ac: b1009fe1  ldrh     r0, [pc, r1]
+0006e0b0: 00f18fe0  add      pc, pc, r0, lsl #2
+0006e0b4: 02000f00  andeq    r0, pc, r2
+0006e0b8: 5300fb00  rscseq   r0, fp, r3, asr r0

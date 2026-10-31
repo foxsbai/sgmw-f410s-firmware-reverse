@@ -107,3 +107,4 @@
 | [analysis/T15-update-config.md](analysis/T15-update-config.md) | ★update_config 字段名**大小写均可**（fastjson+equalsIgnoreCase）；真问题在 partNumber | 已验证 |
 | [analysis/T21-theme-switch.md](analysis/T21-theme-switch.md) | ★日夜切换 = `com.qg.skin` 换肤框架：把主题 APK 当资源包 `addAssetPath` 加载，**从不安装**；写方是 `DisplayManagerImpl.changeUiMode` | 已验证 |
 | [analysis/T22-mcuapp-frontback.md](analysis/T22-mcuapp-frontback.md) | ★mcuapp.bin = front(512B)+16B 头+back 容器；CRC-32(zlib) 两版 PASS；U-07 非截断（基址问题） | 已验证 |
+| [analysis/T23-uart-protocol.md](analysis/T23-uart-protocol.md) | ★SoC↔显示 MCU 的 UART 帧：`55 81 D6 len cmd payload CRC16/MODBUS`，128B 分块 | 帧格式已验证；波特率未定 |

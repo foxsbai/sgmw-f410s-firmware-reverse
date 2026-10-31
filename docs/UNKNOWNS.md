@@ -340,6 +340,12 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 超时、擦除/写入命令、S19 记录如何映射）；`Manifest_SYS.xml` 由谁解析
 （车上证据指向 FOTA 的上层校验，不是 MCU 侧）。
 
+**T23 补充（2026-11-01，仪表侧 MCU 的 UART 链路）**：注意这是**两条不同的 MCU**：
+U-15 讲的是整车 S32K（`fsl_app.s19`，`/dev/ttyS1`）；T23 解的是**仪表显示 MCU**
+（`mcuapp.bin`）的转发链路，其帧格式为
+`55 | 81 D6 | len | cmd | payload | CRC16/MODBUS(lo,hi)`，128 字节/包。
+两者协议不同，不要混用。详见 `docs/analysis/T23-uart-protocol.md`。
+
 **影响**：能解释现有升级流程，但无法自制 MCU 包/独立刷写工具；
 失败无回滚（只置 `update_fail`）。
 
@@ -360,6 +366,11 @@ AMT630HV100 单元，不在 Android 的 A/B 分区里。
 - 不是 `update_engine`：payload 的 13 个分区里没有仪表分区。
 - 不是 `update_mcu.sh`：它只刷整车 S32K（`fsl_app.s19`），与仪表 mcuapp 不同。
 - 车端只有间接字符串，没有可见的物理链路代码（CAN 诊断？UART？USB？）。
+
+**T23 补充（2026-11-01）**：SoC 侧确实存在完整的 UART 文件传输实现
+（组帧 `0x2006DED4`、CRC-16/MODBUS、128B 分块、接收分发 `0x2006E078`），
+且 `net_update.c` 的 USB 入口（`0x2006A548`）就在同一模块。物理链路
+（包从 USB/FOTA 到 SoC，再由 SoC 经 UART 给仪表 MCU）仍需实车抓包确认。
 
 **影响**：可以判定"FOTA 负责分发仪表包"，但无法端到端复现仪表刷写；
 也解释了为什么 P1 的仪表包只能静态分析。

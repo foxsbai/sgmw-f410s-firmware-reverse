@@ -493,8 +493,25 @@ U-07: **已解 -> 非截断**。文件 CRC 自洽说明完整；Reset 是 flash 
 产出: docs/analysis/T22-mcuapp-frontback.md、logs/T22-dis-mcufileinfo.txt
 同步: UNKNOWNS U-06/U-07、MCU.md §2、GAPS A2、INDEX
 
+## [P23] 2026-11-01  status=done
+任务: T23 SoC 侧 UART 协议（推进 U-15 / U-16）
+结论: **仪表显示 MCU 的 UART 帧格式已静态解出**
+  - 帧: 55 | 81 D6 | len(=1+payload) | cmd | payload | CRC16/MODBUS(lo,hi)
+  - CRC 校验范围从 0x81 起 len+4 字节；已用固件双表反推并验证（"123456789"->0x374B，
+    即标准 0x4B37 的字节交换）
+  - 数据分块 128 字节；载荷 [0x02,块号,data*128]；
+    段信息 [0x01,序号,块数(BE16),总长(BE32)]
+  - 函数: 组帧 0x2006DED4、UART 写 0x2006D724、CRC 0x2006CC58、
+    接收分发 0x2006E078（cmd 0..5）、数据块 0x2006E01C、段信息 0x2006DFC8
+  - 另有 55 80 C5 头的一套帧（0x2006E6D0，日志 tell the mcu to start the upgrade）
+未确定: 波特率（块内无 115200/921600 常量）、两套帧头关系、front/back 段序号映射、ACK/重传
+影响: U-15（仪表侧）从"协议未观测"推进到"帧格式已知，仅差参数与抓包确认"；
+  U-16 物理链路仍需实车抓包
+产出: docs/analysis/T23-uart-protocol.md、logs/T23-dis-*.txt、scripts/t23_xref.py
+同步: UNKNOWNS U-15/U-16、MCU.md §4.5、SYSTEM-DATAFLOW 链1、GAPS B3/B5、INDEX
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P22
+已完成: P0–P23
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）

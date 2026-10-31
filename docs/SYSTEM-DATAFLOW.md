@@ -29,10 +29,14 @@
    └─ [已验证 T15] fastjson 1.2.61；未解析 → IgnoreNotMatch 静默忽略
 ⑥ 分发到仪表
    ├─ SGMWFota 里有 MeterAgent / MeterHandler / METER_* 常量  [已验证]
-   └─ 物理链路（UART？SPI？CAN 传输？）                          [未解 U-16]
+   ├─ SoC 侧有完整的 UART 文件传输实现：组帧 0x2006DED4、
+   │   CRC-16/MODBUS、128B 分块、接收分发 0x2006E078        [已验证 T23]
+   └─ 物理链路（包怎么到仪表）仍无直接观测                     [未解 U-16]
       APK 里没有 /dev 节点字符串
 ⑦ 仪表侧接收并烧写 update.bin / mcuapp.bin
-   └─ [未解] 未观测到接收端；mcuapp 走 UART（SoC 转发，见 net_update.c）[已验证 SoC 侧]
+   ├─ 帧格式: 55 | 81 D6 | len | cmd | payload | CRC16/MODBUS(lo,hi)  [已验证 T23]
+   ├─ mcuapp 自带 front/back 结构，SoC 读 0x200 头校验 CRC-32        [已验证 T22]
+   └─ MCU 侧接收/烧写代码未观测                                     [未解]
 ⑧ 包完整性校验
    └─ [已验证 T9/T12] UPDF +0x0C / BANI +0x24 / ROMA +0x0C = CRC-32/MPEG-2
       修复顺序 BANI → ROMA → UPDF

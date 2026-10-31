@@ -1,0 +1,53 @@
+0006ded4: 70402de9  push     {r4, r5, r6, lr}
+0006ded8: 90d04de2  sub      sp, sp, #0x90
+0006dedc: 0040b0e1  movs     r4, r0
+0006dee0: 0350b0e1  movs     r5, r3
+0006dee4: 5500a0e3  mov      r0, #0x55
+0006dee8: 0000cde5  strb     r0, [sp]
+0006deec: 0d00b0e1  movs     r0, sp
+0006def0: 8130a0e3  mov      r3, #0x81
+0006def4: 0130c0e5  strb     r3, [r0, #1]
+0006def8: d630a0e3  mov      r3, #0xd6
+0006defc: 0230cde5  strb     r3, [sp, #2]
+0006df00: 013095e2  adds     r3, r5, #1
+0006df04: 0330cde5  strb     r3, [sp, #3]
+0006df08: 0410c0e5  strb     r1, [r0, #4]
+0006df0c: 0500b0e1  movs     r0, r5
+0006df10: 7000efe6  uxtb     r0, r0
+0006df14: 0210b0e1  movs     r1, r2
+0006df18: 05608de2  add      r6, sp, #5
+0006df1c: 0020b0e1  movs     r2, r0
+0006df20: 0600b0e1  movs     r0, r6
+0006df24: 5d7cffeb  bl       #0x2004d0a0
+0006df28: 0600b0e1  movs     r0, r6
+0006df2c: 0000a0e3  mov      r0, #0
+0006df30: 0d10b0e1  movs     r1, sp
+0006df34: 0520b0e1  movs     r2, r5
+0006df38: 7220efe6  uxtb     r2, r2
+0006df3c: 021091e0  adds     r1, r1, r2
+0006df40: 0500c1e5  strb     r0, [r1, #5]
+0006df44: 01008de2  add      r0, sp, #1
+0006df48: 041095e2  adds     r1, r5, #4
+0006df4c: 7110efe6  uxtb     r1, r1
+0006df50: 40fbffeb  bl       #0x2006cc58
+0006df54: 0010b0e1  movs     r1, r0
+0006df58: 7110ffe6  uxth     r1, r1
+0006df5c: 2114b0e1  lsrs     r1, r1, #8
+0006df60: 0d20b0e1  movs     r2, sp
+0006df64: 0530b0e1  movs     r3, r5
+0006df68: 7330efe6  uxtb     r3, r3
+0006df6c: 032092e0  adds     r2, r2, r3
+0006df70: 0510c2e5  strb     r1, [r2, #5]
+0006df74: 0d10b0e1  movs     r1, sp
+0006df78: 0520b0e1  movs     r2, r5
+0006df7c: 7220efe6  uxtb     r2, r2
+0006df80: 021091e0  adds     r1, r1, r2
+0006df84: 0600c1e5  strb     r0, [r1, #6]
+0006df88: 6430a0e3  mov      r3, #0x64
+0006df8c: 7550efe6  uxtb     r5, r5
+0006df90: 072095e2  adds     r2, r5, #7
+0006df94: 0d10b0e1  movs     r1, sp
+0006df98: 0400b0e1  movs     r0, r4
+0006df9c: e0fdffeb  bl       #0x2006d724
+0006dfa0: 90d08de2  add      sp, sp, #0x90
+0006dfa4: 7080bde8  pop      {r4, r5, r6, pc}

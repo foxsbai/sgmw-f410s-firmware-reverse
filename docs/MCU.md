@@ -99,6 +99,21 @@
 > 注意：这不影响 P1 的其他结论。HMI 主程序在 `update.bin` 的 0x40000 块里，
 > 那一块是**明文 ARM 代码 + FreeRTOS + AWTK**，与 `mcuapp.bin` 是两套东西。
 
+## 4.5 SoC↔显示 MCU 的 UART 帧格式（T23 已解）
+
+主固件块里有一套完整的 UART 文件传输实现（vaddr `0x2006DED4` 组帧、
+`0x2006CC58` 校验、`0x2006E078` 接收分发）：
+
+```
+55 | 81 D6 | len(=1+payload) | cmd | payload | CRC16/MODBUS 低 | 高
+```
+
+- CRC-16/MODBUS（poly `0xA001` 反射、init `0xFFFF`），校验范围从 `0x81` 起 `len+4` 字节；
+- 数据按 **128 字节**分块，载荷 `[0x02, 块号, data*128]`；
+- 段信息载荷 `[0x01, 序号, 块数(BE16), 总长(BE32)]`。
+
+详见 `docs/analysis/T23-uart-protocol.md`。波特率与 front/back 的段序号映射尚未确定。
+
 ## 5. mcuapp 的职责（从字符串推断）
 
 | 字符串 | 偏移（v1_09） | 含义 |
