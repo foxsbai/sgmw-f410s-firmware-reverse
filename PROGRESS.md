@@ -477,8 +477,24 @@ Codewhale 独立验收（完整出包全流程）:
 产出: docs/analysis/T21-theme-switch.md、scripts/t21_scan_dex.py
 同步: GAPS A1/B7 标完成；SYSTEM-DATAFLOW 链 2 由"推测"改为已验证；T10 §3.2 推断作废
 
+## [P22] 2026-11-01  status=done
+任务: T22 mcuapp.bin 的 front/back 子镜像结构（GAPS A2）
+结论: **mcuapp.bin 是自带 front+back 的完整容器，不是半个镜像**
+  - 布局: front[0x000:0x200] (512B 向量表+2 指针) + 头部[0x200:0x210] + back[0x210:EOF]
+  - 头部: {backfilesize, backfilecrc, frontfilesize=0x208, frontfilecrc}
+  - 校验: **zlib 同款 CRC-32**（poly 0x04C11DB7 反射, init FF, xorout FF），
+    与 T9 的 MPEG-2 不是同一个算法
+  - 验证: v1_06 / v1_09 front 520B 与 back 209600/209264B 全部 PASS
+  - 定位方法: 日志字符串 -> 字面量池 -> LDR -> 函数 0x2006A180；
+    调用者 0x2006A548 是 USB 升级入口，读 /usb/mcuapp.bin
+U-06: 不受影响（back 占 99.8%，就是 T8 分析过的字节）
+U-07: **已解 -> 非截断**。文件 CRC 自洽说明完整；Reset 是 flash 绝对地址，
+  基址 0x10000 时两版全部向量落回文件内 [推测]
+产出: docs/analysis/T22-mcuapp-frontback.md、logs/T22-dis-mcufileinfo.txt
+同步: UNKNOWNS U-06/U-07、MCU.md §2、GAPS A2、INDEX
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P21
+已完成: P0–P22
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）

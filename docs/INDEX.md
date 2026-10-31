@@ -106,3 +106,4 @@
 | [analysis/T14-repack.md](analysis/T14-repack.md) | ★**ROMA repack 3/3 byte-identical**（64B 对齐）；端到端流水线 + 场景 A/B/C | 已验证 |
 | [analysis/T15-update-config.md](analysis/T15-update-config.md) | ★update_config 字段名**大小写均可**（fastjson+equalsIgnoreCase）；真问题在 partNumber | 已验证 |
 | [analysis/T21-theme-switch.md](analysis/T21-theme-switch.md) | ★日夜切换 = `com.qg.skin` 换肤框架：把主题 APK 当资源包 `addAssetPath` 加载，**从不安装**；写方是 `DisplayManagerImpl.changeUiMode` | 已验证 |
+| [analysis/T22-mcuapp-frontback.md](analysis/T22-mcuapp-frontback.md) | ★mcuapp.bin = front(512B)+16B 头+back 容器；CRC-32(zlib) 两版 PASS；U-07 非截断（基址问题） | 已验证 |

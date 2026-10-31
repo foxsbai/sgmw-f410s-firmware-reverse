@@ -10,7 +10,6 @@
 
 | # | 缺口 | 怎么做 | 成本 | 价值 |
 |---|---|---|---|---|
-| A2 | **U-07** v1_06 复位入口 `0x34FE8` 超出文件尾 | 反汇编 `update.bin` 里 `net_update.c` 模块的 `uup_mcufile`，读出 front/back 两个子镜像的 size 与 CRC，判断 mcuapp.bin 是否只是 front | 1 天 | **中**：解开"代码区为何不可执行"的一半 |
 | A3 | **U-04** BANI `+0x18 = 30` 是否为帧率 | 在固件里找读取 BANI 头 `+0x18` 的代码（从 BANI 解析函数回溯；可用"结构体偏移 + 0x18 访问"扫描） | 0.5 天 | 低：不影响解包/重打包 |
 | A5 | **U-20（🟢 已降级）** `struct+0x68` 的写入方 | 搜 `memcpy`/别名写入；或在初始化函数里找 `strb #?, [rX,#0x68]` 且 rX 来自该字面量 | 4 小时 | 低：只影响"0x53F→字段"的静态闭环；U-20 已是 🟢（推断为 memcpy/别名），做不做都不影响结论 |
 | A6 | **U-17** FOTA/Carota/update_engine 的职责边界 | 反编译 `SGMWCarota.apk`，找与 `SGMWFota` 的 `Activity`/`Service` 交互点 | 1 天 | 低-中 |
@@ -23,9 +22,10 @@
 | 原编号 | 事项 | 结论 |
 |---|---|---|
 | ~~A1~~ | ~~**主题切换的调用链**（T10 悬空点）~~ | ✅ **已完成（T21，2026-11-01）**：机制 = `com.qg.skin` 换肤框架。`DisplayManagerImpl.changeUiMode` 写 `Settings.Global["com_qg_skin_custom_path"]`，13 个应用各自 ContentObserver → `AssetManager.addAssetPath(主题APK)` 当资源包加载，**从不安装、不校验签名**。自制主题只需能写 `/vendor/theme/{day,night}`，保留文件名与资源条目名。见 `analysis/T21-theme-switch.md` |
+| ~~A2~~ | ~~**U-07** v1_06 复位入口超出文件尾~~ | ✅ **已完成（T22，2026-11-01）**：mcuapp.bin 自带 front/back 容器（front 512B + 16B 头 + back），头部 CRC-32 两版 PASS → 文件完整、无截断；Reset 是 flash 绝对地址，基址 0x10000 时两版向量全落文件内 `[推测]`。见 `analysis/T22-mcuapp-frontback.md` |
 | ~~A4~~ | ~~**U-10** 主固件块加载地址~~ | ✅ **已完成（T19，2026-11-01）**：基址 `0x20000000`、复位入口 `0x20245D0C`（块内 `0x245D0C`）；证据 = 块首 `ldr pc,[pc,#0x30]` 指向的向量池 `+0x38` 值 + 该处 ARM 启动序列（`msr cpsr_c,#0xd3` → 设栈 → 切模式）。`UNKNOWNS.md` U-10 已标 ✅ |
 
-**A 类剩余项价值都不高**：A1 与 A4 已完成（见上表）；A2（front/back 子镜像）是 A 类里剩余最值得做的（决定 mcuapp 方向是否继续）。
+**A 类剩余项价值都不高**：A1 / A2 / A4 已完成（见上表）。剩余 A3/A5/A6/A7/A8/A9 都是低价值；A9 因三分支无差异已降级。
 
 ---
 
@@ -67,10 +67,10 @@
 | **2** | **B2 刷一次自制包** | 验证整条链路 | 1 次上车 | 所有工具都"内部自洽"，但没上车＝没验证；风险需用户确认 |
 | **3** | **B3 抓 OTA 过程** | 链 1 的 ⑥–⑦（U-16） | 1 次上车 + 抓包工具 | 解开"包怎么到仪表"，同时覆盖 U-19/U-15 的一部分 |
 | **4** | ~~A1 主题切换调用链~~ | ✅ **已完成（T21）**：`com.qg.skin` 框架 + `addAssetPath`，不安装、不校验签名 | — | 自制主题只需能写 `/vendor/theme`，见 `analysis/T21-theme-switch.md` |
-| **5** | **A2 front/back 子镜像** | U-06/U-07（mcuapp 为何不可执行） | 1 天本地 | 决定 mcuapp 方向是否值得继续投入 |
+| **5** | ~~A2 front/back 子镜像~~ | ✅ **已完成（T22）**：front/back 结构解出、CRC 双版本 PASS；U-07 判为基址问题而非截断 | — | mcuapp 的「不可执行」与 front/back 无关，U-06 仍不可解 |
 
 **不建议现在做**：U-04/U-08/U-14（价值低；U-10 已于 T19 解决）、C1–C5（拿不到）。
-U-06（mcuapp 编码）在拿到 A2 的结论前，继续投入的边际收益很低。
+U-06（mcuapp 编码）：A2 已证明 front/back 不是原因，继续投入的边际收益很低（除非拿到 bootloader 或已知明密文对）。
 
 ---
 
