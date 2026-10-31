@@ -1,0 +1,501 @@
+# T11 构建痕迹与全局版本串（update.bin + tice/fs + APK）
+
+生成命令: python3 scripts/t11_buildinfo.py extracted/instrument/v1_09/update.bin --apks
+方法: 本地静态扫描（无网络）。所有结论标 [实测] 或 [推测]。
+==============================================================================
+
+## 1. update.bin 头部 / 块表（实测）
+
+file size          : 44717504 (0x2aa55c0)
+magic              : b'UPDF'
++0x04 u32          : 0x00000003
++0x08 u32          : 0x02aa55c0
++0x0c u32          : 0x09d1b4bd
++0x10 ascii        : b'HV10411S0\xf0\x9f\xe5'
++0x1c main off     : 0x40000
++0x20 main size    : 0x28c2e7 (2671335)
+main block         : 0x40000 .. 0x2cc2e7 (vaddr 0x20000000 .. 0x2028c2e7)
+block b'BANI'        : off 0x3c0000 size 0x9d068 (end 0x45d068)
+block b'ROMA'        : off 0x4c0000 size 0x25e55c0 (end 0x2aa55c0)
+note               : only the main block (0x40000..0x2cc2e7) is A32 code;
+                     BANI=0x3c0000..0x45d068, ROMA=0x4c0000..0x2aa55c0 (ends at EOF)
+
+## 2. AWTK 关键字全量命中（实测）
+
+awtk (any case)    : 147  (main block 146 / 其它 1)
+TK_VERSION         : 0  (main block 0 / 其它 0)
+awtk-linux         : 0  (main block 0 / 其它 0)
+libawtk            : 0  (main block 0 / 其它 0)
+zlg                : 1  (main block 0 / 其它 1)
+    0x024d7f6a  b'\x10\x7f\xef\x14\xe0c\xe2\xca\xd3\xca\xdcV\x82\nvo\xb7\x1b\xb4\x94\x86\xf5\x98YHT\xf7B\x01\x85\xb2\xca\xf3\xb6\xfa\x1bc\x80!N\xc5\xcau\xab4\x19\xe3(zLg\x83\xc7\xd9?C\x0c\x85MlO\xe1{w\x04\nl\xb4\xf9]\xa5j\xc9\xc3H>\xe5\xa4\xd8 ^6C \x14\xa2\x16y]\xc0\xc9wO\xe9Uk-\x92[~\xd3\x81\x1a\xdb\xb4\xec@r\xa9\xdb\xee\x1e'
+AWTK_VER           : 0  (main block 0 / 其它 0)
+
+awtk 命中分布：
+  0x000d7deb v=0x20097deb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgText.c\x00\x00\x00\x00\x00'
+  0x000d8c5b v=0x20098c5b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgContext.c\x00g'
+  0x000dc5a3 v=0x2009c5a3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgState.c\x00\x00\x008'
+  0x000de497 v=0x2009e497 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgMask.c\x00\x00\x00\x00\xfb'
+  0x000e31ab v=0x200a31ab MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPaint.c\x00\x00\x00g'
+  0x0010890f v=0x200c890f MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgObject.c\x00\x00g'
+  0x0010c397 v=0x200cc397 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcHal.c\x00\x008@-\xe9\x00@\xb0\xe1\x01P\xa0\xe1\x07\x00\x00\x1aD\x0e\x9f\xe5\x00'
+  0x0010d8c7 v=0x200cd8c7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgMemoryManag'
+  0x001208d3 v=0x200e08d3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPathWalker.'
+  0x001217ef v=0x200e17ef MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPathImport.'
+  0x001232b3 v=0x200e32b3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPathPointAl'
+  0x0017115b v=0x2013115b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\kernel_gcKernel.c\x00\x00gcmERR_BR'
+  0x001732ff v=0x201332ff MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcDump.c\x00gcmERR_BREAK: status='
+  0x001734db v=0x201334db MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcQuery.c\x00\x00\x00\x00Info != ((void *)'
+  0x00177aab v=0x20137aab MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcHeap.c\x00gcmERR_BREAK: status='
+  0x001783d7 v=0x201383d7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\kernel_gcHeap.c\x00\x00\x00\x00gcmERR_BR'
+  0x001795e7 v=0x201395e7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\kernel\\kernel_hwHardware.'
+  0x00184267 v=0x20144267 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwQuery.c\x00\x00(Hardware'
+  0x00184697 v=0x20144697 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcMem.c\x00\x00gcmERR_RETURN: status'
+  0x0018506f v=0x2014506f MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgArc.c\x00L\xf6\x83\x02E'
+  0x001a08d3 v=0x201608d3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\gcMmu.c\x00\x00\x00\x00\xf0O-\xe9\x0c\xd0M\xe2\x00\xa0\xa0\xe3\x00\x90\xa0\xe1\xc4'
+  0x001a408b v=0x2016408b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\gcInterrupt.c\x00\x00gcmERR_BREAK:'
+  0x001a59e3 v=0x201659e3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\gcVidMem.c\x00\x00P-\xe9\x00\x00P\xe3\x03\x00\x00\n\x00 \x90\xe5\x88'
+  0x001af65f v=0x2016f65f MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcBrushCache.c\x00\x00\x00(BrushCache !'
+  0x001b31fb v=0x201731fb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwContext.c\x00\x00\x00\x00gcmAS'
+  0x001b3483 v=0x20173483 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwPipe.c\x00\x00\x00(Hardware'
+  0x001b5527 v=0x20175527 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwVgSwTesselator.c\x00g'
+  0x001c20e7 v=0x201820e7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\kernel\\hwCommand.c\x00\x00Inter'
+  0x001e4f2b v=0x201a4f2b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcBrush.c\x00\x00\x00\x00gcmASSERT: File %'
+  0x002204c7 v=0x201e04c7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgFormat.c\x00\x00g'
+  0x00270097 v=0x20230097 MAIN b'AWTK_SDK\\nanovg\\stb_truetype.h\x00\x00\x00n >= 1 && n <= 4\x00\x00\x00\x00offsize >= 1 && offsize <= 4\x00\x00\x00\x00b0 >= 28\x00\x00\x00\x00i >= 0 && i <'
+  0x00270273 v=0x20230273 MAIN b'AWTK_SDK\\nanovg\\fontstash.h\x00\x00fons__allocAtlas\x00\x00\x00\x00fons__atlasInsertNode\x00\x00\x00fonsCreateInternal\x00\x00fons__allocFont\x00g'
+  0x00271017 v=0x20231017 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcBuffer.c\x00\x00\x00%s: using next fr'
+  0x002732bf v=0x202332bf MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\kernel\\gcCommand.c\x00\x00\x00\x00gcmVERIFY_OK:'
+  0x002758b7 v=0x202358b7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\os\\freertos\\user\\XM_Os.c\x00\x00gcoOS_Con'
+  0x00275e0b v=0x20235e0b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcSurface.c\x00\x00gcmCHECK_STATUS: '
+  0x00277263 v=0x20237263 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgStroke.c\x00\x00('
+  0x00278e57 v=0x20238e57 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwVg.c\x00(Hardware != '
+  0x0027939b v=0x2023939b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\arch\\XAQ2\\hal\\user\\hwHardware.c\x00\x00\x00Hardw'
+  0x0027cb4f v=0x2023cb4f MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\os\\freertos\\kernel\\Driver.c\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x0027ebcb v=0x2023ebcb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPath.c\x00\x00\x00\x00g'
+  0x0027ef67 v=0x2023ef67 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgImage.c\x00\x00\x00g'
+  0x0027f677 v=0x2023f677 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgPathStorage'
+  0x0027fcb3 v=0x2023fcb3 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\user\\gcVG.c\x00\x00\x00TessellationBuffer->a'
+  0x00280267 v=0x20240267 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openVG\\vg11\\driver\\vgMatrix.c\x00\x00g'
+  0x0028608d v=0x2024608d MAIN b'awtk\\awtk\\src\\ext_widgets\\scroll_view\\children_layouter_list_view.c\x00\x00\x00\x00\x00\x00\x01\x00\xe7\x00\xe8\x00\xeb\x00\xec\x00\xed\x00\xee\x00\r\x00\x0e\x00\x0f\x00c\x00\xef\x00\xf0\x00\xf1\x00\xf2\x00\xf3\x00\xf4\x00\xf5\x00\xf6'
+  0x00286092 v=0x20246092 MAIN b'awtk\\src\\ext_widgets\\scroll_view\\children_layouter_list_view.c\x00\x00\x00\x00\x00\x00\x01\x00\xe7\x00\xe8\x00\xeb\x00\xec\x00\xed\x00\xee\x00\r\x00\x0e\x00\x0f\x00c\x00\xef\x00\xf0\x00\xf1\x00\xf2\x00\xf3\x00\xf4\x00\xf5\x00\xf6\x00\xf7\x00\xf8\x00'
+  0x0028634d v=0x2024634d MAIN b'awtk\\awtk\\src\\window_animators\\window_animator_common.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_H'
+  0x00286352 v=0x20246352 MAIN b'awtk\\src\\window_animators\\window_animator_common.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt'
+  0x002863fd v=0x202463fd MAIN b'awtk\\awtk\\src\\tkc/mem_allocator_composite.h\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV10'
+  0x00286402 v=0x20246402 MAIN b'awtk\\src\\tkc/mem_allocator_composite.h\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk'
+  0x00286499 v=0x20246499 MAIN b'awtk\\awtk\\src\\window_manager\\window_manager_default.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\am'
+  0x0028649e v=0x2024649e MAIN b'awtk\\src\\window_manager\\window_manager_default.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630h'
+  0x0028653d v=0x2024653d MAIN b'awtk\\awtk\\src\\ext_widgets\\file_browser\\file_browser.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\am'
+  0x00286542 v=0x20246542 MAIN b'awtk\\src\\ext_widgets\\file_browser\\file_browser.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630h'
+  0x002865e1 v=0x202465e1 MAIN b'awtk\\awtk\\src\\layouters\\children_layouter_default.c\x00\x00\x00\x00\x94\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x002865e6 v=0x202465e6 MAIN b'awtk\\src\\layouters\\children_layouter_default.c\x00\x00\x00\x00\x94\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x002869a5 v=0x202469a5 MAIN b'awtk\\awtk\\src\\ext_widgets\\keyboard\\candidates.c\x00\x00\x00\x00\x98\x00\x00\x00\x90c( d\xdf\' d\xdf\' \x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00xV" \\O" \xe8P" \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x004U" \x00\x00\x00'
+  0x002869aa v=0x202469aa MAIN b'awtk\\src\\ext_widgets\\keyboard\\candidates.c\x00\x00\x00\x00\x98\x00\x00\x00\x90c( d\xdf\' d\xdf\' \x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00xV" \\O" \xe8P" \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x004U" \x00\x00\x00\x00\x00\x00\x00\x00'
+  0x00287805 v=0x20247805 MAIN b'awtk\\awtk\\src\\ext_widgets\\scroll_view\\scroll_bar.c\x00\x98\x00\x00\x00\x10/( \x8cH< \x00\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00h:  P/  \xc81  \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x0028780a v=0x2024780a MAIN b'awtk\\src\\ext_widgets\\scroll_view\\scroll_bar.c\x00\x98\x00\x00\x00\x10/( \x8cH< \x00\x00\x00\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00h:  P/  \xc81  \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x002880c5 v=0x202480c5 MAIN b'awtk\\awtk\\src\\layouters\\self_layouter_default.c\x00\x00\x00\x00\x90\x00\x00\x00\x0c\x97( \xa0?( \xa0?( 0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00 W  \x0cR  dT  \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xacU '
+  0x002880ca v=0x202480ca MAIN b'awtk\\src\\layouters\\self_layouter_default.c\x00\x00\x00\x00\x90\x00\x00\x00\x0c\x97( \xa0?( \xa0?( 0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00 W  \x0cR  dT  \x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xacU  <S  '
+  0x002896ad v=0x202496ad MAIN b'awtk\\awtk\\src\\tkc/mem_allocator_lock.h\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x002896b2 v=0x202496b2 MAIN b'awtk\\src\\tkc/mem_allocator_lock.h\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x00289749 v=0x20249749 MAIN b'awtk\\awtk\\src\\tkc/general_factory.h\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028974e v=0x2024974e MAIN b'awtk\\src\\tkc/general_factory.h\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x002897dd v=0x202497dd MAIN b'awtk\\awtk\\src\\layouters\\self_layouter_menu.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV10'
+  0x002897e2 v=0x202497e2 MAIN b'awtk\\src\\layouters\\self_layouter_menu.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk'
+  0x00289879 v=0x20249879 MAIN b'awtk\\awtk\\3rd\\xm\\src\\vgcanvas_nanovg_vg.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sd'
+  0x0028987e v=0x2024987e MAIN b'awtk\\3rd\\xm\\src\\vgcanvas_nanovg_vg.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-bet'
+  0x00289911 v=0x20249911 MAIN b'awtk\\awtk\\src\\base\\asset_loader_default.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sd'
+  0x00289916 v=0x20249916 MAIN b'awtk\\src\\base\\asset_loader_default.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-bet'
+  0x002899a9 v=0x202499a9 MAIN b'awtk\\awtk\\src\\ext_widgets\\mledit\\mledit.c\x00\x00\x04\x00\x94\x00\x0e\x02\x00\x00\x12\x04\x04\x00\x18<\x08\x00\x0e\x02D\x00\x0e\x02F\x00\x0e\x02H\x00\x0e\x02J\x00\x0e\x02L\x00\x0e\x02N\x00\x0e\x02P\x00\x08\x01R\x00\x08\x01S\x00\x08\x01T\x00\x0e\x02V\x00\x08\x01X\x00\x0e\x02Z'
+  0x002899ae v=0x202499ae MAIN b'awtk\\src\\ext_widgets\\mledit\\mledit.c\x00\x00\x04\x00\x94\x00\x0e\x02\x00\x00\x12\x04\x04\x00\x18<\x08\x00\x0e\x02D\x00\x0e\x02F\x00\x0e\x02H\x00\x0e\x02J\x00\x0e\x02L\x00\x0e\x02N\x00\x0e\x02P\x00\x08\x01R\x00\x08\x01S\x00\x08\x01T\x00\x0e\x02V\x00\x08\x01X\x00\x0e\x02Z\x00\x0e\x02\\\x00'
+  0x00289c09 v=0x20249c09 MAIN b'awtk\\awtk\\src\\ui_loader\\ui_loader_xml.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sd'
+  0x00289c0e v=0x20249c0e MAIN b'awtk\\src\\ui_loader\\ui_loader_xml.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-bet'
+  0x00289ca1 v=0x20249ca1 MAIN b'awtk\\awtk\\3rd\\gpinyin\\src\\matrixsearch.cpp\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sd'
+  0x00289ca6 v=0x20249ca6 MAIN b'awtk\\3rd\\gpinyin\\src\\matrixsearch.cpp\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-bet'
+  0x00289d39 v=0x20249d39 MAIN b'awtk\\awtk\\3rd\\gpinyin\\src\\spellingtrie.cpp\x00(os != gcvNULL) && (((gcsOBJECT*) (os))->type == gcvOBJ_OS)\x00gcmVERI'
+  0x00289d3e v=0x20249d3e MAIN b'awtk\\3rd\\gpinyin\\src\\spellingtrie.cpp\x00(os != gcvNULL) && (((gcsOBJECT*) (os))->type == gcvOBJ_OS)\x00gcmVERIFY_OK'
+  0x00289e69 v=0x20249e69 MAIN b'awtk\\awtk\\3rd\\libunibreak\\unibreakdef.c\x00\x00\x00\x00\x00P-\xe9\x000\xa0\xe3\x00 \xa0\xe3\x02#\xfc\xeb\x02\x80\xbd\xe8\x1c@-\xe9\x10\xc0\x9d\xe5\x04\xc0\x8d\xe5\x000\x8d\xe5\x020\xb0\xe1\x01 \xb0\xe1P\x10\x9f\xe5\x105\xfc\xeb\x00@\xb0\xe1\x00\x00T\xe3\x08\x00\x00\x1a\xc3\x17\xf8'
+  0x00289e6e v=0x20249e6e MAIN b'awtk\\3rd\\libunibreak\\unibreakdef.c\x00\x00\x00\x00\x00P-\xe9\x000\xa0\xe3\x00 \xa0\xe3\x02#\xfc\xeb\x02\x80\xbd\xe8\x1c@-\xe9\x10\xc0\x9d\xe5\x04\xc0\x8d\xe5\x000\x8d\xe5\x020\xb0\xe1\x01 \xb0\xe1P\x10\x9f\xe5\x105\xfc\xeb\x00@\xb0\xe1\x00\x00T\xe3\x08\x00\x00\x1a\xc3\x17\xf8\xeb\x03\x00P\xe3'
+  0x0028a02d v=0x2024a02d MAIN b'awtk\\awtk\\src\\base\\assets_manager.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a032 v=0x2024a032 MAIN b'awtk\\src\\base\\assets_manager.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a0c1 v=0x2024a0c1 MAIN b'awtk\\awtk\\src\\base\\window_manager.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a0c6 v=0x2024a0c6 MAIN b'awtk\\src\\base\\window_manager.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a15d v=0x2024a15d MAIN b'awtk\\awtk\\src\\tkc/mem_pool.h\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028a162 v=0x2024a162 MAIN b'awtk\\src\\tkc/mem_pool.h\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028a1e9 v=0x2024a1e9 MAIN b'awtk\\awtk\\src\\base\\canvas_offline.inc\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a1ee v=0x2024a1ee MAIN b'awtk\\src\\base\\canvas_offline.inc\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a27d v=0x2024a27d MAIN b'awtk\\awtk\\3rd\\libunibreak\\linebreak.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a282 v=0x2024a282 MAIN b'awtk\\3rd\\libunibreak\\linebreak.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a311 v=0x2024a311 MAIN b'awtk\\awtk\\3rd\\libunibreak\\wordbreak.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a316 v=0x2024a316 MAIN b'awtk\\3rd\\libunibreak\\wordbreak.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a3a5 v=0x2024a3a5 MAIN b'awtk\\awtk\\3rd\\gpinyin\\src\\dicttrie.cpp\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-be'
+  0x0028a3aa v=0x2024a3aa MAIN b'awtk\\3rd\\gpinyin\\src\\dicttrie.cpp\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\am'
+  0x0028a439 v=0x2024a439 MAIN b'awtk\\awtk\\3rd\\gpinyin\\src\\lpicache.cpp\x00/sd/log.zip\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x0028a43e v=0x2024a43e MAIN b'awtk\\3rd\\gpinyin\\src\\lpicache.cpp\x00/sd/log.zip\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  0x0028a5ed v=0x2024a5ed MAIN b'awtk\\awtk\\src\\base\\system_info.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\a'
+  0x0028a5f2 v=0x2024a5f2 MAIN b'awtk\\src\\base\\system_info.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630'
+  0x0028a67d v=0x2024a67d MAIN b'awtk\\awtk\\src\\blend\\image_g2d.c\x00\x00\x00\x00%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout'
+  0x0028a682 v=0x2024a682 MAIN b'awtk\\src\\blend\\image_g2d.c\x00\x00\x00\x00%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, lay'
+  0x0028a8bd v=0x2024a8bd MAIN b'awtk\\awtk\\src\\awtk_global.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028a8c2 v=0x2024a8c2 MAIN b'awtk\\src\\awtk_global.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028a8cb v=0x2024a8cb MAIN b'awtk_global.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv100-freerto'
+  0x0028a949 v=0x2024a949 MAIN b'awtk\\awtk\\src\\tkc\\tck_utils.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028a94e v=0x2024a94e MAIN b'awtk\\src\\tkc\\tck_utils.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028a9d5 v=0x2024a9d5 MAIN b'awtk\\awtk\\src\\base\\widget.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028a9da v=0x2024a9da MAIN b'awtk\\src\\base\\widget.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028aa61 v=0x2024aa61 MAIN b'awtk\\awtk\\src\\tkc\\fscript.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028aa66 v=0x2024aa66 MAIN b'awtk\\src\\tkc\\fscript.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028aaed v=0x2024aaed MAIN b'awtk\\awtk\\src\\base\\canvas.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028aaf2 v=0x2024aaf2 MAIN b'awtk\\src\\base\\canvas.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ab79 v=0x2024ab79 MAIN b'awtk\\awtk\\src\\base\\bitmap.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028ab7e v=0x2024ab7e MAIN b'awtk\\src\\base\\bitmap.c\x00\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ac05 v=0x2024ac05 MAIN b'awtk\\awtk\\src\\widgets\\button.c\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028ac0a v=0x2024ac0a MAIN b'awtk\\src\\widgets\\button.c\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ac91 v=0x2024ac91 MAIN b'awtk\\awtk\\src\\widgets\\edit.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028ac96 v=0x2024ac96 MAIN b'awtk\\src\\widgets\\edit.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ad1d v=0x2024ad1d MAIN b'awtk\\awtk\\src\\svg\\bsvg_draw.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028ad22 v=0x2024ad22 MAIN b'awtk\\src\\svg\\bsvg_draw.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ada9 v=0x2024ada9 MAIN b'awtk\\awtk\\src\\base\\text_edit.c\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028adae v=0x2024adae MAIN b'awtk\\src\\base\\text_edit.c\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028ae35 v=0x2024ae35 MAIN b'awtk\\awtk\\src\\svg\\svg_path.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028ae3a v=0x2024ae3a MAIN b'awtk\\src\\svg\\svg_path.c\x00\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028aec1 v=0x2024aec1 MAIN b'awtk\\awtk\\src\\svg\\svg_shape.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt63'
+  0x0028aec6 v=0x2024aec6 MAIN b'awtk\\src\\svg\\svg_shape.c\x00\x00F:\\AllProject\\F710C\\20221102_BSP_AMT630HV100_emmc_HS\\amt630hV100-sdk-beta\\amt630hv10'
+  0x0028af4d v=0x2024af4d MAIN b'awtk\\awtk\\src\\tkc\\value.c\x00\x00%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, l->kee'
+  0x0028af52 v=0x2024af52 MAIN b'awtk\\src\\tkc\\value.c\x00\x00%s:%d condition(widget_get_children_for_layout(widget, &children_for_layout, l->keep_dis'
+  0x0028b16d v=0x2024b16d MAIN b'awtk\\awtk\\src\\tkc\\utf8.c\x00\x00\x00\x00P-\xe9\x000\xa0\xe3\x00 \xa0\xe3E\x1e\xfc\xeb\x02\x80\xbd\xe8\x1c@-\xe9\x10\xc0\x9d\xe5\x04\xc0\x8d\xe5\x000\x8d\xe5\x020\xb0\xe1\x01 \xb0\xe1D\x10\x9f\xe5S0\xfc\xeb\x00@\xb0\xe1\x00\x00T\xe3\x08\x00\x00\x1a\x06\x13\xf8\xeb\x03\x00P\xe3\x03\x00\x00\xaa) \xa0\xe3$\x10\x9f'
+  0x0028b172 v=0x2024b172 MAIN b'awtk\\src\\tkc\\utf8.c\x00\x00\x00\x00P-\xe9\x000\xa0\xe3\x00 \xa0\xe3E\x1e\xfc\xeb\x02\x80\xbd\xe8\x1c@-\xe9\x10\xc0\x9d\xe5\x04\xc0\x8d\xe5\x000\x8d\xe5\x020\xb0\xe1\x01 \xb0\xe1D\x10\x9f\xe5S0\xfc\xeb\x00@\xb0\xe1\x00\x00T\xe3\x08\x00\x00\x1a\x06\x13\xf8\xeb\x03\x00P\xe3\x03\x00\x00\xaa) \xa0\xe3$\x10\x9f\xe5$\x00\x9f\xe5'
+  0x0028b4b7 v=0x2024b4b7 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\api\\apiGraphicsVDK.c\x00'
+  0x0028b83b v=0x2024b83b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\eglContext.c\x00E'
+  0x0028b8bb v=0x2024b8bb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\eglSurface.c\x00E'
+  0x0028b93b v=0x2024b93b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\eglInit.c\x00\x00\x00\x00c'
+  0x0028ba3b v=0x2024ba3b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\eglSwap.c\x00\x00\x00\x00E'
+  0x0028babb v=0x2024babb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\eglImage.c\x00\x00\x00E'
+  0x0028bb3b v=0x2024bb3b MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\os\\freertos\\kernel\\lnxKernel.c\x00\x00\x00\x00E'
+  0x0028bbbb v=0x2024bbbb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\driver\\openGL\\egl\\source\\libEGL.c\x00E:\\pr'
+  0x0028bc37 v=0x2024bc37 MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\os\\freertos\\kernel\\Device.c\x00\x00\x00%s:%d'
+  0x0028bffb v=0x2024bffb MAIN b'AWTK_SDK\\VG_DRIVER_FREERTOS_10_4_3\\software\\VIVANTE_GAL_OpenVG_Src_drv\\hal\\os\\freertos\\kernel\\Os.c\x00\x00\x00F:\\1_Proj'
+  0x002bcc54 v=0x2027cc54 MAIN b'awtk thread start.\n\x00usb_mode_type = %d.\x00Invalid handle.\n\x00\x00\x00\x00malloc card failed!\x00alloc host failed\x00\x00\x00home_windo'
+  0x002c1e40 v=0x20281e40 MAIN b'AWTK Simulator\x00\x00lcd_orientation\x00rich_text_view\x00\x00color_picker\x00\x00\x00\x00color_component\x00scroll_bar_d\x00\x00\x00\x00scroll_bar_m\x00\x00'
+  0x002c7fb4 v=0x20287fb4 MAIN b'awtk\x00\x00\x00\x00NO_TAG\x00\x00%s:%d\x00\x00\x000J&x\xfd\x12\x00\x00NO_TAG\x00\x00NO_TAG\x00\x00#FFFFFF\x00#000000\x00#FF6963\x00#CCD6DB\x00#2C2C2C\x00#0D1316\x00---.-\x00\x00\x00%.1f\x00\x00'
+  0x002c8344 v=0x20288344 MAIN b'awtk\x00\x00\x00\x00NO_TAG\x00\x00NO_TAG\x00\x00usb_ncm\x00NO_TAG\x00\x00NO_TAG\x00\x00%.2x\x00\x00\x00\x00/usb/\x00\x00\x00ncmlog\x00\x00rom.bin\x00NO_TAG\x00\x00/sd/\x00\x00\x00\x008450555\x00.md5\x00\x00'
+  0x0297dc0a v=-------- ROMA b'awtk.h"\r\n#include "base/assets_manager.h"\r\n#ifndef WITH_FS_RES\r\n#ifdef WITH_STB_IMAGE\r\n#else\r\n#endif /*WITH_ST'
+
+[说明] 主块之外的唯一 'awtk' 命中在 0x0297dc0a，是 ROMA 资源包里存放的
+       AWTK 自动生成文件 __assets_default.inc 的正文（#include "awtk.h"），
+       不是版本串。与 extracted/instrument/v1_09/roma/assets/__assets_default.inc 相同。
+
+## 3. 字符串区里的 AWTK 源文件路径（实测）
+
+含 awtk 的路径串：98 条（E: 55 / F: 43）
+
+### 3.1 F: 盘 —— AWTK 库源码（43 条）
+  0x0028a338  v=0x2024a338  3rd\gpinyin\src\dicttrie.cpp
+  0x0028a3cc  v=0x2024a3cc  3rd\gpinyin\src\lpicache.cpp
+  0x00289c34  v=0x20249c34  3rd\gpinyin\src\matrixsearch.cpp
+  0x00289ccc  v=0x20249ccc  3rd\gpinyin\src\spellingtrie.cpp
+  0x0028a210  v=0x2024a210  3rd\libunibreak\linebreak.c
+  0x00289dfc  v=0x20249dfc  3rd\libunibreak\unibreakdef.c
+  0x0028a2a4  v=0x2024a2a4  3rd\libunibreak\wordbreak.c
+  0x0028980c  v=0x2024980c  3rd\xm\src\vgcanvas_nanovg_vg.c
+  0x0028a850  v=0x2024a850  src\awtk_global.c
+  0x002898a4  v=0x202498a4  src\base\asset_loader_default.c
+  0x00289fc0  v=0x20249fc0  src\base\assets_manager.c
+  0x0028ab0c  v=0x2024ab0c  src\base\bitmap.c
+  0x0028aa80  v=0x2024aa80  src\base\canvas.c
+  0x0028a17c  v=0x2024a17c  src\base\canvas_offline.inc
+  0x0028a580  v=0x2024a580  src\base\system_info.c
+  0x0028ad3c  v=0x2024ad3c  src\base\text_edit.c
+  0x0028a968  v=0x2024a968  src\base\widget.c
+  0x0028a054  v=0x2024a054  src\base\window_manager.c
+  0x0028a610  v=0x2024a610  src\blend\image_g2d.c
+  0x002864d0  v=0x202464d0  src\ext_widgets\file_browser\file_browser.c
+  0x00286938  v=0x20246938  src\ext_widgets\keyboard\candidates.c
+  0x0028993c  v=0x2024993c  src\ext_widgets\mledit\mledit.c
+  0x00286020  v=0x20246020  src\ext_widgets\scroll_view\children_layouter_list_view.c
+  0x00287798  v=0x20247798  src\ext_widgets\scroll_view\scroll_bar.c
+  0x00286574  v=0x20246574  src\layouters\children_layouter_default.c
+  0x00288058  v=0x20248058  src\layouters\self_layouter_default.c
+  0x00289770  v=0x20249770  src\layouters\self_layouter_menu.c
+  0x0028acb0  v=0x2024acb0  src\svg\bsvg_draw.c
+  0x0028adc8  v=0x2024adc8  src\svg\svg_path.c
+  0x0028ae54  v=0x2024ae54  src\svg\svg_shape.c
+  0x0028a9f4  v=0x2024a9f4  src\tkc\fscript.c
+  0x0028a8dc  v=0x2024a8dc  src\tkc\tck_utils.c
+  0x0028b100  v=0x2024b100  src\tkc\utf8.c
+  0x0028aee0  v=0x2024aee0  src\tkc\value.c
+  0x00289b9c  v=0x20249b9c  src\ui_loader\ui_loader_xml.c
+  0x0028ab98  v=0x2024ab98  src\widgets\button.c
+  0x0028ac24  v=0x2024ac24  src\widgets\edit.c
+  0x002862e0  v=0x202462e0  src\window_animators\window_animator_common.c
+  0x0028642c  v=0x2024642c  src\window_manager\window_manager_default.c
+  0x002896d4  v=0x202496d4  src\tkc/general_factory.h
+  0x00286388  v=0x20246388  src\tkc/mem_allocator_composite.h
+  0x00289638  v=0x20249638  src\tkc/mem_allocator_lock.h
+  0x0028a0e8  v=0x2024a0e8  src\tkc/mem_pool.h
+
+### 3.2 E: 盘 —— Vivante OpenVG 驱动 / nanovg（55 条）
+  0x001c20d4  v=0x201820d4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\kernel\hwCommand.c
+  0x001795d4  v=0x201395d4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\kernel\kernel_hwHardware.c
+  0x001b31e8  v=0x201731e8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwContext.c
+  0x00279388  v=0x20239388  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwHardware.c
+  0x001b3470  v=0x20173470  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwPipe.c
+  0x00184254  v=0x20144254  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwQuery.c
+  0x00278e44  v=0x20238e44  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwVg.c
+  0x001b5514  v=0x20175514  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\arch\XAQ2\hal\user\hwVgSwTesselator.c
+  0x0028b4a4  v=0x2024b4a4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\api\apiGraphicsVDK.c
+  0x0028b828  v=0x2024b828  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglContext.c
+  0x0028baa8  v=0x2024baa8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglImage.c
+  0x0028b928  v=0x2024b928  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglInit.c
+  0x0028b8a8  v=0x2024b8a8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglSurface.c
+  0x0028ba28  v=0x2024ba28  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\eglSwap.c
+  0x0028bba8  v=0x2024bba8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openGL\egl\source\libEGL.c
+  0x0018505c  v=0x2014505c  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgArc.c
+  0x000d8c48  v=0x20098c48  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgContext.c
+  0x002204b4  v=0x201e04b4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgFormat.c
+  0x0027ef54  v=0x2023ef54  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgImage.c
+  0x000de484  v=0x2009e484  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMask.c
+  0x00280254  v=0x20240254  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMatrix.c
+  0x0010d8b4  v=0x200cd8b4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgMemoryManager.c
+  0x001088fc  v=0x200c88fc  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgObject.c
+  0x000e3198  v=0x200a3198  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPaint.c
+  0x0027ebb8  v=0x2023ebb8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPath.c
+  0x001217dc  v=0x200e17dc  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathImport.c
+  0x001232a0  v=0x200e32a0  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathPointAlong.c
+  0x0027f664  v=0x2023f664  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathStorage.c
+  0x001208c0  v=0x200e08c0  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgPathWalker.c
+  0x000dc590  v=0x2009c590  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgState.c
+  0x00277250  v=0x20237250  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgStroke.c
+  0x000d7dd8  v=0x20097dd8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\driver\openVG\vg11\driver\vgText.c
+  0x002732ac  v=0x202332ac  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcCommand.c
+  0x001a4078  v=0x20164078  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcInterrupt.c
+  0x001a08c0  v=0x201608c0  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcMmu.c
+  0x001a59d0  v=0x201659d0  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\gcVidMem.c
+  0x001783c4  v=0x201383c4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\kernel_gcHeap.c
+  0x00171148  v=0x20131148  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\kernel\kernel_gcKernel.c
+  0x0028bc24  v=0x2024bc24  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Device.c
+  0x0027cb3c  v=0x2023cb3c  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Driver.c
+  0x0028bfe8  v=0x2024bfe8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\Os.c
+  0x0028bb28  v=0x2024bb28  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\kernel\lnxKernel.c
+  0x002758a4  v=0x202358a4  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\os\freertos\user\XM_Os.c
+  0x001e4f18  v=0x201a4f18  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBrush.c
+  0x001af64c  v=0x2016f64c  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBrushCache.c
+  0x00271004  v=0x20231004  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcBuffer.c
+  0x001732ec  v=0x201332ec  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcDump.c
+  0x0010c384  v=0x200cc384  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcHal.c
+  0x00177a98  v=0x20137a98  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcHeap.c
+  0x00184684  v=0x20144684  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcMem.c
+  0x001734c8  v=0x201334c8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcQuery.c
+  0x00275df8  v=0x20235df8  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcSurface.c
+  0x0027fca0  v=0x2023fca0  VG_DRIVER_FREERTOS_10_4_3\software\VIVANTE_GAL_OpenVG_Src_drv\hal\user\gcVG.c
+  0x00270260  v=0x20230260  nanovg\fontstash.h
+  0x00270084  v=0x20230084  nanovg\stb_truetype.h
+
+### 3.3 路径根（实测）
+  E: : 55
+  F: : 43
+
+## 4. AWTK 全局字符串（非路径，实测）
+
+  b'AWTK Simulator'      0x002c1e40 v=0x20281e40
+  b'awtk thread start.'  0x002bcc54 v=0x2027cc54
+  b'Build at: %s %s\n'   0x002bb4bc v=0x2027b4bc
+  b'awtk (tag/task)'     0x002c7fb4 v=0x20287fb4  b'rom_fclose\x00\x00load_ngram\x00\x00NO_TAG\x00\x00default\x00awtk\x00\x00\x00\x00NO_TAG\x00\x00%s:%d\x00\x00\x000J&x\xfd\x12\x00\x00NO_TAG\x00\x00'
+  b'awtk (tag/task)'     0x002c8344 v=0x20288344  b'NO_TAG\x00\x00/usb\x00\x00\x00\x00usbread\x00i2c0\x00\x00\x00\x00wavplay\x00awtk\x00\x00\x00\x00NO_TAG\x00\x00NO_TAG\x00\x00usb_ncm\x00NO_TAG\x00\x00'
+
+[推测] "AWTK Simulator" 是 AWTK 默认 app_name（awtk_global.c 里的缺省值），
+       应用没有覆盖它；"awtk thread start." 是应用启动 AWTK UI 线程时打的日志；
+       串表里还有 FreeRTOS 任务名 "awtk"（与 usbread/i2c0/wavplay 等并列）。
+
+## 5. 编译时间戳 __DATE__ / __TIME__（实测 + 反汇编）
+
+date string : 0x002c4c8c v=0x20284c8c  b'Aug  1 2025'
+time string : 0x002c4c98 v=0x20284c98  b'09:08:09'
+
+date/time 的指针引用（literal pool）:
+  ref 0x00171e54 -> 0x002c4c8c v=0x20284c8c
+  ref 0x00171e50 -> 0x002c4c98 v=0x20284c98
+  ref 0x00171e58 -> Build at format (v=0x2027b4bc)
+
+引用点所在函数片段（0x171df4..0x171e74，ARM）：
+  0x00171df4: bl       #0x8fde8
+  0x00171df8: cmp      r0, #2
+  0x00171dfc: bge      #0x171e10
+  0x00171e00: ldr      r2, [pc, #0x48]
+  0x00171e04: ldr      r1, [pc, #0x48]
+  0x00171e08: ldr      r0, [pc, #0x48]
+  0x00171e0c: blx      #0x8fdf8
+  0x00171e10: bl       #0x1a8114
+  0x00171e14: bl       #0x1a67e8
+  0x00171e18: bl       #0x1a8268
+  0x00171e1c: cmp      r0, #8
+  0x00171e20: bne      #0x171e2c
+  0x00171e24: mov      r0, #1
+  0x00171e28: b        #0x171e30
+  0x00171e2c: movs     r0, r7
+  0x00171e30: uxtb     r0, r0
+  0x00171e34: cmp      r0, #0
+  0x00171e38: bne      #0x171dc0
+  0x00171e3c: mov      r0, #0
+  0x00171e40: pop      {r1, r4, r5, r6, r7, pc}
+  0x00171e44: andeq    r2, r0, lr, lsr #30
+  0x00171e48: eorhs    r7, r8, ip, lsr #31
+
+literal pool 内容:
+  0x00171e3c 0xe3a00000 
+  0x00171e40 0xe8bd80f2 
+  0x00171e44 0x00002f2e 
+  0x00171e48 0x20287fac 'default'
+  0x00171e4c 0x20287fb4 'awtk'
+  0x00171e50 0x20284c98 '09:08:09'
+  0x00171e54 0x20284c8c 'Aug  1 2025'
+  0x00171e58 0x2027b4bc 'Build at: %s %s\n'
+  0x00171e5c 0xe92d4010 
+  0x00171e60 0xe24dd038 
+
+文件时间戳（实测，来自归档/解包保留的 mtime）:
+  extracted/instrument/v1_09/update.bin                2025-08-01 09:08:50
+  extracted/instrument/v1_09/mcuapp.bin                2025-08-01 09:03:50
+
+## 6. 所有“可能是版本号”的串（实测 + 分类）
+
+全文件含 x.y.z 形式数字的可打印串共 106 条，其中主块内 8 条；
+其余 98 条位于主块之外（BANI/ROMA 压缩或媒体数据），是偶然三连数字
+（如 9.8.7、4.8.7），不是版本串。
+下面只列主块内、位于 AWTK 字符串表区（0x2c8xxx/0x2c9xxx/0x2caxxx）的候选：
+  0x002c812c  非AWTK    b'4.1.0'
+  0x002c84ec  zlib     b'1.2.8'
+  0x002c8544  zlib     b'1.2.8'
+  0x002c88f4  zlib     b'1.2.8'
+  0x002c890c  zlib     b'1.2.8'
+  0x002c947c  libpng   b'1.6.37'
+  0x002c9fc4  libpng   b'1.6.37'
+  0x002ca1ec  zlib     b'1.2.8'
+
+### 6.1 关键版本串的原始上下文（实测）
+
+--- libpng 1.6.37 (#1) @ 0x002c947c
+    b'message\x00func_i8\x00func_u8\x00func_or\x00func_le\x00func_ge\x00func_eq\x00unkown\x00\x00size\x00\x00\x00\x00%s%s\x00\x00\x00\x001.6.37\x00\x00kb_int\x00\x00kb_uint\x00kb_hex\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00popup\x00\x00\x00popdown\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+--- libpng 1.6.37 (#2) @ 0x002c9fc4
+    b'r=%d,\x00\x00\x00x=%d,\x00\x00\x00y=%d,\x00\x00\x00s=%d,\x00\x00\x00disable\x00x_attr\x00\x00y_attr\x00\x00alpha\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x89PNG\r\n\x1a\n1.6.37\x00\x00sRGB\x00\x00\x00\x00zh_cn\x00\x00\x00menu\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00app_bar\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00value\x00\x00\x00pressed\x00'
+--- zlib 1.2.8 (#1) @ 0x002c84ec
+    b'[SFUD]\x00\x00Z\x00\x00\x00\xff\x00\x00\x00IDLE\x00\x00\x00\x00Tmr Svc\x00TmrQ\x00\x00\x00\x00rom.bin\x00NO_TAG\x00\x00U\x80\xc5\x02\x00\x00\x00\x00U\x80\xd5\x01\x00\x00\x00\x00NO_TAG\x00\x001.2.8\x00\x00\x00#FFFFFF\x00#0D1316\x00NO_TAG\x00\x00/usb\x00\x00\x00\x00Timer\x00\x00\x00NO_TAG\x00\x00host\x00\x00\x00\x00device\x00\x00NO_TAG\x00\x00'
+--- zlib 1.2.8 (#2) @ 0x002c8544
+    b'#FFFFFF\x00#0D1316\x00NO_TAG\x00\x00/usb\x00\x00\x00\x00Timer\x00\x00\x00NO_TAG\x00\x00host\x00\x00\x00\x00device\x00\x00NO_TAG\x00\x00NO_TAG\x00\x001.2.8\x00\x00\x00assets\x00\x00images\x00\x00.jpg\x00\x00\x00\x00.png\x00\x00\x00\x00.gif\x00\x00\x00\x00.bmp\x00\x00\x00\x00.bsvg\x00\x00\x00.jpeg\x00\x00\x00fonts\x00\x00\x00'
+--- zlib 1.2.8 (#3) @ 0x002c88f4
+    b'%d%%\x00\x00\x00\x00reverse\x00NO_TAG\x00\x00tk_free\x00dialog\x00\x00x_attr\x00\x00y_attr\x00\x00%s run\n\x00stage\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x001.2.8\x00\x00\x00theme\x00\x00\x00stage\x00\x00\x001.2.8\x00\x00\x00confirm\x00middle\x00\x00bottom\x00\x00float\x00\x00\x00uint\x00\x00\x00\x00ufloat\x00\x00'
+--- zlib 1.2.8 (#4) @ 0x002c890c
+    b'tk_free\x00dialog\x00\x00x_attr\x00\x00y_attr\x00\x00%s run\n\x00stage\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x001.2.8\x00\x00\x00theme\x00\x00\x00stage\x00\x00\x001.2.8\x00\x00\x00confirm\x00middle\x00\x00bottom\x00\x00float\x00\x00\x00uint\x00\x00\x00\x00ufloat\x00\x00text\x00\x00\x00\x00email\x00\x00\x00phone\x00\x00\x00'
+--- zlib 1.2.8 (#5) @ 0x002ca1ec
+    b'popup\x00\x00\x00normal\x00\x00default\x00%s(%d)\n\x00%s(%d)\n\x00view\x00\x00\x00\x00edit\x00\x00\x00\x00options\x00name\x00\x00\x00\x00[CDATA[\x001.2.8\x00\x00\x00invalid\x00\x00\x04\x00\x02\x00\x01\x00\x00\x08\x08\x04\x04\x02\x02\x01\x00\x00\x00\x04\x00\x02\x00\x01\x00\x08\x08\x08\x04\x04\x02\x02\x00\x00\x04\x00\x02\x00\x01\x00\x00\x08\x08\x04\x04\x02\x02\x01\x00\x00\x00\x04\x00\x02\x00\x01\x00\x08\x08\x08\x04\x04\x02\x02\x00'
+--- 4.1.0 (USB/FAT 相关, 非 AWTK) [推测] @ 0x002c812c
+    b'#FAFDFF\x00%d:%02d\x00PWRbarP\x00PWRbarN\x00---.-\x00\x00\x00%.1f\x00\x00\x00\x00%02d\x00\x00\x00\x00--.-\x00\x00\x00\x00NO_TAG\x00\x00spi0\x00\x00\x00\x004.1.0\x00\x00\x00NO_TAG\x00\x00spi1\x00\x00\x00\x00NO_TAG\x00\x00CDC NCM\x00put_ncm\x00get_ncm\x00NO_TAG\x00\x00%s:%d\x00\x00\x00%04X\x00\x00\x00\x00'
+--- 1.5.72 (compressed payload) @ 0x00705673
+    b'On\x0b\x14A7<"9\x113-4\x19\xfe\xe0\xb5\xb5\xa6=\x1d5\x0c\x13y6/\x11\x0b\x0c\x11\x11\x0b\x10\x86\x0e\x105\n\x0c\x12l\xf2\x95\x10\x11\x02\xb2\x1d41E@PJX\x0c\x19\xa2x/A1D0I)\xc2Vs\x12\x1ccME&f\x82\x11\x15@8=1.5.72F\'\xc0IX\x10\x1fSA9!I\x1a\x1a\xb2\x0e-\x1f94IF\x1b\x1d\xaf\x0c\x02KFSoJ%\x1f(8<?\x17\x1c&&,\x1e\x95MM\xdbVVKiS\x1d$)6\x19\x17\x0b\n,\x1a\t\x0f\x14\x1a\x01\xda2%'
+--- zlg hit (compressed payload) @ 0x024d7f69
+    b'\xff\xff|]k\xb2\xde \x08\x15sg\xba\xff5u]W;Q\xce\x03\x934?:\xfdn^\x06\x11\x10\x0e\x10\x7f\xef\x14\xe0c\xe2\xca\xd3\xca\xdcV\x82\nvo\xb7\x1b\xb4\x94\x86\xf5\x98YHT\xf7B\x01\x85\xb2\xca\xf3\xb6\xfa\x1bc\x80!N\xc5\xcau\xab4\x19\xe3(zLg\x83\xc7\xd9?C\x0c\x85MlO\xe1{w\x04\nl\xb4\xf9]\xa5j\xc9\xc3H>\xe5\xa4\xd8 ^6C \x14\xa2\x16y]\xc0\xc9wO\xe9Uk-\x92[~\xd3\x81\x1a\xdb\xb4\xec@r\xa9\xdb\xee\x1eK\x86\xdb\x18\xdd\x19\xd2\x02\x80\x1b{+r7*'
+
+### 6.2 zlib / libpng 存在的旁证（实测）
+  b'unsupported zlib version'            0x002b52ac
+  b'incorrect header check'              0x002b8030
+  b'invalid distances set'               0x002b8048
+  b'Application built with libpng-'      0x002b0850
+  b'invalid window size (libpng)'        0x002b1030
+  b'image_loader_libpng_load'            0x002b42ec
+
+## 7. 编译器串 / git hash（实测，均为 0）
+
+  b'GCC:'          0  []
+  b'GCC: ('        0  []
+  b'arm-none-eabi' 0  []
+  b'armcc'         0  []
+  b'RVCT'          0  []
+  b'Keil'          0  []
+  b'IAR'           14  ['0x0056a974', '0x0056bf1c', '0x0056c3f4', '0x007f721a', '0x007fb57b']
+  b'__DATE__'      0  []
+  b'__TIME__'      0  []
+  b'compiled'      0  []
+  b'Compiler'      0  []
+  注: 'IAR' 的命中全部落在压缩/媒体数据中（随机三字母），不是编译器标识。
+  32..64 位纯十六进制串（潜在 git hash）: 0 条
+
+## 8. extracted/tice/fs 扫描（实测）
+
+文件数: 278
+lib*.so / *.so 文件: 0
+ELF 文件（不论扩展名）: 6
+  extracted/tice/fs/bin/android.hardware.automotive.vehicle@2.0-service
+  extracted/tice/fs/bin/upgrade_mcu
+  extracted/tice/fs/scripts/tsavmservice
+  extracted/tice/fs/scripts/blank_screen
+  extracted/tice/fs/scripts/display_detect
+  extracted/tice/fs/scripts/gocsdk
+  -> 其中没有任何 libawtk*；tice/fs 只是设备文件系统的一个子集，
+     不能据此排除 /system/lib 全集，但 94 个 APK 已全量扫描。
+文件名含 awtk 的文件: 0 []
+非媒体文件内容含 'awtk' 的: 0 []
+
+  extracted/tice/fs/vendor/build.prop 关键行:
+    ro.vendor.build.date=Mon Dec 8 13:21:54 UTC 2025
+    ro.vendor.build.date.utc=1765200114
+
+  extracted/tice/fs/system/system/build.prop 关键行:
+    ro.build.id=PQ2A.190405.003
+    ro.build.display.id=V4.03.05
+    ro.build.version.incremental=36
+    ro.build.version.sdk=28
+    ro.build.version.release=9
+    ro.build.version.security_patch=2021-04-05
+    ro.build.date=Mon Dec  8 13:21:54 UTC 2025
+    ro.build.date.utc=1765200114
+
+## 9. APK 扫描（实测）
+
+APK 数量: 94
+解压并扫描的 entry 数: 102213，数据量 3242.7 MB
+单 entry >80MB（另行处理）: 1
+  extracted/tice/fs/apks/system/system/priv-app/SGMWLyraDaemon/SGMWLyraDaemon.apk :: assets/duicore.zip (128309177 B)
+    内容命中 awtk: no
+内容命中 'awtk'(任意大小写) 的 entry 数: 11
+  extracted/tice/fs/apks/system/system/priv-app/PackageInstaller/PackageInstaller.apk :: META-INF/CERT.SF @5405
+      b'l\r\nSHA-256-Digest: d8Y/7fuODhC026RdN8qdOaWtkLrM4e7rmVLVISQPZUo=\r\n\r\nName: res/animator/lb_onboarding_'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWAuto/SGMWAuto.apk :: assets/web/auto/static/js/main.5b9c787c.js.map @1024439
+      b'jF,OAAQ,SAAgB9G,GACtB,IAAI33M,EAAM86M,EAAWtkN,OACjBkoN,EAAW/G,EAAS33M,GACxB,MAAO,CAACu+M,EAAW55I,KAA'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWAuto/SGMWAuto.apk :: assets/web/auto/static/media/EVCar.b37b2be128f6c42ffc32716adc66a12c.svg @453843
+      b'gAW+QCPI/azugpxBXPFSEYeh9AbnL7MERggnOHuTawTKB2OLj4AL7iy18F1h3e/IdP4NaLh2hN2GwcteazIDLnf2upZrCro50CLX'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWAuto/SGMWAuto.apk :: assets/web/auto/static/media/PHEVCar.7600b002b345256fd68db94ac82b3936.svg @123459
+      b'V4aVe+6D9Pma7cG5dzIoLJmQ7f4TkpyO7+fClkg0AwtKx+Wq5/L7g80g+lzTXp3TPSCPnzw618etQc3nHntsnHAKKR2r1hPcu6YC'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWAuto/SGMWAuto.apk :: META-INF/MANIFEST.MF @142284
+      b' res/H3s.xml\r\nSHA-256-Digest: Wsl9+VOEtwaWTkIYLO9Cr5Fbmgl1b0wrHgyJmZwLRbM=\r\n\r\nName: res/H3t.xml\r\nSHA'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWLyraDaemon/SGMWLyraDaemon.apk :: META-INF/CERT.SF @311689
+      b'-Digest: qM9VlPVlR469yL8bd0DnQjJhkv8LNPMaWtKAQml6Whk=\r\n\r\nName: assets/ttsWav/chuxif/chuxif_ctn_20240'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWLyraView/SGMWLyraView.apk :: res/font/source_han_sans_cn_medium.otf @2807965
+      b'\x06\x13\xe5`\x95\xd2\x93\xd1\x90\xcb6\x8f\x18\x87J\x82D\x81B\x08\x13\xeb`>6\xcc\x06{*w.zG\xb4d\xba\\\xb7\\bAWTKh\x9fy\xa2j\x99t\xcd\xb4\xc1\xc2\xb7\xd3\xa6k\xa4m\x9bq\x08\x13\xd1`\xf7Q\xf8\xc7\x15\xf7\xc4\xfbL\xfb\xc4\x06\xf7\xb9\xfb\xfc\x15y\x88\x8e\xa7\x1f\xf7\x8b\xf7\x12\xf7\xf0"\x07\xa6\xbc\xa6'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWMediaMusic/SGMWMediaMusic.apk :: res/Nh.otf @2889345
+      b'\x06\x13\xe2\xb0\x95\xd2\x93\xd1\x90\xcb6\x8f\x18\x87J\x82D\x81B\x08\x13\xe5\xb0>6\xcc\x06{*w.zG\xb4d\xba\\\xb7\\bAWTKh\x9fy\xa2j\x99t\xcd\xb4\xc1\xc2\xb7\xd3\xa6k\xa4m\x9bq\x08\x13\xd0\xb0\xf7Q\xf8\xc8\x15\xf7\xc4\xfbM\xfb\xc4\x06\xf7\xb9\xfb\xfc\x15y\x88\x8e\xa7\x1f\xf7\x8b\xf7\x12\xf7\xf1"\x07\xa6\xbc\xa6'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWThemeStore/SGMWThemeStore.apk :: res/Nh.otf @2807965
+      b'\x06\x13\xe5`\x95\xd2\x93\xd1\x90\xcb6\x8f\x18\x87J\x82D\x81B\x08\x13\xeb`>6\xcc\x06{*w.zG\xb4d\xba\\\xb7\\bAWTKh\x9fy\xa2j\x99t\xcd\xb4\xc1\xc2\xb7\xd3\xa6k\xa4m\x9bq\x08\x13\xd1`\xf7Q\xf8\xc7\x15\xf7\xc4\xfbL\xfb\xc4\x06\xf7\xb9\xfb\xfc\x15y\x88\x8e\xa7\x1f\xf7\x8b\xf7\x12\xf7\xf0"\x07\xa6\xbc\xa6'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWThemeStore/SGMWThemeStore.apk :: META-INF/CERT.SF @49370
+      b'Digest: jCjZF4grC+5WhI7ivo/J1G/XbRajrXgQaWTKtYxzcqs=\r\n\r\nName: res/7h.xml\r\nSHA-256-Digest: f6KgLAn+FJ'
+  extracted/tice/fs/apks/system/system/priv-app/SGMWVehicleSetting/SGMWVehicleSetting.apk :: res/mF.mp4 @36734370
+      b"+\xe6h\x06U\x91\xfe\x04\x9f=\x10\xda\xdf\xdd\x04F\x88\x9b\xf5W\x81\xa3\xc2\x9f\xe4^\xe9\xa2\xcer\xdf\x89\x81y'\x83\x13}JfaWTK\xe8\x9d'\xaa\x96\xb1g\xf6\xddX\xf9D\x1f\xa8_\xedV9\xa3\xe0\xb9\xd8n\xbe\xec6\xfa[\ng\xf0\x90iOQ(\t\x01\xbe\xcc\xff\x1f +k\xe33\x9e\x95\xea\x8e\x050\xd0)m"
+
+结论: 全部命中均为压缩/媒体/签名 base64 中的随机字节，无 AWTK 版本串；
+没有任何 APK 打包 libawtk*.so 或 awtk 资源。
+
+## 10. 结论
+
+[实测] 1) 固件里没有任何 AWTK 版本宏/字符串（TK_VERSION / AWTK_VERSION /
+         awtk-linux / zlg 均为 0 命中）。1.6.37 是 libpng，1.2.8 是 zlib，
+         与 AWTK 无关；1.5.72 是压缩区随机字节。
+[实测] 2) AWTK 库源码被编译进主块，源路径 43 条，全部指向
+         F:\AllProject\F710C\20221102_BSP_AMT630HV100_emmc_HS\...\lib\awtk\awtk\src\...
+[实测] 3) AWTK 的 log 模块带有 __DATE__/__TIME__ 构建戳：
+         "Aug  1 2025" + "09:08:09"，与 update.bin mtime 2025-08-01 09:08:50 吻合。
+[实测] 4) 后端是 nanovg（stb_truetype.h / fontstash.h）+ Vivante OpenVG 驱动 10.4.3。
+         串表里还有 FreeRTOS 任务名 "awtk" 和日志 "awtk thread start."。
+[实测] 5) tice/fs 无 libawtk*.so、无 awtk 串；94 个 APK 解压 3.24 GB 后无真实命中
+         （11 处命中全是压缩/媒体/签名 base64 的随机字节）。
+[实测] 6) 主块以外唯一的 'awtk' 命中是 ROMA 里存放的 __assets_default.inc 正文。
+[推测] 7) 版本候选：1.7.x。依据：AWTK 源码快照目录名为 20221102（2022-11-02），
+         编译进固件的文件集含 fscript.c / svg/* / canvas_offline.inc / image_g2d.c，
+         属于 1.7 代特性；但无直接版本串，需与 GitHub 各 tag 断言签名比对后才能定案。
+
