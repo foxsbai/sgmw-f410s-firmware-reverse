@@ -24,9 +24,31 @@
   所以 **「替换 PNG → 重打包 → 刷写」这条最小路线在算法层面已通**，
   只剩 BANI 校验（U-02，仅改开机/升级图时需要）与实车验证。
 - **但换整套皮肤仍不行**：ROMA 里只有 `assets/default/` 一套主题与一份样式表，
-  改 PNG 只能换皮相，换骨架得改 UI `.bin` 树（AWTK 版本仍是变量，U-05）。
-- **车机侧换肤**：`/vendor/theme/{day,night}` 各 15 个 RRO 叠加包，现成入口；
-  仪表日夜配色走 VHAL `INSTRUMENT_THEME`（仅 1=夜/2=日两态，改属性可逆）。
+  改 PNG 只能换皮相。换骨架得改 UI `.bin` 控件树——**格式已确认**
+  （AWTK 1.7–1.8，`widget_desc_t` 48 字节，见 `docs/analysis/T11b`），
+  差一个自写的 bin↔XML 往返工具。
+- **车机侧主题**：`/vendor/theme/{day,night}` 各 **13 个**，
+  但**不是 RRO 叠加包**，而是同一应用的日/夜两套完整构建
+  （各含 `classes.dex` 与 `resources.arsc`，无 `<overlay>` 元素）。
+  要自制需平台签名 + 系统分区写入。镜像里唯一的真 RRO 是
+  `vendor/overlay/SysuiDarkTheme/`（16 KB，只管 systemui 深色）。
+- **仪表日夜配色**走 VHAL `INSTRUMENT_THEME`（仅 1=夜/2=日两态，
+  改属性可逆——不落 MCU，ACC 循环即恢复）。
+
+## 当前进度
+
+| 项 | 状态 |
+|---|---|
+| 阶段 | P0–P11 全部完成（25 个 commit） |
+| 未解问题 | 已解 **U-01 / U-03 / U-05**；剩 U-02、U-19、U-20 等 |
+| 仪表换图 | ✅ 算法已通（CRC-32/MPEG-2，`--fix` 实测往返通过） |
+| 仪表改布局 | ⚠️ 格式已确认，差 bin↔XML 往返工具 |
+| 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
+| 实车验证 | ❌ 未做（无设备） |
+
+详细阶段记录见 [`PROGRESS.md`](PROGRESS.md)，分析过程见
+[`docs/analysis/`](docs/analysis/)，未解问题见 [`docs/UNKNOWNS.md`](docs/UNKNOWNS.md)。
+
 
 ## 目录导航
 

@@ -80,3 +80,10 @@
 | [analysis/T4-enum.md](analysis/T4-enum.md) | 值域：仅 1/2 有效，其余等价于 2，≥8 被截断 | 已验证 |
 | [analysis/T5-persistence.md](analysis/T5-persistence.md) | 持久化：不落 MCU，ACC 循环即恢复 | 已验证 |
 | [analysis/T6-conclusion.md](analysis/T6-conclusion.md) | 汇总：风险评级、是否值得实测、路线建议 | — |
+| [analysis/T7-mcuapp-decrypt.md](analysis/T7-mcuapp-decrypt.md) | mcuapp 编码：负结果，排除 12 类方法；更正"字符串混淆"误判 | 负结果 |
+| [analysis/T7-supplement.md](analysis/T7-supplement.md) | 尾部第二向量表 + 疑似压缩字典表；修正"无分段边界" | 已验证 |
+| [analysis/T8-mcuapp-decompress.md](analysis/T8-mcuapp-decompress.md) | 判定：代码区**既非压缩也非加密**（H1=4.49 ≈ 真代码 4.48） | 已验证 |
+| [analysis/T9-checksum.md](analysis/T9-checksum.md) | ★**UPDF/ROMA 校验 = CRC-32/MPEG-2**，4/4 值 PASS，`--fix` 往返通过 | 已验证 |
+| [analysis/T10-rro-theme.md](analysis/T10-rro-theme.md) | 车机主题 13 对**不是 RRO**，是日夜两套完整应用 | 已验证 |
+| [analysis/T11-awtk-version.md](analysis/T11-awtk-version.md) | AWTK 版本本地指纹（2599 断言点 / 118 函数签名） | 指纹就绪 |
+| [analysis/T11b-upstream-verify.md](analysis/T11b-upstream-verify.md) | ★上游比对：**AWTK 1.7–1.8**，`widget_desc_t` 48B 逐字节吻合 | 已验证 |

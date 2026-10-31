@@ -183,8 +183,95 @@
   2. 全链路无值域校验，只有 & 0x7 掩码截断，非法值不崩溃
   3. 不持久化：状态存 Settings.Global，ACC 变化重下发 → 可逆
   4. 仪表只有一套 ROMA 皮肤（assets/default/），日夜靠换图片变体
-     → 改属性不能换肤，换肤仍受 U-01/U-03 阻塞
+     → 改属性不能换肤【后记：U-01/U-03 已于 P9 解出（CRC-32/MPEG-2），
+       换皮路线已通；此处"受阻塞"的表述作废】
   5. 新增 U-19（0x53F 仪表侧入口）、U-20（struct+0x68 写入方）
-上下文实测: 窗口约 136K（非 1M），自动压缩点 128–137K，
-      手动 /compact 从 134K 降到 45K，建议 70%(95K) 主动收尾。
+上下文实测【后记：此结论已更正】: 观测到的 136K 压缩线并非模型窗口，
+      而是 settings.json 里的 CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000 与
+      CLAUDE_CODE_AUTO_COMPACT_WINDOW=170000 配置所限（170000×0.8=136000）。
+      P11 已改为 MAX_CONTEXT_TOKENS=1000000、AUTO_COMPACT_WINDOW=700000，
+      实测 189K 不再触发压缩。
 下一步: 解 mcuapp.bin 字符串混淆 / 反编译 MeterHandler 定位仪表包链路。
+
+
+## [P8] 2026-11-01 00:15  status=done（mcuapp.bin 性质判定）
+产物: docs/analysis/T7-mcuapp-decrypt.md、T7-supplement.md、T8-mcuapp-decompress.md
+      + scripts/t7_*、t8_* 共 11 个脚本 + logs/T7-*、T8-*
+结论:
+  1. 【更正 T3】mcuapp 的字符串并非混淆——有效字符串全是明文
+     （型号串、App Start Wakeup、GDC Startup Error、IO IS LOCK）。
+     strings 抓到的 -]%]^E 一类只是代码/数据字节被当串读。
+  2. 代码区既非压缩也非加密：
+     - H1（一阶条件熵）= 4.49，同厂商明文 Thumb 代码 4.48，随机数据 7.74
+       → 压缩/加密不可能保留这种局部可预测性
+     - v1_09 的 0xD80 段与 v1_06 的 0x2E104 段逐字节相同（偏移差 0x2D384）
+       → 直接排除任何位置相关密钥
+  3. 累计排除 12 类方法（单字节 XOR/ADD 各 256 种、周期 2–64 位置相关、
+     逐字节双射、位置置换、跨字节位移、半字旋转、半字加常数 65536 全举、
+     字节/半字差分、gzip/zlib/lz4/zstd、ARM/大端）。
+  4. 新线索（T7-supplement）：0x307D8 有第二份完整向量表
+     （SP/Reset 与开头一致、异常向量改指 RAM），坐实 0x1A5A8 是代码入口。
+  5. 剩余假说：内容相关的带状态重映射，或该文件本就不是代码段。
+影响: 无。不改变任何关于"能否换肤"的判断（该结论由资源侧独立证明）。
+      只影响 U-19（CAN 0x53F 仪表侧入口）这个链路细节。
+
+
+## [P9] 2026-11-01 00:44  status=done ★关键突破（U-01 / U-03 已解）
+产物: docs/analysis/T9-checksum.md、scripts/updf_checksum.py、t9_*.py
+结论: **UPDF 头 +0x0C 与 ROMA 头 +0x0C 是同一个算法：CRC-32/MPEG-2**
+  - poly 0x04C11DB7（非反射 / MSB-first）、init 0xFFFFFFFF、xorout 0
+  - 查表法 256×u32，表基址 = 固件 vaddr 0x2023D818（从明文 ARM 反汇编定位）
+  - 校验域：UPDF = 整个 update.bin；ROMA = 整个 ROMA 块；各自 +0x0C 置零
+  - **嵌套关系**：改 ROMA 内字节必须「先修 ROMA 头 → 再修 UPDF 头」，反了必失配
+验证: v1_06 UPDF 0x4B987670 / ROMA 0xE240ABFD，v1_09 UPDF 0x09D1B4BD /
+      ROMA 0x9E722851，v3_0_14 与 v1_06 同值 —— 六个值全 PASS。
+      端到端实测：改 ROMA 内一字节 → 双头 MISMATCH → --fix → 双头 PASS
+      且改动保留。
+意义: **仪表换图的路在算法层面打通**。ARCHITECTURE 可行性矩阵第 4/5 环
+      从「当前不可行」改为「可行」。
+
+
+## [P10] 2026-11-01 00:50  status=done（车机主题包性质更正）
+产物: docs/analysis/T10-rro-theme.md、T10-overlay-map.csv、scripts/t10_scan.py
+结论:
+  1. 【更正此前假设】vendor/theme/{day,night} **不是 RRO 叠加包**。
+     逐包读 AndroidManifest：无 <overlay> 元素、无 targetPackage，
+     且每个包都有 classes.dex（7.9–8.1 MB）与完整 resources.arsc（1.2 MB）。
+  2. 实为**同一应用的日/夜两套完整构建**，并排安装整套切换。
+     换肤深度 = 整套应用替换（图片、布局、颜色、代码均可不同）。
+  3. 【更正数量】是 **13 对**，不是 15 对。
+  4. 镜像里唯一真正的 RRO 是 vendor/overlay/SysuiDarkTheme/（16 KB，
+     目标 com.android.systemui）。
+  5. 三个应用（MediaMusic / MessageBox / UserCenter）日夜版**包名相同**，
+     无法并存，切换是「换包」。
+  6. 代价：自制主题需平台签名 + 系统分区写入；RRO 路径不成立。
+影响: 车机侧换肤不是零成本路径。日/夜切换链路与平台私钥可得性仍未验证。
+
+
+## [P11] 2026-11-01 01:30  status=done ★U-05 关闭
+产物: docs/analysis/T11-awtk-version.md（Claude 六路并行 Workflow）
+      docs/analysis/T11b-upstream-verify.md（Codewhale 上游比对）
+分工: T11 本地指纹提取（2599 个断言点 / 1133 条模板 / 118 个函数签名）
+      由 Claude 执行；上游 tag 比对由 Codewhale 完成。
+结论:
+  1. AWTK 上游**用分支而非 tag** 标记版本（refs/heads/1.7、1.7.1、1.8），
+     没有可比对的 patch tag。
+  2. 三分支关键点完全一致：UI_DATA_MAGIC 0x11221212、
+     line_parser_init 8 参、build_asset_dir_one_theme 6 参、
+     函数签名匹配率 106–107/108。
+  3. **决定性证据**：上游 widget_desc_t = char type[32] + rect_t(4×int32)
+     = 48 字节，与 T1 逆向的「char[32] + u32×4」逐字节吻合；
+     读取流程与 ui_loader_default.c 完全一致。
+  4. 结论：**1.7–1.8 区间，格式层面无差异，精确 patch 号无需确定**。
+     权威参考：src/base/ui_builder.h、src/ui_loader/ui_loader_default.c、
+     ui_binary_writer.c、ui_xml_writer.c。
+  5. 上游**无现成 bin2xml 命令行工具**，能力在库函数 ui_xml_writer 里；
+     但格式极简，自写序列化器可行，不必编译 AWTK 工具链。
+附: 上下文限制已从 200K/170K 改为 1M/700K（settings.json），
+    重启会话后实测 189K 不再触发压缩。
+
+## 待办的下一步
+1. 【高价值】用 AWTK 源码写 bin↔XML 往返工具，做「原样往返字节一致」测试
+   —— 这是打通「改 UI 布局」的最后一环
+2. U-02 BANI +0x24 校验（仅改开机/升级图时需要）
+3. 实车刷写验证（算法已通，但未实际刷过）
