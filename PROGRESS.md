@@ -326,3 +326,32 @@ BANI 结构（实测）:
 1. 实车刷写验证（所有格式/校验均已通，只差真机）
 2. AWTK 官方 XML 语法对齐（若要与上游工具互通，当前 XML 是自建格式）
 3. U-15 MCU 刷写协议、U-16 仪表包物理链路（独立课题，不阻塞主路线）
+
+
+## [P14] 2026-11-01 02:25  status=done ★ROMA 重打包 + 端到端流水线（链路闭合）
+产物: docs/analysis/T14-repack.md
+      scripts/roma_repack.py（重打包/替换/修 CRC）
+      scripts/build_instrument.py（端到端流水线）
+      scripts/t14_e2e.py（场景 A/B/C）
+结论: **M1 原样重建 byte-identical 3/3，M2 流水线可用，M3 场景 A/B/C 全 PASS**
+  - 【纠正 P9 的规格】对齐是 **64 字节**，不是 32
+    （P9 时只观察到 offset 都是 32 的倍数，64 对齐也满足，当时无法区分；
+      T14 用「两种规则各自重算看哪个 100% 命中」区分：align64 845/845，align32 只 416/845）
+  - ROMA 布局：16B 头 + n×72B 条目（path[64]+off+size）+ 数据区
+            数据起点 = align64(16+72n)，每文件起点 = 前一起点 + align64(size)
+            间隙与块尾全部 0xFF 填充
+  - M3 场景 A（同大小替换）：845 个文件不变，三处 CRC OK
+  - M3 场景 B（变大小替换）：ROMA -64 字节（64 对齐取整），
+    UPDF 条目表的 ROMA size 与 total_size 同步更新，三处 CRC OK
+  - M3 场景 C（改 UI 布局）：解包后布局值正确
+Codewhale 独立端到端复核:
+  解包 → 改 0/0/2 布局 (0,0,100,100)→(111,222,333,444) → repack
+  → 三处 CRC 全 OK → 再解包：386 节点中恰好 1 个变化，845/846 文件 byte-identical
+意义: **仪表二次开发全链路闭合**（除实车验证）
+  换 PNG / 换开机动画 / 改 UI 布局 —— 三条路都能产出内部自洽的可刷包
+
+## 待办的下一步
+1. 实车刷写验证（唯一剩余，需设备）
+2. AWTK 官方 XML 语法对齐（可选，当前 XML 是自建格式）
+3. U-09 update_config 字段名（车端只认 `ICsystem`/`timeNeeded`，影响自制包被接受）
+4. U-15 MCU 刷写协议、U-16 仪表包物理链路（独立课题）

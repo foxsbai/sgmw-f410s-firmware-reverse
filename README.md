@@ -23,8 +23,10 @@
   `scripts/updf_checksum.py --fix` 已实测「改字节 → 重算 → 双校验 PASS」。
   **三处校验全部解出**（UPDF 文件头 / BANI 块 / ROMA 块，同一算法、不同校验域，
   修复顺序 BANI→ROMA→UPDF）。
-  所以 **「换 PNG / 换开机动画 → 重打包 → 刷写」在算法层面已完全打通**，
-  只剩实车验证。
+- **整包重打已闭环**：`roma_repack.py` 原样重建 3/3 byte-identical（64 字节对齐、
+  0xFF 填充），换文件后 UPDF 条目表与 total_size 自动同步；
+  `build_instrument.py` 一条命令走完 改资源→重打 ROMA→重组 update.bin→修 CRC→重打 zip→生成 md5。
+  三条路（换 PNG / 换开机动画 / 改 UI 布局）都能产出内部自洽的可刷包，**只剩实车验证**。
 - **仪表 UI 布局也能改**：`scripts/awtk_bin2bin.py` 已实现 bin 读写往返，
   **10/10 个 UI `.bin` 与 3/3 样式表 byte-identical**，改控件位置/属性后重写可被重新解析。
   （AWTK 1.7–1.8，`widget_desc_t` 48 字节，见 `docs/analysis/T11b`、`T13`）
@@ -42,11 +44,12 @@
 
 | 项 | 状态 |
 |---|---|
-| 阶段 | **P0–P13 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
+| 阶段 | **P0–P14 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
 | 未解问题 | 已解 **U-01 / U-02 / U-03 / U-05**；剩 U-04(部分)、U-15、U-19、U-20 等 |
 | 仪表换图/开场动画 | ✅ 三处校验全通（`--fix --all` 实测往返通过） |
 | 仪表改布局 | ✅ **往返已通**（10/10 byte-identical，可改控件位置） |
 | 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
+| 整包重打 | ✅ ROMA repack 3/3 byte-identical，端到端流水线可用 |
 | 实车验证 | ❌ 未做（无设备） |
 
 详细阶段记录见 [`PROGRESS.md`](PROGRESS.md)，分析过程见
