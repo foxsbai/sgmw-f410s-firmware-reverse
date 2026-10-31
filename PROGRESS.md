@@ -275,3 +275,26 @@
    —— 这是打通「改 UI 布局」的最后一环
 2. U-02 BANI +0x24 校验（仅改开机/升级图时需要）
 3. 实车刷写验证（算法已通，但未实际刷过）
+
+
+## [P12] 2026-11-01 01:55  status=done ★U-02 已解（三处校验全通）
+产物: docs/analysis/T12-bani-checksum.md、scripts/t12_verify.py
+      scripts/updf_checksum.py（新增 --bani / --all / --fix --all）
+结论: **BANI 块 +0x24 与 UPDF/ROMA 是同一个 CRC-32/MPEG-2**
+  - 校验域 = 整个 BANI 块（长度取 BANI 头 +0x20），+0x24 自身置零
+  - v1_06 0x3D7726A0 / v1_09 0x84DC4C69 / v3_0_14 0x3D7726A0，全部 PASS
+  - 修复顺序：**BANI → ROMA → UPDF**（由内到外逐层包裹）
+BANI 结构（实测）:
+  +0x0C 帧数(90/81)  +0x10 宽1280  +0x14 高480  +0x18 30[推测=帧率]
+  +0x20 块大小  +0x24 CRC  +0x30 首帧跨度（与帧间 u32 同种字段）
+  每帧完整 JPEG，SOI 前 8 字节处存「到下一帧的距离」
+端到端验证（Codewhale 独立实测）:
+  改 BANI 首帧一字节 → UPDF/BANI 双 MISMATCH（ROMA 不变，正确）
+  → --fix --all（BANI→ROMA→UPDF）→ 三处全 OK，改动保留
+意义: **改开机/升级动画图的最后一个阻塞解除**。
+      ARCHITECTURE 可行性矩阵已无 🔴 项。
+
+## 待办的下一步
+1. 【高价值】用 AWTK 源码写 bin↔XML 往返工具（打通"改 UI 布局"）
+2. 实车刷写验证（三处校验算法全通，但未实际刷过）
+3. U-15 MCU 刷写协议、U-16 仪表包链路（各自独立，不阻塞主路线）
