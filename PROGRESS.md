@@ -458,8 +458,27 @@ Codewhale 独立验收（完整出包全流程）:
   - 反例: 临时注入一行 "| A99 | U-10 ..." → 准确报出 GAPS.md:13；还原后恢复 0 条
 意义: **串联类文档（GAPS/DATAFLOW）从此会被自动检查是否与 UNKNOWNS 脱节。**
 
+## [P21] 2026-11-01  status=done
+任务: T21 日夜主题切换调用链（T10 最后一个悬空点）
+结论: **切换不是 RRO、不是 pm enable/disable、不是重装，而是厂商换肤框架 com.qg.skin**
+  - 写方: SGMWSetting 的 DisplayManagerImpl.changeUiMode()（DisplayManagerImpl.java:1096-1116）
+    写 Settings.Global["com_qg_skin_custom_path"] = /vendor/theme/night 或 /vendor/theme/day
+    同时 updateConfiguration(uiMode=32/16)、写 SWMG_SETTINGS_UI_MODE 与 persist.sgmw.settings.ui_mode、
+    syncMeterThemeMode(1 夜 / 2 日) 同步仪表
+  - 读方: 13 个内嵌 com.qg.skin 的应用，各自 SkinManager 注册 ContentObserver
+  - 加载: AssetManager.newInstance() + 反射 addAssetPath(主题APK) + new Resources(...)
+    **从不安装**，也不校验签名；资源按 条目名+类型+主题包名 查找（getIdentifier）
+  - /vendor/theme 下是散装 APK，不是安装目录；init/rc 里 0 命中
+  - 3 对同名包（Music/MessageBox/UserCenter）不冲突：它们从不安装
+自制主题结论:
+  - 不需要平台签名；只需能写 /vendor/theme/{day,night}
+  - 文件名不能改（各应用 init 里硬编码）、资源条目名要与宿主一致
+  - 新增第三套主题不行（init 只认 day/night 两个名字，写方只写两个值）
+产出: docs/analysis/T21-theme-switch.md、scripts/t21_scan_dex.py
+同步: GAPS A1/B7 标完成；SYSTEM-DATAFLOW 链 2 由"推测"改为已验证；T10 §3.2 推断作废
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P20
+已完成: P0–P21
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）

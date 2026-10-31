@@ -77,14 +77,18 @@
 | RRO 机制 | 本批包**不用**。真正的 RRO 只有 `vendor/overlay/SysuiDarkTheme/`（→ `com.android.systemui`），那是系统自带深色模式，与 SGMW 主题无关 |
 | 静态启用配置 | 在 `fs` 里搜 `theme_day` / `theme_night` / `ThemeDay`（xml/rc/prop/json/txt）→ **0 处命中**。说明没有静态 enable 列表 |
 | 权限线索 | `SGMWSetting.apk` 声明 `android.Manifest.permission.MODIFY_DAY_NIGHT_MODE`（平台自定义权限），说明日夜切换由系统级组件驱动 |
-| 组件线索 | `priv-app/SGMWThemeStore/` 存在 → 主题商店/主题管理端 `[推测]` |
+| 组件线索 | `priv-app/SGMWThemeStore/` 存在 → 主题商店/主题管理端 `[推测]`。**T21 更正**：ThemeStore 业务代码里没有切换逻辑，与日夜切换无关；真机制是 `com.qg.skin` 换肤框架，见 `T21-theme-switch.md` |
 
-### 3.2 推断的切换方式 `[推测]`
+### 3.2 切换方式（T21 已查清，推翻此前的两种推断）
 
-包名不同 → 两套应用都装，切换时用 `PackageManager.setApplicationEnabledSetting()`
-或 `pm enable/disable` 启停；包名相同的三个应用 → 用 PackageInstaller 换装。
-与 T2 发现的 `persist.sgmw.settings.ui_mode` / `DisplayManagerImpl` 日/夜切换应当是同一条链路，
-但这次在 fs 里**没有找到**对应代码或配置，属于「静态文件没覆盖到」而非「不存在」。
+**此前的推断（作废）**：包名不同 → 两套应用并存、`pm enable/disable` 启停；
+包名相同 → 换装。**两条都错**——这些 APK **从未被安装**。
+
+**实际机制（T21）**：厂商换肤框架 `com.qg.skin`。`DisplayManagerImpl.changeUiMode()`
+写 `Settings.Global["com_qg_skin_custom_path"]`（`/vendor/theme/day|night`），
+每个应用内嵌的 `SkinManager` 收到变化后用 `AssetManager.addAssetPath()` 把对应 APK
+作为**资源包**加载。不安装、不校验签名、不涉及 PackageManager。
+详见 `docs/analysis/T21-theme-switch.md`。
 
 验证方法（需连设备，本轮不做）：`pm list packages | grep lingos`、
 `adb shell pm list packages -d`（看被 disable 的那一套）、

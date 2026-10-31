@@ -1,0 +1,45 @@
+system/system/app/CarPolicyService/CarPolicyService.apk: SWMG_SETTINGS_UI_MODE=1, setApplicationEnabledSetting=1
+system/system/app/NfcNci/NfcNci.apk: setApplicationEnabledSetting=1, setComponentEnabledSetting=1
+system/system/app/SGMWIQY/SGMWIQY.apk: INSTRUMENT_THEME=1, setComponentEnabledSetting=2, ui_mode=1
+system/system/app/SGMWSogouInput/SGMWSogouInput.apk: ui_mode=1
+system/system/app/globalmain/globalmain.apk: SWMG_SETTINGS_UI_MODE=1
+system/system/priv-app/CalendarProvider/CalendarProvider.apk: setComponentEnabledSetting=1
+system/system/priv-app/CarService/CarService.apk: INSTRUMENT_THEME=1, SWMG_SETTINGS_UI_MODE=1, setApplicationEnabledSetting=1, setComponentEnabledSetting=1
+system/system/priv-app/ContactsProvider/ContactsProvider.apk: setComponentEnabledSetting=1
+system/system/priv-app/ManagedProvisioning/ManagedProvisioning.apk: setApplicationEnabledSetting=1, setComponentEnabledSetting=1
+system/system/priv-app/SGMWAuto/SGMWAuto.apk: INSTRUMENT_THEME=1, theme_night=3
+system/system/priv-app/SGMWBTPhone/SGMWBTPhone.apk: SWMG_SETTINGS_UI_MODE=1, ThemeDay=3, ThemeNight=1
+system/system/priv-app/SGMWEngMode/SGMWEngMode.apk: INSTRUMENT_THEME=1, setComponentEnabledSetting=1
+system/system/priv-app/SGMWFota/SGMWFota.apk: ThemeDay=3, ThemeNight=1
+system/system/priv-app/SGMWHvac/SGMWHvac.apk: ThemeDay=3, ThemeNight=1, setComponentEnabledSetting=1
+system/system/priv-app/SGMWLauncher/SGMWLauncher.apk: SWMG_SETTINGS_UI_MODE=2, ThemeDay=2, ThemeNight=1, ThemeStore=6
+system/system/priv-app/SGMWLyraView/SGMWLyraView.apk: INSTRUMENT_THEME=1, ThemeStore=5
+system/system/priv-app/SGMWMediaMusic/SGMWMediaMusic.apk: ThemeDay=3, ThemeNight=1, setComponentEnabledSetting=1
+system/system/priv-app/SGMWMediaVideo/SGMWMediaVideo.apk: ThemeDay=3, ThemeNight=1
+system/system/priv-app/SGMWMessageBox/SGMWMessageBox.apk: COMPONENT_ENABLED_STATE=12, ThemeDay=3, ThemeNight=1, setApplicationEnabledSetting=4, setComponentEnabledSetting=2
+system/system/priv-app/SGMWPersonalizedMap/SGMWPersonalizedMap.apk: INSTRUMENT_THEME=1, ThemeDay=1, ThemeNight=1
+system/system/priv-app/SGMWSetting/SGMWSetting.apk: INSTRUMENT_THEME=1, SWMG_SETTINGS_UI_MODE=2, ThemeDay=3, ThemeNight=1, settings.ui_mode=1, sgmw.settings.ui_mode=1, theme_day=3, theme_night=3, ui_mode=1
+system/system/priv-app/SGMWSmartReminder/SGMWSmartReminder.apk: setComponentEnabledSetting=1
+system/system/priv-app/SGMWSystemUIPlugin/SGMWSystemUIPlugin.apk: SWMG_SETTINGS_UI_MODE=2, ThemeDay=6, ThemeNight=2, ThemeStore=1
+system/system/priv-app/SGMWThemeStore/SGMWThemeStore.apk: COMPONENT_ENABLED_STATE=12, ThemeStore=42, setApplicationEnabledSetting=4, setComponentEnabledSetting=3
+system/system/priv-app/SGMWUserCenter/SGMWUserCenter.apk: ThemeDay=3, ThemeNight=1
+system/system/priv-app/SGMWVehicleSetting/SGMWVehicleSetting.apk: INSTRUMENT_THEME=1, ThemeDay=3, ThemeNight=1, setComponentEnabledSetting=1
+system/system/priv-app/SGMWWeather/SGMWWeather.apk: ThemeDay=3, ThemeNight=1
+system/system/priv-app/Settings/Settings.apk: setApplicationEnabledSetting=1, setComponentEnabledSetting=1, ui_mode=1
+system/system/priv-app/SystemUI/SystemUI.apk: setComponentEnabledSetting=1
+vendor/theme/day/SGMWFota_ThemeDay.apk: ThemeDay=2, theme_day=19
+vendor/theme/day/SGMWHvac_ThemeDay.apk: theme_day=19
+vendor/theme/day/SGMWLauncher_ThemeDay.apk: ThemeDay=2
+vendor/theme/day/SGMWMediaVideo_ThemeDay.apk: theme_day=19
+vendor/theme/day/SGMWMessageBox_ThemeDay.apk: ThemeDay=2
+vendor/theme/day/SGMWSetting_ThemeDay.apk: ThemeDay=2
+vendor/theme/day/SGMWSystemUIPlugin_ThemeDay.apk: ThemeDay=2
+vendor/theme/day/SGMWVehicleSettings_ThemeDay.apk: ThemeDay=2, theme_day=7
+vendor/theme/day/SGMWWeather_ThemeDay.apk: setComponentEnabledSetting=1, theme_day=19
+vendor/theme/day/SGMW_BTPhone_ThemeDay.apk: ThemeDay=2, theme_day=19
+vendor/theme/night/SGMWFota_ThemeNight.apk: theme_night=19
+vendor/theme/night/SGMWHvac_ThemeNight.apk: theme_night=19
+vendor/theme/night/SGMWMediaVideo_ThemeNight.apk: theme_night=19
+vendor/theme/night/SGMWVehicleSettings_ThemeNight.apk: theme_night=7
+vendor/theme/night/SGMWWeather_ThemeNight.apk: setComponentEnabledSetting=1, theme_night=18
+vendor/theme/night/SGMW_BTPhone_ThemeNight.apk: theme_night=19

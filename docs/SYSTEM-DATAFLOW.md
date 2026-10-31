@@ -58,14 +58,20 @@ DisplayManagerImpl.syncThemeMode()
 │ 车机（Android）                │ 仪表（FreeRTOS + AWTK）             │
 │                               │                                    │
 │ /vendor/theme/{day,night}     │ VHAL INSTRUMENT_THEME(0x21405139)   │
-│   两套完整应用                 │   ← CAN 0x53F, bit15 起 3 bit       │
+│   13+13 个主题 APK            │   ← CAN 0x53F, bit15 起 3 bit       │
 │   [已验证：不是 RRO，T10]      │   [已验证 T1/T2]                    │
-│   切换方式：启停/换装          │        ↓                           │
-│   [推测，未验证]               │ byte[struct+0x68] & 0x3f == 1 ?     │
+│   切换 = com.qg.skin 框架     │        ↓                           │
+│   addAssetPath 加载，不安装    │ byte[struct+0x68] & 0x3f == 1 ?     │
 │                               │   资源名后缀 "1" : "2"              │
 │                               │   [已验证 T3，3 个独立函数重复验证]   │
 └───────────────────────────────┴────────────────────────────────────┘
 ```
+
+**车机侧切换已查清（T21）**：`DisplayManagerImpl.changeUiMode()` 写
+`Settings.Global["com_qg_skin_custom_path"]`（`/vendor/theme/day` 或 `/night`），
+13 个应用内的 `SkinManager` 通过 ContentObserver 收到后，用
+`AssetManager.addAssetPath()` 把对应 APK 当**资源包**加载 —— **不安装、不校验签名**。
+详见 `analysis/T21-theme-switch.md`。
 
 **两个必须记住的坑**：
 
