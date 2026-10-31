@@ -189,14 +189,25 @@ SGMWFota（com.sgmw.lingos.fota）
 | 通道 | 对象 | 入口 | 执行者 | 证据 |
 |---|---|---|---|---|
 | 整车 | SoC + 整车 MCU | `TICE_*.zip` 的 `update_config.txt`（`soc`/`mcu`） | `SGMWFota` → `update_engine` / `update_mcu.sh` | `docs/PARTITIONS.md`、`docs/OTA-FLOW.md` §7 |
-| 仪表 | IC（AMT630HV100 + 显示 MCU） | 仪表 `update/` 目录（`ICSystem`） | 仪表侧 OTA（车端代理未确认） | `docs/OTA-FLOW.md` §1–§5 |
+| 仪表 | IC（AMT630HV100 + 显示 MCU） | 仪表 `update/` 目录（`ICSystem`） | `SGMWFota` 的 `MeterAgent`/`MeterHandler`（物理链路未确认） | `docs/OTA-FLOW.md` §1–§5；adb 采集 F13/F14 |
 
 补充证据：`SGMWFota.apk` 同时包含 `SocMcuAgent`（soc/mcu）、
 `AutoIviAgent`（`com.dji.autoivi`）、`DisplayAgent`/`DisplayOp`（显示屏）、
-以及 `Instrument screen installation`、`The meter is at the upgrade node`、
-`Waiting Meter getSoftwareVersion` 等字符串。说明**同一个 FOTA 客户端**
-具备"车机 + MCU + 屏 + 仪表"的分发能力；仪表包具体走哪条物理链路
-（CAN / UART / USB）尚无证据 → `docs/UNKNOWNS.md` U-16 `[推测]`。
+`MeterAgent`/`MeterScreen`/`MeterOp`/`MeterHandler`（仪表），以及
+`Instrument screen installation`、`The meter is at the upgrade node`、
+`Waiting Meter getSoftwareVersion`、`containMeterEcu`、
+`METER_OTA`/`METER_USB`/`METER_*` 等字符串。说明**同一个 FOTA 客户端**
+具备"车机 + MCU + 屏 + 仪表"的分发能力。
+
+车机侧另有一条可观测的仪表通道：VHAL 属性表里有
+`INSTRUMENT_THEME(0x21405139)`、`INSTRUMENT_SCREEN_BACKLIGHT(0x21405035)`、
+`INSTRUMENT_SCREEN_BACKLIGHT_SYNC(0x2140e307)`（`dumpsys car_service`）。
+但这只能证明**主题/背光**走 VHAL，不能证明固件包也走这条通道。
+
+仪表包的具体物理链路仍未直接观测到：APK 里没有任何 `/dev/` 节点字符串，
+也没有直接操作串口/USB 的字符串；`METER_USB` 更可能指离线升级介质。
+→ 走 `CarDataManager`/整车数据通道或某个特权服务转发的可能性更高，
+仍记 `docs/UNKNOWNS.md` U-16 `[推测]`。
 
 ## 6. 对外接口
 
@@ -250,6 +261,7 @@ bin2xml 反编译 → 改 XML/PNG → xml_to_bin → ROMA 重打包 → UPDF 重
 | 仪表 = AMT630HV100 + FreeRTOS + AWTK + ROMA | 已验证 | 构建路径、UI/资源格式 |
 | 仪表 HMI 是「AWTK C 应用 + ROMA 资源包」 | 已验证 | 本节 §4.1 |
 | CAN 链路 = MCU → cis_can_mpu → libxrpc → VHAL → CarService | 已验证（各段）/ `[推测]`（完整串联） | 设备节点、库依赖、HAL 字符串 |
-| SGMWFota 同时管 soc/mcu/display/autoivi | 已验证 | DEX 字符串与类名 |
-| 仪表包如何到达仪表 | 未解 | U-16；只有 `Instrument screen installation` 等间接串 |
+| SGMWFota 同时管 soc/mcu/display/autoivi/instrument | 已验证 | DEX 类名 `MeterAgent`/`MeterHandler`、`METER_*` 常量 |
+| 仪表主题/背光走 VHAL | 已验证 | `INSTRUMENT_THEME`/`INSTRUMENT_SCREEN_BACKLIGHT*` 属性 |
+| 仪表包如何到达仪表 | 未解 | U-16；有 `MeterAgent` 但无 `/dev` 字符串，物理链路仍未知 `[推测]` |
 | UPDF/BANI/ROMA 校验算法 | 未解 | U-01/U-02/U-03，阻塞重打包 |

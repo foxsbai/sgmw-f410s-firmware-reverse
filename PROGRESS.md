@@ -127,3 +127,48 @@
         然后按 §8 执行采集；采集后再回填 docs 并提交。
 状态: done（规划）
 
+## [P6] 2026-10-31 22:00  status=done（只读采集，未 push）
+产物（collected/ 已 gitignore，不入库）:
+  collected/20261031-2142/  ← 权威完整 A–J 运行（140 条索引，含 1 条定向读取）
+  00-meta/{devices,host,getprop-before/after/diff,ps-before/after/diff,
+           df-before/after/diff,readonly-proof,ro-serialno}
+  A–J 十组原始输出、index.tsv、MANIFEST.md、checksums.sha256
+  F-ota/F22-update-engine-history.txt（采集后定向读取 update_engine 历史日志）
+  更新: docs/UNKNOWNS.md（U-09/U-16/U-17/U-18）、docs/ARCHITECTURE.md、
+        README.md、docs/INDEX.md
+结论:
+  1. 设备 10.178.144.128:5557（TCP），硬件序列号 AEFMF664DS58618125；
+     userdebug/test-keys，adb 直接 root；采集全程经 adb_ro.sh，
+     无 rc=2 拒绝、无写操作；getprop 前后 diff 为 0 行。
+  2. 命令 140 条：成功 128、无匹配 5、失败 0、跳过 6；
+     5 条 rc=1 均为文件不存在（/system/bin/su、/sbin/su、/dev/ttyC0、
+     /cache/recovery/mcu.log、/FWUpgradeInit.rc），不是权限/命令缺失。
+  3. U-09：SGMWFota.apk 的 dex 只有 ICsystem（0 处 ICSystem），
+     JSON 键为 timeNeeded（小写 t）。三份 update_config 没有任何一份
+     同时匹配两个名字 → “V1.09 包不生效”的假设得到加强，但仍未反编译
+     解析路径，记 [推测]。
+  4. U-16：FOTA 确有 MeterAgent/MeterScreen/MeterOp/MeterHandler、
+     METER_OTA/METER_USB/METER_* 常量；VHAL 有 INSTRUMENT_THEME/
+     SCREEN_BACKLIGHT/SCREEN_BACKLIGHT_SYNC 三个仪表属性。但 APK 无任何
+     /dev 节点字符串 → 固件包物理链路仍未观测到，更像经 CarDataManager/
+     特权服务转发 [推测]。
+  5. U-17：update_engine 6 份历史日志（09-19 → 10-27）只有 daemon 启动，
+     无 payload 应用；FOTA.apk 内嵌 com.carota.agent.* 并定义
+     OTA_UPGRADE_START/END 广播；外部 com.carota.sgmw 开机由
+     OtaRebootReceiver 拉起。分层更清楚，统一编排者仍无运行日志证据。
+  6. U-18：运行时根目录确认没有 /FWUpgradeInit.rc（H02/H03 rc=1），
+     与静态镜像一致；仍不能排除只在 boot.img ramdisk。
+  7. /otadata 总 2,559,636 KB；data_fota/unzip 为空；唯一大文件
+     0af45a1c827e653b00cdf46f15f225d9 = 2,621,040,094 字节，
+     gzip 头、原文件名 update.tar（2026-04-07 17:58）。
+  8. APK 全量约 3.7 GB（priv-app 3.0G + app 309M + theme 331M + data/app 66M），
+     超过 3 GB 阈值，按指示未拉取（E08 skipped）。
+  9. 露营模式备注：logcat 全缓冲区最后一条 10-31 12:25（早于采集约 9 小时），
+     F20c/F21 只有缓冲区头，/cache/recovery 为空；只说明当前无 OTA 活动，
+     不作为“能力不存在”的证据。
+  10. 部分运行目录 20261031-2133（序列号校验中止）、2135（A/B/F + C/D/G，
+      index 被 preflight 覆盖）、2140（E/H/I/J）保留备查，不作为权威索引。
+下一步: 用户决定是否拉取 APK（3.7 GB）；若要继续 U-16/U-17，
+        需反编译 MeterHandler/MeterOp 或抓一次真实升级的完整 logcat。
+状态: done（采集）
+

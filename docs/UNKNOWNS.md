@@ -144,6 +144,23 @@ data_offset 指向 0x497C 那条**未被 187 条引用**的记录
 **影响**：若车端精确匹配，这一份包的 ECU 匹配会失败，或超时配置被忽略；
 这可能是该包在现场"不生效"的真实原因之一 `[推测]`。
 
+**P6 实车只读采集（2026-10-31，`collected/20261031-2142`）新增证据**：
+
+- `SGMWFota.apk`（`extracted/tice/fs/.../SGMWFota.apk`）DEX 字符串中：
+  - `ICSystem` 出现 **0 次**，`ICsystem` 出现 **1 次**；
+  - `timeNeeded` 与 `ecuName`/`targetVersion`/`partNumber` 等键出现在同一批
+    字符串中，`TimeNeeded` 只出现在 `getTimeNeeded`/`setTimeNeeded` 方法名里
+    （字段归属仍为 `[推测]`）。
+- 对照 `docs/OTA-FLOW.md` §4 的三份配置：
+  - `仪表盘V1.09`：`ICsystem` ✅ / `TimeNeeded` ❌；
+  - `仪表盘`、`仪表盘3.0.14ota版本`：`ICSystem` ❌ / `timeNeeded` ✅。
+  - **没有任何一份同时匹配 APK 里的两个名字。**
+
+**结论（提高置信度，仍非定论）**：车端期望的 ECU 名确实是 `ICsystem`，
+超时键确实是 `timeNeeded`；`仪表盘V1.09` 的 ECU 名对得上但超时键对不上，
+另两份正好相反。要把它变成定论，仍需反编译 `ConfigBean`/Gson 解析路径，
+或抓一次真实升级日志。
+
 **建议**：抓车端 OTA 服务日志，或反编译车端 OTA APK/守护进程；本任务当前
 无该软件 → 无法验证。
 
@@ -272,7 +289,31 @@ AMT630HV100 单元，不在 Android 的 A/B 分区里。
 **影响**：可以判定"FOTA 负责分发仪表包"，但无法端到端复现仪表刷写；
 也解释了为什么 P1 的仪表包只能静态分析。
 
-**建议**：反编译 `SGMWFota.apk` 的 `Instrument*` 类，看它调用的是
+**P6 实车只读采集（2026-10-31，`collected/20261031-2142`）新增证据**：
+
+- `SGMWFota.apk` 的类名里确有
+  `Lcom/sgmw/lingos/fota/agents/MeterAgent`、`MeterScreen`、
+  `Lcom/sgmw/lingos/fota/fota/install/MeterOp`、
+  `Lcom/sgmw/lingos/fota/utils/MeterHandler`（含 `MeterUpdateListener`）；
+  字符串有 `containMeterEcu`、`METER_OTA`、`METER_USB`、`METER_PART_NUM`、
+  `METER_MAIN_SOFT_NUM`、`METER_SCREEN_*`、`Meter screen at upgrade node`、
+  `Meters are Not in the upgrade node`、`Meter Upgrade timeout after 900`。
+- **没有任何 `/dev/` 节点字符串**，也没有 `tty`/串口/直接 USB 设备操作的字符串；
+  `METER_USB` 更可能指“从 U 盘升级”的介质类型，而不是仪表物理链路。
+- 车机侧可观测的仪表通道是 VHAL：
+  `INSTRUMENT_THEME(0x21405139)`、`INSTRUMENT_SCREEN_BACKLIGHT(0x21405035)`、
+  `INSTRUMENT_SCREEN_BACKLIGHT_SYNC(0x2140e307)`（`dumpsys car_service`，559 条
+  属性中的 3 条）。这证明主题/背光走 VHAL，**但不能证明固件包也走 VHAL**。
+- `logcat` 全缓冲区（10-27 10:07 → 10-31 12:25）没有任何
+  `Instrument`/`Meter`/`ICSystem` 业务日志；`logcat -s Fota` 只有缓冲区头。
+  采集时车辆 P 档驻车、露营模式，不能据此排除。
+
+**结论**：物理链路仍未直接观测到。当前更像是由 `MeterHandler` 通过
+某个特权服务/`CarDataManager`（整车数据通道）转发，而不是 APK 直接开设备节点
+`[推测]`。下一步应反编译 `MeterHandler`/`MeterOp` 的方法体，或在真实仪表
+升级时抓 `logcat -s Fota` 与 VHAL 调用。
+
+**建议**：反编译 `SGMWFota.apk` 的 `MeterHandler`/`MeterOp`，看它调用的是
 vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
 在实车上抓 `logcat -s Fota`。
 
@@ -296,7 +337,34 @@ vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
 
 **影响**：不影响静态解析；影响"自制升级包应该喂给哪个入口"的判断。
 
-**建议**：抓 OTA 全流程 logcat（`Fota`/`Carota`/`update_engine`/`SystemUpdater`）。
+**P6 实车只读采集（2026-10-31，`collected/20261031-2142`）新增证据**：
+
+- `/data/misc/update_engine_log/` 有 6 份日志（2026-09-19 → 2026-10-27），
+  **全部只有** `Chrome OS Update Engine starting` + `Loaded boot control hidl hal`
+  + `Booted in dev mode` + `Booted non-official build`；没有任何
+  `DownloadAction`/`InstallPlan`/`payload` 应用记录。其中 10-04、10-06 两次
+  以 `exit code 0` 结束（归档见 `F-ota/F22-update-engine-history.txt`）。
+  → 至少在这个时间窗内，`update_engine` 只作为常驻 daemon，没有执行过 A/B 升级。
+- `update_engine` 的 `prefs/` 只有 `boot-id` 与 2 字节的 `previous-version`
+  （`cat` 为空行），没有 `update-state`/`payload-timestamp` 之类的落地痕迹。
+- `SGMWFota.apk` 内嵌了 `com.carota.agent.*`（`RemoteAgentService`、
+  `IRemoteAgent`、`CacheRemoteAgent`、`TicePkgParser`），并定义广播
+  `com.sgmw.lingos.fota.OTA_UPGRADE_START` / `OTA_UPGRADE_END`；
+  属性字符串有 `sys.iov.sv.ota.completed`、`sys.sgmw.fota_ota`。
+- 外部 `com.carota.sgmw` 在开机时由 `OtaRebootReceiver` 拉起，启动
+  `DaemonService`/`SubMainService`，发 `OTA_CORE` 通知；含 `ActionSOTA`
+  （`RPT-SOTA-QUERY`/`RPT-SOTA-RECORD`）、`TicePkgParser`、条件/属性处理器。
+- 运行进程中同时存在：`com.sgmw.lingos.fota`（pid 1193）、
+  `com.carota.sgmw`（pid 30116）、`update_engine`（pid 618）。
+
+**结论**：职责分层更清楚了——FOTA 客户端是入口/UI + 各类 Agent，
+Carota 是 SOTA/远程代理与包解析，`update_engine` 只负责 A/B 落地；
+但“谁统一编排、谁最终置位 `sys.iov.sv.ota.completed`”仍没有运行日志证据。
+另外，本车当前日志窗口内没有真实 OTA 活动（露营模式 + 缓冲区停在 10-31 12:25），
+不能据此判断编排逻辑不存在。
+
+**建议**：抓 OTA 全流程 logcat（`Fota`/`Carota`/`update_engine`/`SystemUpdater`），
+最好在一次真实升级中抓；或反编译 `AgentService`/`RemoteAgentService` 的调用方。
 
 ---
 
@@ -307,6 +375,12 @@ vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
 
 **可能**：由 OTA/工厂工具首次启动生成；在 `boot.img` ramdisk 根；
 或该机型配置残留。本次未遍历 ramdisk，无法排除第二种。
+
+**P6 实车只读采集（2026-10-31，`collected/20261031-2142`）新增证据**：
+运行中的根目录执行 `ls -l /FWUpgradeInit.rc` 与 `cat /FWUpgradeInit.rc`
+均返回 rc=1（No such file or directory，H02/H03）。因此**当前挂载根下确实
+没有该文件**，与静态镜像一致；仍不能排除它只在 `boot.img` ramdisk 里，
+或被 init 在早期删除。
 
 **影响**：若它定义了升级相关服务/触发器，则相关能力在本包中不可见；
 但现有 `update_mcu.sh` / `update_lcd.sh` 链路完整，不阻塞主流程。
@@ -327,13 +401,13 @@ vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
 | U-06 | mcuapp 编码 | 🟡 | 否（HMI 不受影响） |
 | U-07 | v1_06 复位入口 | 🟡 | 否 |
 | U-08 | 样式表 window 槽 | 🟡 | 否 |
-| U-09 | update_config 大小写 | 🟡 | 是（车端匹配） |
+| U-09 | update_config 大小写 | 🟡（APK 仅认 `ICsystem`/`timeNeeded`，无一包同时匹配） | 是（车端匹配） |
 | U-10 | 主固件加载地址 | 🟡 | 否 |
 | U-11 | `.inc` 注册文件 | 🟢 | 否 |
 | U-12 | 版本号矛盾 | 🟢 | 否 |
 | U-13 | BANI 帧用途 | 🟢 | 否 |
 | U-14 | payload 类型枚举 | 🟡 | 是（自制 payload 时） |
 | U-15 | MCU 刷写传输 | 🟡（编排已解，协议未解） | 是（自制 MCU 包时） |
-| U-16 | 仪表包物理链路 | 🟡 | 否（但阻塞自制仪表包端到端验证） |
-| U-17 | FOTA/Carota/update_engine 边界 | 🟡 | 否 |
-| U-18 | `/FWUpgradeInit.rc` 缺失 | 🟡 | 否 |
+| U-16 | 仪表包物理链路 | 🟡（已有 `MeterAgent`/VHAL 仪表属性，链路仍未观测） | 否（但阻塞自制仪表包端到端验证） |
+| U-17 | FOTA/Carota/update_engine 边界 | 🟡（分层更清楚，编排者仍未观测） | 否 |
+| U-18 | `/FWUpgradeInit.rc` 缺失 | 🟡（运行时根目录也确认不存在） | 否 |

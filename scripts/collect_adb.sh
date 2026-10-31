@@ -714,8 +714,15 @@ preflight() {
     local ro_serial
     ro_serial=$(tr -d '\r\n' < "$RUN/00-meta/ro-serialno.txt" 2>/dev/null || true)
     if [ -n "$ro_serial" ] && [ "$ro_serial" != "$SERIAL" ]; then
-        echo "ERROR: devices serial=$SERIAL but ro.serialno=$ro_serial" >&2
-        exit 1
+        case "$SERIAL" in
+            *:*)
+                # TCP 传输时 devices 显示的是 IP:port，与硬件序列号本就不同。
+                log "note: TCP transport $SERIAL, hardware ro.serialno=$ro_serial"
+                echo "hardware_serial: $ro_serial" >> "$RUN/00-meta/host.txt" ;;
+            *)
+                echo "ERROR: devices serial=$SERIAL but ro.serialno=$ro_serial" >&2
+                exit 1 ;;
+        esac
     fi
     log "采集开始：$STARTED_AT  serial=$SERIAL"
 }
