@@ -44,13 +44,14 @@
 
 | 项 | 状态 |
 |---|---|
-| 阶段 | **P0–P16 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
+| 阶段 | **P0–P17 全部完成**（详见 [PROGRESS.md](PROGRESS.md)） |
 | 未解问题 | 已解 **U-01/02/03/05/09/21/22**；剩 U-04(部分)、U-15、U-16、U-19、U-20 等 |
 | 仪表换图/开场动画 | ✅ 三处校验全通（`--fix --all` 实测往返通过） |
 | 仪表改布局 | ✅ **往返已通**（10/10 byte-identical，可改控件位置） |
 | 车机主题 | ⚠️ 需平台签名，RRO 路径不成立 |
 | 整包重打 | ✅ ROMA repack 3/3 byte-identical，端到端流水线可用 |
 | 配置校验 | ✅ `--check-config` 能检出 partNumber/字段名问题 |
+| 操作手册 | ✅ [`docs/WORKFLOW.md`](docs/WORKFLOW.md)（四场景 + 验证清单） |
 | 实车验证 | ❌ 未做（无设备） |
 
 详细阶段记录见 [`PROGRESS.md`](PROGRESS.md)，分析过程见

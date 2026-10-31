@@ -389,3 +389,28 @@ Codewhale 独立端到端复核:
 2. AWTK 官方 XML 语法对齐（可选）
 3. U-15 MCU 刷写协议、U-16 仪表包物理链路（独立课题）
 4. U-04 的 +0x18 语义（低价值）
+
+
+## [P17] 2026-11-01 03:10  status=done（操作手册 + 修正过时命令）
+产物: docs/WORKFLOW.md（新建，269 行）、README.md（修正复现段）
+结论:
+  - 按「我想做什么」组织：换图标 / 改布局 / 换开机动画 / 完整出包 四个场景
+  - 每条命令都在 /tmp 实跑验证，跑不通的不写
+  - 含「验证清单」（三处 CRC → 配置校验 → 解包比对）
+  - 含「失败怎么办」表（magic 不符 / CRC MISMATCH / 解析消耗不等 等）
+  - 修正 README 的过时命令：`roma_extract.py -o` → `--extract`
+Codewhale 独立验收（完整出包全流程）:
+  一条命令产出 out/update/{instrument.zip, md5.txt,
+    update_config.txt, instrument_versions.txt}
+  - 自检 6 项全 OK（三处 CRC / total_size / zip 内容 / md5）
+  - 独立核对 md5：实际 vs md5.txt 完全一致
+  - 独立解 zip 重验：三处 CRC 全 OK
+  - 生成的 update_config.txt 修正了原包两个坑：
+    ecuName="ICsystem"（规范）、errorContinue（纠正 erorContinue 拼写）、
+    partNumber=["*","0000"]（避免 V1.09 的零件号陷阱）
+意义: **从"能解析"到"能产出可发包"完整闭环，且有使用文档。**
+
+## 项目状态总结（静态分析阶段完成）
+已完成: P0–P17
+已解未解: U-01/02/03/05/09 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
+剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
