@@ -18,9 +18,15 @@
 - **车机升级**：`TICE_*.zip` → `soc_vr_update.zip` → `payload.bin`
   （CrAU v2，13 分区，全部镜像 SHA-256 校验通过）+ 整车 MCU `fsl_app.s19`
   （S32K 类，UART `/dev/ttyS1` 刷写）。
-- **换肤可行性**：PNG 可直接替换；但 ROMA 头校验（U-03）与 UPDF 头校验
-  （U-01）未解，**当前无法产出被车机接受的仪表重打包固件**。
-  车机侧 RRO 主题（`/vendor/theme/{day,night}`）则是现成的换肤入口。
+- **仪表换图已打通**：UPDF 与 ROMA 头校验都是 **CRC-32/MPEG-2**
+  （poly `0x04C11DB7`，非反射，init `0xFFFFFFFF`，xorout 0），
+  `scripts/updf_checksum.py --fix` 已实测「改字节 → 重算 → 双校验 PASS」。
+  所以 **「替换 PNG → 重打包 → 刷写」这条最小路线在算法层面已通**，
+  只剩 BANI 校验（U-02，仅改开机/升级图时需要）与实车验证。
+- **但换整套皮肤仍不行**：ROMA 里只有 `assets/default/` 一套主题与一份样式表，
+  改 PNG 只能换皮相，换骨架得改 UI `.bin` 树（AWTK 版本仍是变量，U-05）。
+- **车机侧换肤**：`/vendor/theme/{day,night}` 各 15 个 RRO 叠加包，现成入口；
+  仪表日夜配色走 VHAL `INSTRUMENT_THEME`（仅 1=夜/2=日两态，改属性可逆）。
 
 ## 目录导航
 
