@@ -36,7 +36,7 @@ READONLY_CMDS=(
   # 网络
   ip ifconfig netstat ss ping
   # 显示
-  wm
+  wm screencap
   # 文件查看
   cat head tail less more
   # 计算 / 杂项
@@ -86,10 +86,17 @@ check_readonly() {
   case "$first" in
     getprop|uname|uptime|id|whoami|date|ps|top|df|du|stat|ls|ll|find|\
     dumpsys|lshal|pm|cmd|service|dmesg|logcat|ip|ifconfig|netstat|ss|ping|\
-    wm|cat|head|tail|less|more|echo|wc|grep|awk|sed|sort|uniq|cut|tr)
+    wm|screencap|cat|head|tail|less|more|echo|wc|grep|awk|sed|sort|uniq|cut|tr)
       matched=1 ;;
   esac
   [ "$matched" -eq 1 ] || deny "$cmd" "first word '$first' is not on the read-only whitelist"
+
+  # 3) screencap 只允许输出到 stdout；带文件路径就是把图写进设备
+  if [ "$first" = "screencap" ]; then
+    case " $cmd " in
+      *" /"*|*"=/*"*) deny "$cmd" "screencap with a path would write a file ON THE DEVICE; use exec-out \"screencap -p\" and redirect on the host" ;;
+    esac
+  fi
 }
 
 run_shell() {
@@ -117,12 +124,25 @@ case "$ACTION" in
     check_readonly "$*"
     exec "$ADB" exec-out "$*"
     ;;
+  connect)
+    # 主机侧唯一例外：只建立 TCP 连接，不向设备下发任何命令。
+    # 严格限制为 host:port 或 host，防止把它当作任意 adb 子命令的入口。
+    target="${1:-}"
+    [ -n "$target" ] || deny "connect" "connect needs <host>[:port]"
+    if ! printf '%s' "$target" | grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}(:[0-9]{1,5})?$|^[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?$'; then
+      deny "connect $target" "target must be an IP or hostname, optionally with :port"
+    fi
+    exec "$ADB" connect "$target"
+    ;;
+  disconnect)
+    exec "$ADB" disconnect ${1:+"$1"}
+    ;;
   pull)
     [ $# -ge 2 ] || deny "" "pull needs <remote> <local>"
     # pull 是读设备、写本地，允许
     exec "$ADB" pull "$1" "$2"
     ;;
   *)
-    deny "${ACTION:-<empty>}" "only 'devices', 'shell', 'exec-out', 'pull' are supported"
+    deny "${ACTION:-<empty>}" "only 'devices', 'shell', 'exec-out', 'pull', 'connect', 'disconnect' are supported"
     ;;
 esac
