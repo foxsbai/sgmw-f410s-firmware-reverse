@@ -166,3 +166,28 @@ if (Objects.equals(next.targetVersion, version)) {        // 恒不相等
    代码不可见。
 3. 传输偏移疑点的实际影响（见 §5）。
 4. 实车端到端未验证。
+
+## 附：113/2 传输帧的完整结构（代码实测）
+
+```java
+// MeterHandler.transferFiles()
+byte[] bArr = new byte[1024000];        // 每包 1,024,000 字节（不是 1 MiB）
+
+payload = byteMergerAll(
+    stringTobytesfixZero(fileName),     // 文件名，定长补 0
+    intToBytesLittle((int) file.length()),  // 文件总长   u32 LE
+    intToBytesLittle(read),                 // 本包长度   u32 LE
+    intToBytesLittle((int) offset),         // 当前偏移   u32 LE
+    subBytes(bArr, 0, read)                 // 数据本体
+);
+frame = Head + [113, 2, payload.length 各 u32LE] + payload + Tail;
+```
+
+即完整帧：
+```
+FF 5A FF A5 | 71 00 00 00 | 02 00 00 00 | <len u32LE> | <文件名> | <总长 u32LE>
+            | <本包长 u32LE> | <偏移 u32LE> | <数据> | FF A5 FF 5A
+```
+（113 = 0x71）
+
+**偏移字段的存在**证明了断点续传：仪表按 offset 定位写入。
