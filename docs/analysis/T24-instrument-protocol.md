@@ -144,6 +144,11 @@ while ((read = in.read(buffer)) != -1) {
   所以即使想做版本门限也拿不到值。
 - **结论（客户端侧）**：车机不会拒绝降级，也不会自动回滚。仪表端是否自行拒绝，`[未确定]`。
 
+> **T25 补正**：更准确的说法是「**有版本比较代码，但对 ICsystem 恒不生效**」。
+> `UsbUpdateTips.java:146` 会拿 `VehicleUtils.getVersion("ICsystem")` 比较，
+> 而该函数对 ICsystem 返回 `"ecuName:unknown"`，所以比较恒不相等，
+> 同版本重刷不会被拒。详见 `docs/analysis/T25-usb-upgrade.md` §6。
+
 ## 7. 三条链路的区分（重要）
 
 | # | 链路 | 协议 | 帧 | 出处 |

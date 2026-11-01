@@ -408,6 +408,18 @@ AMT630HV100 单元，不在 Android 的 A/B 分区里。
 - **无版本比较/回滚**（客户端侧）。
 - 详见 `docs/analysis/T24-instrument-protocol.md`。
 
+**T25 补充（2026-11-01，U 盘手动升级路径，用户实证 + 代码核实）**：
+
+- U 盘结构：**`U盘根/update/`**，放 `update_config.txt` + `upgradeFile`（仪表为 `instrument.zip`）。
+- UI 入口：`ChooseUpdateWayPage` 的 **`meterUpgrade` 按钮** →
+  `parseManifest(usbPath+"/update/", "ICsystem")`（`ChooseUpdateWayPage.java:118-124`）。
+- 仪表路径**不读 `md5.txt`**（`OfflineVerifyChain.java:45` 对非 soc/system 直接放行），
+  也不读 `instrument_versions.txt`（全 APK 0 引用）。
+- 同版本可重刷：`getVersion("ICsystem")` 返回 `"ecuName:unknown"`，比较恒不相等
+  （`UsbUpdateTips.java:146`）。
+- 进度：0–80% 传输（`METER_USB` ×0.8），80–100% 仪表自装（240 s 假进度条）。
+- 详见 `docs/analysis/T25-usb-upgrade.md`。
+
 > **更正**：此前"可能经特权服务/CarDataManager 转发，而不是直接开设备节点"的
 > 推测方向对了一半——APK 确实不碰设备节点，但链路是**点对点以太网 TCP**，
 > 与 VHAL/CAN 无关。

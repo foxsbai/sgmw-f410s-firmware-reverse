@@ -18,9 +18,11 @@
    └─ update_config.txt       （CRLF + 制表符）
    └─ [已验证] docs/OTA-FLOW.md §1；三份原包实测（其中 3.0.14 那份 zip md5 与
       md5.txt 不符，说明厂商出包流程本身就出过校验错误）
-③ 传到车上（U 盘）
-   └─ [推测] SGMWFota 扫描 usbPath、读 update_config.txt
-      （UsbUpdateTips.java、ChooseUpdateWayPage.java:333）
+③ 传到车上（U 盘手动，T25 已核实）
+   ├─ U 盘根目录/update/ 下放 update_config.txt + instrument.zip
+   ├─ UsbReceiver 枚举 StorageManager 挂载点作为 usbPath（UsbReceiver.java:106）
+   └─ UI「仪表升级」按钮 → parseManifest(usbPath+"/update/", "ICsystem")
+      （ChooseUpdateWayPage.java:118）
 ④ 入口校验（SGMWFota）
    ├─ checkPartNumber()      [已验证 T16] partNumber[0]=="*" 或命中 persist.PartNum
    ├─ targetVersion 比对      [部分验证] 部分页面用 equals 判同；"必须更大"未逐行还原

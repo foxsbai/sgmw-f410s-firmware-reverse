@@ -526,8 +526,21 @@ U-07: **已解 -> 非截断**。文件 CRC 自洽说明完整；Reset 是 flash 
 同步: UNKNOWNS U-16（已解）、SYSTEM-DATAFLOW 链1、ARCHITECTURE、
   GAPS B3、INDEX
 
+## [P25] 2026-11-01  status=done
+任务: T25 U 盘手动升级路径（用户实证 + 代码核实）
+结论:
+  - U 盘结构 = U盘根/update/ + update_config.txt + upgradeFile(instrument.zip)
+  - 入口 = ChooseUpdateWayPage 的 meterUpgrade 按钮 -> parseManifest(..., "ICsystem")
+    （ChooseUpdateWayPage.java:118-124）
+  - 仪表路径不读 md5.txt（OfflineVerifyChain.java:45 直接放行）、不读 instrument_versions.txt
+  - 同版本可重刷（getVersion("ICsystem")="ecuName:unknown"，比较恒不相等）
+  - 进度 0-80% TCP 传输（METER_USB ×0.8），80-100% 仪表自装（240s 假进度条）
+  - 传输中断可续传；车机侧无仪表失败次数上限
+产出: docs/analysis/T25-usb-upgrade.md
+同步: T24 补正、UNKNOWNS U-16、SYSTEM-DATAFLOW 链1 ③、WORKFLOW 新增第5节、INDEX
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P24
+已完成: P0–P25
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）

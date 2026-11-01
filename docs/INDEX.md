@@ -109,3 +109,4 @@
 | [analysis/T22-mcuapp-frontback.md](analysis/T22-mcuapp-frontback.md) | ★mcuapp.bin = front(512B)+16B 头+back 容器；CRC-32(zlib) 两版 PASS；U-07 非截断（基址问题） | 已验证 |
 | [analysis/T23-uart-protocol.md](analysis/T23-uart-protocol.md) | ★SoC↔显示 MCU 的 UART 帧：`55 81 D6 len cmd payload CRC16/MODBUS`，128B 分块 | 帧格式已验证；波特率未定 |
 | [analysis/T24-instrument-protocol.md](analysis/T24-instrument-protocol.md) | ★**仪表升级走 TCP 192.168.2.99:10003 → 192.168.2.100:10003**；帧 `FF5AFFA5\|cmd\|sub\|len\|payload\|FFA5FF5A`；1MB 分块、MD5、断点续传 | 传输层已验证；仪表端行为未观测 |
+| [analysis/T25-usb-upgrade.md](analysis/T25-usb-upgrade.md) | ★U 盘手动升级：`U盘根/update/` + `update_config.txt`；UI「仪表升级」按钮；不需 md5.txt；同版本可重刷；支持断点续传 | 已验证 |
