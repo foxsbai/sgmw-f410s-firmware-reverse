@@ -4,11 +4,25 @@
 > 可信度口径：**已验证** = 有命令输出/文件内容直接支撑；**推测** = 有间接证据；
 > **未解** = 详见 `UNKNOWNS.md` 对应编号。
 
+## 文档分级（先看这里）
+
+| 级别 | 含义 | 文档 |
+|---|---|---|
+| **★ 必读** | 5 分钟看懂项目 | [README](../README.md)、[HANDOVER](HANDOVER.md)、[WORKFLOW](WORKFLOW.md)、[SYSTEM-DATAFLOW](SYSTEM-DATAFLOW.md)、[GAPS](GAPS.md) |
+| **◆ 参考** | 做具体事时查 | [ARCHITECTURE](ARCHITECTURE.md)、[UNKNOWNS](UNKNOWNS.md)、[UPDF-FORMAT](UPDF-FORMAT.md)、[OTA-FLOW](OTA-FLOW.md)、[PARTITIONS](PARTITIONS.md)、[MCU](MCU.md)、[APPS](APPS.md)、[SERVICES](SERVICES.md)、[FILESYSTEM](FILESYSTEM.md)、[ENVIRONMENT](ENVIRONMENT.md) |
+| **◆ 参考（大文件）** | 3,000 行级别的自动生成表，按需检索，别通读 | [AWTK-UI](AWTK-UI.md)（3,194 行，控件树大表）、[RESOURCE-INVENTORY](RESOURCE-INVENTORY.md)（908 行）、[ADB-COLLECTION-PLAN](ADB-COLLECTION-PLAN.md)（1,054 行，采集计划） |
+| **○ 研究记录** | 「怎么解出来的」，追溯用 | [analysis/T1–T25](analysis/)（22 份，含 T11b；缺号任务只更新了既有文档 + [TASKS](analysis/TASKS.md)） |
+| **△ 归档** | 已被取代 / 仅历史价值 | [FINDINGS-roma](FINDINGS-roma.md)、[FINDINGS-awtk](FINDINGS-awtk.md)、[FINDINGS-manifest](FINDINGS-manifest.md)（外部输入快照）、[RESOURCE-DIFF](RESOURCE-DIFF.md)、[ANDROID-MANIFEST](ANDROID-MANIFEST.md)（BSP 侧）、[ADB-QUICKSTART](ADB-QUICKSTART.md)（仅在实车采集时用） |
+
+> 分级依据：★ = 决定"项目是什么/怎么用"；◆ = 具体核对参数；
+> ○ = 过程记录，结论已被 T 系列收口；△ = 结论已被后续任务取代或属外部快照。
+
 ## ★ 使用者入口
 
 | 文档 | 一句话摘要 | 可信度 |
 |---|---|---|
-| [WORKFLOW.md](WORKFLOW.md) | **操作手册**：换仪表图标 / 改 UI 布局 / 换开机动画 / 完整出包 / 验证清单 / 失败排查。所有命令均已实测 | 命令已验证（2026-11-01） |
+| [WORKFLOW.md](WORKFLOW.md) | **操作手册**：换仪表图标 / 改 UI 布局 / 换开机动画 / 完整出包 / 刷入车机 / 验证清单 / 失败排查。所有命令均已实测 | 命令已验证（2026-11-01） |
+| [HANDOVER.md](HANDOVER.md) | **交接导读**：30 秒版本、能力边界、关键事实速查卡、阅读顺序、踩过的坑 | — |
 
 ## 审计、串联与缺口（P18）
 

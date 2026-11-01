@@ -539,8 +539,23 @@ U-07: **已解 -> 非截断**。文件 CRC 自洽说明完整；Reset 是 flash 
 产出: docs/analysis/T25-usb-upgrade.md
 同步: T24 补正、UNKNOWNS U-16、SYSTEM-DATAFLOW 链1 ③、WORKFLOW 新增第5节、INDEX
 
+## [P26] 2026-11-01  status=done
+任务: T26 项目收尾（README 更新 + 文档分级 + 交接导读）
+修正的入口层过时结论:
+  - 车机主题"需平台签名" -> 不需要（T21：com.qg.skin + addAssetPath，不安装不验签）
+  - 阶段 P0–P17 -> P0–P25
+  - 未解清单：补 U-16 已解（T24），并列出 U-07/U-10/U-21/U-22/U-23 已解
+  - 补写「仪表升级实际路径」（U盘/update -> UI 按钮 -> TCP 协议 -> 0-80%/80-100%）
+新增/改写:
+  - README：核心结论按"硬件 -> 能做什么 -> 怎么刷 -> 关键数据 -> 不能做什么"重排
+    并新增「快速上手」；目录导航补 HANDOVER/SYSTEM-DATAFLOW/GAPS/AUDIT
+  - docs/INDEX.md：顶部新增「文档分级」（★必读 / ◆参考 / ◆参考大文件 / ○研究记录 / △归档）
+  - docs/HANDOVER.md：30 秒版本、能力边界、关键事实速查卡（15 项）、
+    阅读顺序、继续方向（本地/实车/死路）、11 条"踩过的坑"
+校验: sync_and_check.sh --check-only 全过（含第 7 项跨文档同步 0 提醒）
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P25
+已完成: P0–P26
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）
