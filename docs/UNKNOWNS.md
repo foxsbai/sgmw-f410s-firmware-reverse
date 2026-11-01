@@ -354,7 +354,7 @@ U-15 讲的是整车 S32K（`fsl_app.s19`，`/dev/ttyS1`）；T23 解的是**仪
 
 ---
 
-## U-16 🟡 仪表升级包如何到达仪表
+## U-16 ✅ 已解 —— 仪表升级走 TCP 192.168.2.99:10003 → 192.168.2.100:10003
 
 **现象**：`SGMWFota.apk` 内含 `Instrument screen installation`、
 `The meter is at the upgrade node`、`Waiting Meter getSoftwareVersion`
@@ -394,10 +394,23 @@ AMT630HV100 单元，不在 Android 的 A/B 分区里。
   `Instrument`/`Meter`/`ICSystem` 业务日志；`logcat -s Fota` 只有缓冲区头。
   采集时车辆 P 档驻车、露营模式，不能据此排除。
 
-**结论**：物理链路仍未直接观测到。当前更像是由 `MeterHandler` 通过
-某个特权服务/`CarDataManager`（整车数据通道）转发，而不是 APK 直接开设备节点
-`[推测]`。下一步应反编译 `MeterHandler`/`MeterOp` 的方法体，或在真实仪表
-升级时抓 `logcat -s Fota` 与 VHAL 调用。
+**已解（T24，2026-11-01，反编译 MeterHandler/SocketClient）**：
+
+- 传输层是 **TCP**，不是 CAN/UART：
+  `SocketClient.connect()` → `bind(192.168.2.99:10003)`、
+  `connect(192.168.2.100:10003)`，两个地址**硬编码**。
+- 帧：`FF 5A FF A5 | u32LE cmd | u32LE sub | u32LE len | payload | FF A5 FF 5A`，
+  无 CRC，靠文件级 MD5 校验。
+- 命令：112 版本 / 113 文件（1 写请求、2 数据、3 结束、4 检验）/ 115 安装条件 / 116 安装。
+- 分块：1 MB 缓冲；载荷 `name[128] + fileLen(u32) + chunkLen(u32) + offset(u32) + data`。
+- 支持断点续传（`113/1` 响应倒数第二个 u32 = 已收偏移）；`MeterInstalling` 存在
+  SQLite（`DBCache`），掉电可续。
+- **无版本比较/回滚**（客户端侧）。
+- 详见 `docs/analysis/T24-instrument-protocol.md`。
+
+> **更正**：此前"可能经特权服务/CarDataManager 转发，而不是直接开设备节点"的
+> 推测方向对了一半——APK 确实不碰设备节点，但链路是**点对点以太网 TCP**，
+> 与 VHAL/CAN 无关。
 
 **建议**：反编译 `SGMWFota.apk` 的 `MeterHandler`/`MeterOp`，看它调用的是
 vehicle HAL 属性、CAN 诊断（`CANDIAG`）、还是某个 `/dev` 节点；
@@ -609,7 +622,7 @@ UI 刷新函数读全局结构 `0x2207def8` 的 `byte[+0x68] & 0x3f`，
 | U-13 | BANI 帧用途 | 🟢 | 否 |
 | U-14 | payload 类型枚举 | 🟡 | 是（自制 payload 时） |
 | U-15 | 整车 MCU 刷写传输 | 🟡（编排已解；T23 解的是**仪表** MCU 的 UART，两者不同） | 是（自制 MCU 包时） |
-| U-16 | 仪表包物理链路 | 🟡（T23 解出 SoC↔仪表 MCU 的 UART 帧格式与 128B 分块；USB→SoC 段仍需实车） | 否（但阻塞端到端验证） |
+| U-16 | 仪表包物理链路 | ✅ **TCP 192.168.2.99→192.168.2.100:10003**（T24） | ~~是~~ 已解除 |
 | U-17 | FOTA/Carota/update_engine 边界 | 🟡（分层更清楚，编排者仍未观测） | 否 |
 | U-18 | `/FWUpgradeInit.rc` 缺失 | 🟡（运行时根目录也确认不存在） | 否 |
 | U-19 | CAN 0x53F 仪表侧接收入口 | 🟢（日夜二元选择已找到，入口未定位） | 否 |

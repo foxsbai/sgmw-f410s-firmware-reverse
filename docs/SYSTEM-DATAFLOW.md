@@ -27,16 +27,14 @@
    └─ 任一失败 → 弹错误框、整包不进入升级
 ⑤ 解析 update_config.txt
    └─ [已验证 T15] fastjson 1.2.61；未解析 → IgnoreNotMatch 静默忽略
-⑥ 分发到仪表
-   ├─ SGMWFota 里有 MeterAgent / MeterHandler / METER_* 常量  [已验证]
-   ├─ SoC 侧有完整的 UART 文件传输实现：组帧 0x2006DED4、
-   │   CRC-16/MODBUS、128B 分块、接收分发 0x2006E078        [已验证 T23]
-   └─ 物理链路（包怎么到仪表）仍无直接观测                     [未解 U-16]
-      APK 里没有 /dev 节点字符串
+⑥ 分发到仪表：**TCP 点对点以太网**（T24 已解）
+   ├─ SocketClient: bind 192.168.2.99:10003 → connect 192.168.2.100:10003
+   ├─ 帧: FF 5A FF A5 | cmd | sub | len | payload | FF A5 FF 5A   [已验证 T24]
+   └─ 命令 112/113(1..4)/115/116；1 MB 分块；MD5 校验；断点续传
 ⑦ 仪表侧接收并烧写 update.bin / mcuapp.bin
-   ├─ 帧格式: 55 | 81 D6 | len | cmd | payload | CRC16/MODBUS(lo,hi)  [已验证 T23]
-   ├─ mcuapp 自带 front/back 结构，SoC 读 0x200 头校验 CRC-32        [已验证 T22]
-   └─ MCU 侧接收/烧写代码未观测                                     [未解]
+   ├─ 仪表端行为未观测（写入方式/是否允降级）                       [未解]
+   ├─ SoC→显示模组 MCU 另有 UART 通道: 55 | 81 D6 | len | cmd | payload | CRC16/MODBUS  [T23]
+   └─ mcuapp 自带 front/back 结构，SoC 读 0x200 头校验 CRC-32        [已验证 T22]
 ⑧ 包完整性校验
    └─ [已验证 T9/T12] UPDF +0x0C / BANI +0x24 / ROMA +0x0C = CRC-32/MPEG-2
       修复顺序 BANI → ROMA → UPDF
@@ -148,7 +146,7 @@ DisplayManagerImpl.syncThemeMode()
 │      ↕ cis_can_mpu / libxrpc                                                          │
 │  SGMWFota（APK）                                                                     │
 │      ├─ 读 USB 包、解析 update_config.txt（fastjson 1.2.61）        [已验证 T15]        │
-│      └─ MeterAgent / MeterHandler ──── ？？？ ────→ 仪表              [未解 U-16]        │
+│      └─ MeterHandler ──TCP 192.168.2.99:10003 → 192.168.2.100:10003──→ 仪表 [T24]   │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────────────────────────────┐

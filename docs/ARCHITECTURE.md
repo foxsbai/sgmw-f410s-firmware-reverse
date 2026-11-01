@@ -317,7 +317,7 @@ UI `.bin` 树（第 1–3 环，AWTK 版本仍是变量 U-05）。
 | CAN 链路 = MCU → cis_can_mpu → libxrpc → VHAL → CarService | 已验证（各段）/ `[推测]`（完整串联） | 设备节点、库依赖、HAL 字符串 |
 | SGMWFota 同时管 soc/mcu/display/autoivi/instrument | 已验证 | DEX 类名 `MeterAgent`/`MeterHandler`、`METER_*` 常量 |
 | 仪表主题/背光走 VHAL | 已验证 | `INSTRUMENT_THEME`/`INSTRUMENT_SCREEN_BACKLIGHT*` 属性 |
-| 仪表包如何到达仪表 | 未解 | U-16；有 `MeterAgent` 但无 `/dev` 字符串，物理链路仍未知 `[推测]` |
+| 仪表包如何到达仪表 | **已验证** | T24：TCP `192.168.2.99:10003 → 192.168.2.100:10003`，帧 `FF5AFFA5|cmd|sub|len|payload|FFA5FF5A`（U-16 已解） |
 | 仪表主题 = CAN 0x53F bit15 3bit，仅日夜二值 | 已验证 | T1 反汇编 + T2 反编译交叉印证 |
 | 仪表主题改属性可逆（不持久化） | 已验证 | T1/T2：状态存 Settings.Global，ACC 变化重下发 |
 | 仪表只有一套 ROMA 皮肤，日夜靠换图片变体 | 已验证 | T3：assets 仅 default/，固件无第二主题名 |

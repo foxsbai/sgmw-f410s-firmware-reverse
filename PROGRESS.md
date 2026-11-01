@@ -510,8 +510,24 @@ U-07: **已解 -> 非截断**。文件 CRC 自洽说明完整；Reset 是 flash 
 产出: docs/analysis/T23-uart-protocol.md、logs/T23-dis-*.txt、scripts/t23_xref.py
 同步: UNKNOWNS U-15/U-16、MCU.md §4.5、SYSTEM-DATAFLOW 链1、GAPS B3/B5、INDEX
 
+## [P24] 2026-11-01  status=done
+任务: T24 仪表升级协议（补齐 U-16）
+结论: **仪表升级走点对点以太网 TCP，不是 CAN/UART**
+  - 车机 bind 192.168.2.99:10003 -> connect 192.168.2.100:10003（硬编码）
+  - 帧: FF 5A FF A5 | u32LE cmd | u32LE sub | u32LE len | payload | FF A5 FF 5A
+  - 命令: 112 版本 / 113 文件（1 写请求, 2 数据, 3 结束, 4 检验）/ 115 安装条件 / 116 安装
+  - 分块: 1 MB 缓冲；载荷 name[128] + fileLen(u32) + chunkLen(u32) + offset(u32) + data
+  - 校验: 文件级 MD5（无帧级 CRC）
+  - 断点续传: 113/1 响应倒数第二个 u32 = 已收偏移；安装标志存 SQLite，掉电可续
+  - 版本策略: 客户端不做版本比较、不回滚
+未确定: 车机侧网卡、仪表端行为、响应 list[2]/[4] 语义、
+  transferFiles 未 skip(offset) 的实际影响（读代码所得，非推测）
+产出: docs/analysis/T24-instrument-protocol.md
+同步: UNKNOWNS U-16（已解）、SYSTEM-DATAFLOW 链1、ARCHITECTURE、
+  GAPS B3、INDEX
+
 ## 项目状态总结（静态分析阶段完成）
-已完成: P0–P23
+已完成: P0–P24
 已解未解: U-01/02/03/05/09/21/22 全解；剩 U-04(部分)/U-06/U-07/U-08/U-10/U-14~U-20
 剩余全部需要实车: 刷写验证、CAN/UART 抓包、动态调试
 下一步建议: 见 docs/GAPS.md §D（Top 5：getprop PartNum → 实车刷写 → 抓 OTA → 主题切换链 → front/back）
