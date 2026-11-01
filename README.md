@@ -1,5 +1,17 @@
 # 车机固件分析（SGMW F410S）
 
+> ## 🔒 本仓库已归档（只读）
+>
+> 这是**知识基线**，已于 2026-11-01 冻结在 commit `998ab50`，GitHub 仓库已设为
+> **archived**：任何人都不能 push、不能开 issue/PR。
+>
+> **二次开发请到**：[`sgmw-f410s-mod`](https://github.com/foxsbai/sgmw-f410s-mod)
+> （本地 `~/个人文件/车机项目/car-mod`）
+>
+> 若本基线确有**重大错误**（会导致误刷），需先在
+> `car-mod/docs/baseline-issues/` 记录证据，再解除归档修正，
+> 然后把新 commit 同步进 `car-mod/BASELINE.md`。
+
 对一套宝骏/五菱车机（SGMW F410S：车机 MT8666P + Android 9，仪表 AMT630HV100 + FreeRTOS）
 的固件包做**静态逆向**：还原系统结构、升级链路、仪表 HMI 的资源格式，
 并把「改仪表 UI 并刷回去」做成了可用的工具链。
