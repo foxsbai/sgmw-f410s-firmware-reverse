@@ -44,7 +44,7 @@
 | 校验修复顺序 | **BANI → ROMA → UPDF** | [T14](analysis/T14-repack.md) |
 | ROMA 对齐 | **64 字节**（不是 32），0xFF 填充 | [T14](analysis/T14-repack.md) |
 | UI .bin | magic `0x11221212`，`widget_desc_t` 48 B | [T13](analysis/T13-bin-roundtrip.md) |
-| 仪表升级 | TCP `192.168.2.99:10003 → 192.168.2.100:10003`，1 MB/包，MD5 | [T24](analysis/T24-instrument-protocol.md) |
+| 仪表升级 | TCP `192.168.2.99:10003 → 192.168.2.100:10003`，1,024,000 字节/包，MD5 | [T24](analysis/T24-instrument-protocol.md) |
 | 升级帧 | `FF 5A FF A5｜cmd(u32LE)｜sub｜len｜payload｜FF A5 FF 5A` | [T24](analysis/T24-instrument-protocol.md) |
 | U 盘路径 | `U盘根/update/`（update_config.txt + instrument.zip） | [T25](analysis/T25-usb-upgrade.md) |
 | mcuapp.bin | front(512B)+16B 头+back；**zlib CRC-32** | [T22](analysis/T22-mcuapp-frontback.md) |
