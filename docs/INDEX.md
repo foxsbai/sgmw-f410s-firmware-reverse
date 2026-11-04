@@ -11,7 +11,7 @@
 | **★ 必读** | 5 分钟看懂项目 | [README](../README.md)、[HANDOVER](HANDOVER.md)、[WORKFLOW](WORKFLOW.md)、[SYSTEM-DATAFLOW](SYSTEM-DATAFLOW.md)、[GAPS](GAPS.md) |
 | **◆ 参考** | 做具体事时查 | [ARCHITECTURE](ARCHITECTURE.md)、[UNKNOWNS](UNKNOWNS.md)、[UPDF-FORMAT](UPDF-FORMAT.md)、[OTA-FLOW](OTA-FLOW.md)、[PARTITIONS](PARTITIONS.md)、[MCU](MCU.md)、[APPS](APPS.md)、[SERVICES](SERVICES.md)、[FILESYSTEM](FILESYSTEM.md)、[ENVIRONMENT](ENVIRONMENT.md) |
 | **◆ 参考（大文件）** | 3,000 行级别的自动生成表，按需检索，别通读 | [AWTK-UI](AWTK-UI.md)（3,194 行，控件树大表）、[RESOURCE-INVENTORY](RESOURCE-INVENTORY.md)（908 行）、[ADB-COLLECTION-PLAN](ADB-COLLECTION-PLAN.md)（1,054 行，采集计划） |
-| **○ 研究记录** | 「怎么解出来的」，追溯用 | [analysis/T1–T25](analysis/)（22 份，含 T11b；缺号任务只更新了既有文档 + [TASKS](analysis/TASKS.md)） |
+| **○ 研究记录** | 「怎么解出来的」，追溯用 | [analysis/T1–T26](analysis/)（23 份，含 T11b；缺号任务只更新了既有文档 + [TASKS](analysis/TASKS.md)） |
 | **△ 归档** | 已被取代 / 仅历史价值 | [FINDINGS-roma](FINDINGS-roma.md)、[FINDINGS-awtk](FINDINGS-awtk.md)、[FINDINGS-manifest](FINDINGS-manifest.md)（外部输入快照）、[RESOURCE-DIFF](RESOURCE-DIFF.md)、[ANDROID-MANIFEST](ANDROID-MANIFEST.md)（BSP 侧）、[ADB-QUICKSTART](ADB-QUICKSTART.md)（仅在实车采集时用） |
 
 > 分级依据：★ = 决定"项目是什么/怎么用"；◆ = 具体核对参数；
@@ -124,3 +124,4 @@
 | [analysis/T23-uart-protocol.md](analysis/T23-uart-protocol.md) | ★SoC↔显示 MCU 的 UART 帧：`55 81 D6 len cmd payload CRC16/MODBUS`，128B 分块 | 帧格式已验证；波特率未定 |
 | [analysis/T24-instrument-protocol.md](analysis/T24-instrument-protocol.md) | ★**仪表升级走 TCP 192.168.2.99:10003 → 192.168.2.100:10003**；帧 `FF5AFFA5\|cmd\|sub\|len\|payload\|FFA5FF5A`；1MB 分块、MD5、断点续传 | 传输层已验证；仪表端行为未观测 |
 | [analysis/T25-usb-upgrade.md](analysis/T25-usb-upgrade.md) | ★U 盘手动升级：`U盘根/update/` + `update_config.txt`；UI「仪表升级」按钮；不需 md5.txt；同版本可重刷；支持断点续传 | 已验证 |
+| [analysis/T26-can-314-dynamic-signals.md](analysis/T26-can-314-dynamic-signals.md) | ★车机 VHAL 的 314 CAN 回调：25 个 ID、10 个 SUM8、7 个信号逐点解出；样本无 0x53F，不解决 U-19 | 帧格式/7 信号已验证；总线归属未验证 |

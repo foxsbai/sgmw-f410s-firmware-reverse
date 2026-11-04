@@ -507,6 +507,10 @@ Carota 是 SOTA/远程代理与包解析，`update_engine` 只负责 A/B 落地�
 **现象**：车机侧确认 `INSTRUMENT_THEME` → CAN 报文 0x53F（bit 15, 3 bit），
 但仪表固件里找不到 0x53F 的接收处理。
 
+> **T26 复核（2026-11-02 动态数据）**：车机 314 回调样本（23,639 + 6,156 帧）中
+> **没有 0x53F**，因此动态 CAN 数据也不能补上这个入口；U-19 仍未解。
+> 见 [T26](analysis/T26-can-314-dynamic-signals.md)。
+
 **已排除**（`docs/analysis/logs/T3-scan-notes.txt`，全量扫描）：
 - 主固件块与 `mcuapp.bin` 里没有 `0x53f` / `0x53F` / `1343` 常量
 - 没有 `INSTRUMENT` 字符串、没有 `night`/`day` 主题名

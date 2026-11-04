@@ -83,6 +83,12 @@ DisplayManagerImpl.syncThemeMode()
 2. **仪表侧只有一个 bit 的语义**：`==1` 取变体 1，其余任何值都取变体 2；
    不存在第三套皮肤。`docs/analysis/T3-instrument-side.md` §4。
 
+> **T26 旁注（2026-11-02 动态数据）**：车机 VHAL 的 314 回调通道上解出 25 个 CAN ID
+> 和 7 个信号（车速、仪表显示车速、里程、12V、动力电池电压/电流/功率），
+> 但在 23,639 + 6,156 帧里**没有 0x53F**。因此 T26 只能作旁证，
+> **不能验证本条链路的 CAN 段**，也不解决 U-19。见
+> [T26](analysis/T26-can-314-dynamic-signals.md)。
+
 车机侧"切到另一套应用"的具体机制（`pm enable/disable`？换装？）尚未验证——
 这是 T10 留下的唯一悬空点，`docs/analysis/T10-rro-theme.md` §6。
 

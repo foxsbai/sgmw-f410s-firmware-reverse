@@ -51,7 +51,7 @@
 |---|---|---|---|
 | C1 | **平台签名私钥** | 无法替换 `priv-app` 主应用（如 `SGMWFota`） | **部分解除（T21）**：`/vendor/theme/*` 的主题 APK **不需要签名**（只被 addAssetPath 加载，不进 PackageManager），只要写 `/vendor` 分区即可。其余 priv-app 仍需签名 |
 | C2 | **MTK repo remote / 完整 BSP** | 无法重建车机系统镜像 | 只做 APK 层替换 |
-| C3 | **DBC 文件** | CAN 信号语义只能靠反推 | 从 APK/DEX 与已知信号名反推（已做：0x53F/bit15） |
+| C3 | **DBC 文件** | CAN 信号语义只能靠反推 | **部分补充（T26）**：车机 314 通道 25 个 ID、10 个 ID 的 SUM8、7 个动力/仪表信号已逐点对拍；仍无 DBC，且样本中**没有 0x53F**（不解决 U-19）。见 [T26](analysis/T26-can-314-dynamic-signals.md) |
 | C4 | **厂商打包器**（生成 instrument.zip 的工具） | 无法知道出包时的默认参数（压缩方式、对齐、md5 生成顺序） | 自写 `build_instrument.py` 已能产出同构包；车端是否挑剔未验证 |
 | C5 | **mcuapp 的源码或已知明密文对** | U-06 无法继续 | 除非拿到 bootloader 或实车读回 |
 
